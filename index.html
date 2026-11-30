@@ -1101,6 +1101,59 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .pm-cierre{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;padding:12px 16px;margin-top:14px}
 .pm-cierre>span{display:inline-flex;align-items:center;gap:8px}.pm-cierre b{font-weight:600}
 .pm-entrega{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+/* Movimientos conciliados (28-nov-2026). La marca se va llenando: vacía, punteada, con palomita, sellada en lima. */
+.bm-marca{display:inline-flex;flex:none;line-height:0}
+.bm-marca svg{stroke-width:1.9;overflow:visible}
+.bm-marca .a{stroke:color-mix(in srgb,var(--muted) 62%,var(--surface))}
+.m-doc .d{fill:var(--lima);stroke:#0B0F14;stroke-width:1.6} .m-doc .p{stroke:#0B0F14;stroke-width:2.3}
+.m-regla .a,.m-explicado .a{stroke:var(--fg)} .m-regla .p,.m-explicado .p{stroke:var(--fg);stroke-width:2.1}
+.m-sugerido .a{stroke:var(--warn)} .m-sugerido .pt{fill:var(--warn)}
+.m-aparte .p{stroke:color-mix(in srgb,var(--muted) 62%,var(--surface))}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .m-doc .d{stroke:transparent} } :root[data-theme="dark"] .m-doc .d{stroke:transparent}
+@keyframes bm-traza{from{stroke-dashoffset:17}to{stroke-dashoffset:0}}
+@keyframes bm-sella{from{transform:scale(.84);opacity:.35}to{transform:none;opacity:1}}
+.bm-marca.recien svg{transform-origin:center;animation:bm-sella .28s cubic-bezier(.2,.8,.2,1) both}
+.bm-marca.recien .p{stroke-dasharray:17;animation:bm-traza .42s .14s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){ .bm-marca.recien svg,.bm-marca.recien .p{animation:none} }
+.bm.con .b-cab,.bm.con .item.b-fila{grid-template-columns:118px minmax(0,2.6fr) repeat(3,minmax(0,1fr)) 196px}
+.bm-est{display:flex;align-items:center;gap:9px;min-height:44px;width:100%;padding:4px 8px;margin:-4px 0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg);font:500 14.5px/1.25 var(--font-body);text-align:left;cursor:pointer;transition:background .15s}
+.bm-est:hover{background:var(--surface2)} .bm-est:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+.bm-est.e-nada,.bm-est.e-aparte{color:var(--muted)} .bm-est.e-sugerido{color:var(--warn)}
+.bm-est[aria-expanded="true"]{background:var(--surface2)}
+.bm .item.b-fila.abierta{background:var(--surface2)}
+.bm-det{padding:14px 18px 16px 148px;border-bottom:1px solid var(--line);background:var(--surface2);display:flex;flex-direction:column;gap:8px;font-size:15px}
+.bm-det .k{font-size:14px;color:var(--muted)}
+.bm-det .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;max-width:620px}
+.bm-det .ln b{font-weight:600}
+.bm-det .ln>span:last-child{font:600 15.5px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bm-det .row{margin-top:4px;flex-wrap:wrap}
+.bm-av{margin-top:14px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.bm-av-cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px 22px;flex-wrap:wrap}
+.bm-av-cab b{font:700 30px/1 var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}
+.bm-av-cab .de{font-size:15px;color:var(--muted)}
+.bm-av .cn-barra{margin-top:14px}
+.bm-ley{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bm-ley button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:5px 12px 5px 8px;border:1.5px solid var(--line2);border-radius:999px;background:var(--surface);color:var(--fg);font:500 14.5px var(--font-body);cursor:pointer;transition:background .15s,border-color .15s}
+.bm-ley button:hover{border-color:var(--fg)} .bm-ley button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.bm-ley button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--surface)}
+.bm-ley button[aria-pressed="true"] .bm-marca .a{stroke:var(--surface)} .bm-ley button[aria-pressed="true"] .m-regla .p,.bm-ley button[aria-pressed="true"] .m-explicado .p,.bm-ley button[aria-pressed="true"] .m-aparte .p{stroke:var(--surface)}
+.bm-ley button b{font:600 14.5px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}
+.bm-ley button:disabled{opacity:.55;cursor:default;border-color:var(--line)}
+.bm-tira{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:16px}
+.bm-tira button{position:relative;height:34px;padding:0;border:0;border-radius:5px;background:color-mix(in srgb,var(--fg) 9%,var(--surface));overflow:hidden;cursor:pointer}
+.bm-tira button i{position:absolute;left:0;right:0;bottom:0;background:var(--lima);display:block}
+.bm-tira button.sin{background:none;box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.bm-tira button.llena i{box-shadow:inset 0 0 0 1px color-mix(in srgb,#3D8B00 55%,transparent)}
+.bm-tira button[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:1px}
+.bm-tira button:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+.bm-tira-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:4px;font-size:12.5px;color:var(--muted);text-align:center}
+.bm-filtro{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14.5px;color:var(--muted)}
+@media (max-width:760px){
+  .bm.con .item.b-fila{grid-template-columns:minmax(0,1fr) auto}
+  .bm.con .bm-est{grid-area:4/1/5/3;margin:2px 0 0 -8px;width:auto}
+  .bm-det{padding:12px 16px 14px}
+  .bm-av{padding:14px} .bm-av-cab b{font-size:26px} .bm-tira button{height:28px}
+}
 /* Ligar pagos (27-nov-2026): cada renglón es una cuenta, pago = facturas. */
 .lp-tabla{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .lp-par{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1.25fr);align-items:start;gap:8px 16px;padding:18px;border-bottom:1px solid var(--line)}
@@ -1337,6 +1390,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .om-esq i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--surface) 50%,transparent 70%);opacity:.75;transform:translateX(-100%);animation:om-barre 1.6s linear infinite}
 @keyframes om-barre{to{transform:translateX(100%)}}
 .om-main .list>.item,.om-main .list>.lv-cab{animation:om-sube .38s var(--ease-out) both}
+.om-main .list.quieta>.item{animation:none}
 .om-main .list>:nth-child(2){animation-delay:.04s} .om-main .list>:nth-child(3){animation-delay:.08s} .om-main .list>:nth-child(4){animation-delay:.12s} .om-main .list>:nth-child(5){animation-delay:.16s} .om-main .list>:nth-child(6){animation-delay:.2s} .om-main .list>:nth-child(n+7){animation-delay:.24s}
 /* 5 · Aviso de corte: baja de la franja, en negro, con "Entendido" en lima */
 #om-push{top:calc(env(safe-area-inset-top,0px) + 57px);gap:0}
@@ -1413,7 +1467,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.25.0';
+const OM_VERSION='2.26.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -5970,7 +6024,7 @@ let oficinaTab='chat';
 // Contabilidad (o el dueño) sube el archivo de movimientos que entrega la banca. La app solo lo lee y lo manda completo:
 // el servidor revisa que el saldo cuadre, que continúe lo ya guardado, quita los repetidos y clasifica cada renglón.
 // "Efectivo por día" pone lado a lado el efectivo de los cortes y lo que cayó al banco.
-const BAN={ mes:null, cuenta:'', tipo:'', w:null, cuentas:null, dia:null };
+const BAN={ mes:null, cuenta:'', tipo:'', w:null, cuentas:null, dia:null, est:'', bmDia:null, abierto:null, recien:null };
 const BAN_TIPOS={ efectivo_cajero:'Efectivo del cajero', efectivo:'Depósito en efectivo', tarjetas:'Tarjetas', transf_recibida:'Transferencia recibida', traspaso:'Traspaso entre cuentas propias', otro_abono:'Otro depósito',
   transf_enviada:'Transferencia enviada', nomina:'Nómina', impuestos:'Impuestos', comision:'Comisiones e IVA', compra_tarjeta:'Compra con tarjeta', credito:'Crédito', domiciliado:'Cobro domiciliado', otro_cargo:'Otro retiro' };
 const BAN_EFECTIVO=['efectivo_cajero','efectivo'];
@@ -6169,29 +6223,121 @@ function bancoMesNav(id){ const ir=d=>()=>{ BAN.mes=logMesMas(BAN.mes,d); BAN.di
 const bancoDato = (k,val,cls) => h('div',{}, h('span',{class:'small muted'},k), h('b',{class:cls||''},val));
 function bancoVacio(titulo, texto, conBoton){ return h('div',{class:'card empty'}, h('b',{},titulo), h('p',{class:'small',style:'margin:6px auto 0;max-width:52ch'},texto), conBoton? h('button',{class:'btn primary',style:'margin-top:14px',onclick:()=>{ BAN.w=null; adminTab='bsubir'; render(); }},'Subir movimientos') : null); }
 
+// ---- Movimientos conciliados (28-nov-2026). Cada movimiento del banco dice si ya está conciliado y con qué.
+// El servidor (banco_conciliado) dice el estado; aquí solo se pinta. Sin esa función instalada, la pantalla queda como antes.
+const BM_EST={ doc:'Conciliado', regla:'Por regla', explicado:'Explicado', sugerido:'Por confirmar', nada:'Sin explicar', aparte:'Tarjetas' };
+function bmMarca(e, recien){ const s=h('span',{class:'bm-marca m-'+e+(recien?' recien':''),'aria-hidden':'true'}); const pal='<path class="p" d="M7.4 12.5l3.1 3.1 6.2-6.6"/>';
+  s.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+    (e==='doc'? '<circle class="d" cx="12" cy="12" r="9.6"/>'+pal : (e==='regla'||e==='explicado')? '<circle class="a" cx="12" cy="12" r="9.6"/>'+pal
+    : e==='sugerido'? '<circle class="a" cx="12" cy="12" r="9.6" stroke-dasharray="3.5 3.2"/><circle class="pt" cx="12" cy="12" r="2.3"/>'
+    : e==='aparte'? '<circle class="a" cx="12" cy="12" r="9.6"/><path class="p" d="M8 12h8"/>' : '<circle class="a" cx="12" cy="12" r="9.6"/>')+'</svg>'; return s; }
+// El estado de un movimiento: el que dice el servidor; si no tiene y hay facturas que lo cuadran (solo el dueño las recibe), queda "por confirmar".
+function bmEstado(m, C, SUG){ const s=(C.movimientos||{})[m.id]||{ e:'nada', por:null, txt:'Sin explicar', det:{} }; const g=SUG&&SUG.get(m.id);
+  if(s.e==='nada' && g){ const o=g.ops[0]; return { e:'sugerido', por:'sugerencia', txt: g.ops.length>1? '¿Cuál factura?' : o.fs.length===1? `¿Factura ${lpFolio(o.fs[0])}?` : `¿${o.fs.length} facturas?`, det:{}, sug:g }; }
+  return s; }
+function bmExplicarUI(m){ document.querySelectorAll('.sheet').forEach(x=>x.remove());
+  const nota=h('textarea',{rows:'3',id:'bm-nota','aria-label':'Qué es este movimiento',placeholder:'Qué es este movimiento (obligatorio)'}); const btn=h('button',{class:'btn primary',id:'bm-si-explicar'},'Guardar explicación');
+  const imp=Number(m.cargo)||0? '−'+fmtMonto(m.cargo) : fmtMonto(m.abono);
+  const sheet=h('div',{class:'sheet'}, h('div',{class:'in stack'}, h('h3',{},'Explicar sin documento'), h('p',{class:'small muted',style:'margin:4px 0 0'},`${fmtFecha(m.fecha)} · ${imp} · ${m.descripcion||''}`),
+    h('p',{},'Úsalo solo cuando el movimiento no lleva factura ni comprobante. Queda guardado con tu nombre y la fecha.'), nota, h('div',{class:'row'}, h('button',{class:'btn ghost',onclick:()=>sheet.remove()},'Cancelar'), btn)));
+  btn.addEventListener('click',async()=>{ if(!nota.value.trim()){ toast('Escribe qué es.'); nota.focus(); return; } btn.dataset.ocupado='Guardando…'; btn.disabled=true;
+    try{ await rpc('explicar_movimiento',{ p_movimiento:m.id, p_nota:nota.value.trim() }); sheet.remove(); BAN.recien=m.id; BAN.abierto=m.id; render(); }
+    catch(e){ btn.disabled=false; delete btn.dataset.ocupado; aviso(e.message||e.code,'err',10000,'No se pudo guardar'); } });
+  document.body.append(sheet); }
+function bmQuitarUI(m){ document.querySelectorAll('.sheet').forEach(x=>x.remove());
+  const motivo=h('textarea',{rows:'3',id:'bm-motivo','aria-label':'Motivo',placeholder:'Por qué se quita (obligatorio)'}); const btn=h('button',{class:'btn danger',id:'bm-si-quitar'},'Quitar explicación');
+  const sheet=h('div',{class:'sheet'}, h('div',{class:'in stack'}, h('h3',{},'Quitar la explicación'), h('p',{},'El movimiento vuelve a sin explicar. La explicación no se borra: queda guardada con quién la quitó, cuándo y por qué.'), motivo,
+    h('div',{class:'row'}, h('button',{class:'btn ghost',onclick:()=>sheet.remove()},'Cancelar'), btn)));
+  btn.addEventListener('click',async()=>{ if(!motivo.value.trim()){ toast('Escribe el motivo.'); motivo.focus(); return; } btn.dataset.ocupado='Quitando…'; btn.disabled=true;
+    try{ await rpc('quitar_explicacion',{ p_movimiento:m.id, p_motivo:motivo.value.trim() }); sheet.remove(); BAN.abierto=m.id; render(); }
+    catch(e){ btn.disabled=false; delete btn.dataset.ocupado; aviso(e.message||e.code,'err',10000,'No se pudo quitar'); } });
+  document.body.append(sheet); }
+// El detalle que se abre al tocar la marca: con qué se concilió, quién y cuándo; y, si falta, qué se puede hacer.
+function bmDetalle(m, st, C){ const d=st.det||{}, dueno=S.rol==='dueno', puede=!!C.puede_explicar; const box=h('div',{class:'bm-det','data-de':m.id});
+  const k=t=>h('span',{class:'k'},t), ln=(a,b)=>h('div',{class:'ln'}, h('span',{},a), h('span',{},b||''));
+  const irLigar=(vista,mov)=>()=>{ LP.vista=vista; LP.mov=mov||null; LP.fs=new Set(); LP.neg=''; adminTab='lpagos'; render(); };
+  const esPago=(Number(m.cargo)||0)>0 && ['transf_enviada','otro_cargo','domiciliado','compra_tarjeta'].includes(m.tipo);
+  if(st.por==='factura'){ box.append(k('Conciliado con · Ligar pagos'), ...(d.facturas||[]).map(f=>ln(h('span',{}, h('b',{},f.folio), ' · '+f.proveedor+(f.pagada?'':' · abono, total '+fmtMonto(f.total))), fmtMonto(f.importe))),
+      k(`Ligó ${d.quien||''} el ${pmHora(d.cuando)} · ${d.origen==='sugerencia'?'por sugerencia':'a mano'}`)); if(dueno) box.append(h('div',{class:'row'}, h('button',{class:'btn sm',onclick:irLigar('ligadas')},'Ver en Ligar pagos'))); }
+  else if(st.por==='comprobante'){ box.append(k('Conciliado con · comprobante de pago'), ln(h('span',{}, h('b',{},d.concepto||'Comprobante'), d.proveedor? ' · '+d.proveedor : '', ` · ${pmDia(d.fecha)}`), fmtMonto(d.monto)),
+      d.factura? k(`Paga la factura ${d.factura}`) : k('Ese comprobante todavía no tiene factura'), k((d.fijo? '' : 'Coincide la cuenta, el importe y la fecha. ')+(d.quien? `Lo subió ${d.quien}.` : ''))); }
+  else if(st.por==='cliente'){ box.append(k(d.devuelto? 'Pago de cliente · devuelto' : st.e==='sugerido'? 'Pago de cliente · por confirmar' : 'Conciliado con · pago de cliente'), ln(h('span',{}, h('b',{},d.cliente||''), d.concepto? ' · '+d.concepto : ''), ''),
+      d.devuelto? k(`El banco lo regresó${d.devuelto_fecha? ' el '+fmtFecha(d.devuelto_fecha) : ''}.`) : st.e==='sugerido'? k(d.falta_banco? 'Es un cheque: falta subir el banco de los días siguientes para darlo por bueno.' : `Es un cheque: cuenta como bueno el ${fmtFecha(d.firme_el)}, si no se regresa.`) : null,
+      k(`Subió el comprobante ${d.quien||''}`)); }
+  else if(st.por==='devolucion'){ box.append(k('Devolución de un pago de cliente'), ln(h('span',{}, h('b',{},d.cliente||''), ` · pago del ${pmDia(d.fecha)}`), fmtMonto(d.importe))); }
+  else if(st.por==='hoja'){ box.append(k(`Conciliado con · hoja de depósito ${d.folio}`), ...(d.renglones||[]).map(r=>ln(h('span',{}, h('b',{},`Venta del ${pmDia(r.dia)}`), ` · referencia ${r.referencia}`), fmtMonto(r.importe))), d.quien? k(`Hizo la hoja ${d.quien}`) : null); }
+  else if(st.por==='cajero'){ box.append(k('Conciliado con · ticket del cajero'), ln(h('span',{}, h('b',{},`Ticket ${d.ticket}`), ` · venta del ${pmDia(d.dia)}`), ''), k('Cuenta en la Conciliación de ese día de venta.')); }
+  else if(st.por==='nota'){ box.append(k('Explicado sin documento'), h('p',{style:'margin:0'},d.nota||''), k(`Lo explicó ${d.quien||''} el ${pmHora(d.cuando)}`)); if(puede) box.append(h('div',{class:'row'}, h('button',{class:'btn sm ghost danger',onclick:()=>bmQuitarUI(m)},'Quitar explicación'))); }
+  else if(st.por==='comision'){ box.append(k('Por regla'), h('p',{style:'margin:0'},'Es una comisión del banco: se explica sola.')); }
+  else if(st.por==='traspaso'){ box.append(k('Por regla · traspaso entre tus cuentas'), ln(h('span',{}, h('b',{},d.cuenta||''), ` · ${pmDia(d.fecha)}`), ''), k((Number(m.cargo)||0)>0? 'Ahí está la entrada de este dinero.' : 'De ahí salió este dinero.')); }
+  else if(st.por==='tarjetas'){ box.append(k('Tarjetas'), h('p',{style:'margin:0'},'Las tarjetas se concilian por día en Conciliación. Aquí se marcarán una por una en la siguiente etapa.')); }
+  else if(st.por==='sugerencia'){ const g=st.sug, c=g.c; box.append(k(g.ops.length>1? 'Por confirmar · varias facturas cuadran con este pago' : 'Por confirmar · estas facturas cuadran con este pago'));
+    for(const o of g.ops){ const btn=h('button',{class:'btn sm',onclick:async()=>{ BAN.recien=m.id; BAN.abierto=m.id; const bien=await lpLigar(c, o.fs, { origen:'sugerencia' }, btn); if(!bien) BAN.recien=null; }},'Ligar');
+      box.append(...o.fs.map(f=>ln(h('span',{}, h('b',{},lpFolio(f)), ` · ${f.proveedor} · ${pmDia(f.fecha)}`), fmtMonto(f.saldo))), h('div',{class:'row'}, h('span',{class:'chip'}, o.senal.n? LP_POR[o.senal.por] : 'Cuadra el importe'), btn)); }
+    box.append(h('div',{class:'row'}, h('button',{class:'btn sm ghost',onclick:irLigar('mano',m.id)},'Elegir otra factura'))); }
+  else { box.append(k('Sin explicar'), h('p',{style:'margin:0'}, st.por==='traspaso_solo'? 'No aparece la otra mitad de este traspaso en ninguna de tus cuentas. Revisa que el archivo de la otra cuenta esté subido; si el dinero salió a una cuenta que no es tuya, no es un traspaso.'
+      : st.por==='efectivo_solo'? 'Depósito en efectivo sin hoja de depósito ni ticket del cajero: no se sabe de qué día de venta es.' : esPago? 'Este pago no tiene factura ligada ni comprobante.' : 'Nada de lo registrado en OwnManager explica este movimiento.'));
+    if(dueno||puede) box.append(h('div',{class:'row'}, (dueno&&esPago)? h('button',{class:'btn sm',onclick:irLigar('mano',m.id)},'Ligar con una factura') : null, puede? h('button',{class:'btn sm ghost',onclick:()=>bmExplicarUI(m)},'Explicar sin documento') : null)); }
+  return box; }
+// El avance del mes de esa cuenta: cuánto está conciliado, la barra por estado (cada estado filtra) y la tira de días.
+function bmAvance(rows, est, alCambiar){ const n={ doc:0, regla:0, explicado:0, sugerido:0, nada:0, aparte:0 }; let falta=0; const dias=new Map();
+  for(const m of rows){ const e=est.get(m.id).e; n[e]++; if(e==='nada') falta+=(Number(m.cargo)||0)+(Number(m.abono)||0);
+    if(e!=='aparte'){ const d=dias.get(m.fecha)||{ t:0, c:0 }; d.t++; if(e==='doc'||e==='regla'||e==='explicado') d.c++; dias.set(m.fecha,d); } }
+  const cuenta=n.doc+n.regla+n.explicado+n.sugerido+n.nada, listos=n.doc+n.regla+n.explicado, pct=cuenta? Math.floor(listos*100/cuenta) : 0; const w=x=>cuenta? (x*100/cuenta)+'%' : '0';
+  const box=h('div',{class:'bm-av',id:'bm-avance'},
+    h('div',{class:'bm-av-cab'}, h('span',{}, h('b',{id:'bm-pct'},pct+'%'), h('span',{class:'de'},` conciliado · ${fmtInt(listos)} de ${fmtInt(cuenta)} movimientos`)),
+      n.nada? h('span',{class:'de',id:'bm-falta'}, `Sin explicar: ${fmtInt(n.nada)} · `, h('b',{style:'font-size:17px;color:var(--fg)'},fmtMXN(falta))) : cuenta? h('span',{class:'chip ok',id:'bm-falta'}, ico('palomita',14), 'Todo explicado') : null),
+    h('div',{class:'cn-barra',role:'img','aria-label':`${pct}% conciliado`}, n.doc? h('i',{class:'ef',style:'width:'+w(n.doc)}) : null, (n.regla+n.explicado)? h('i',{class:'tj',style:'width:'+w(n.regla+n.explicado)}) : null, n.sugerido? h('i',{class:'ca',style:'width:'+w(n.sugerido)}) : null));
+  const ley=h('div',{class:'bm-ley',id:'bm-ley',role:'group','aria-label':'Ver por estado'});
+  for(const e of ['doc','regla','explicado','sugerido','nada','aparte']){ if(!n[e] && (e==='explicado'||e==='aparte'||e==='sugerido')) continue;
+    ley.append(h('button',{type:'button','data-e':e,'aria-pressed':BAN.est===e?'true':'false',disabled:n[e]?null:'disabled',title:e==='aparte'?'Se concilian por día en Conciliación; no cuentan en el porcentaje':null,onclick:()=>{ BAN.est= BAN.est===e? '' : e; alCambiar(); }}, bmMarca(e), BM_EST[e], h('b',{},fmtInt(n[e])))); }
+  box.append(ley);
+  const [y,mo]=BAN.mes.split('-').map(Number), ult=new Date(Date.UTC(y,mo,0)).getUTCDate(); const tira=h('div',{class:'bm-tira',id:'bm-tira',role:'group','aria-label':'Avance día por día'}), nums=h('div',{class:'bm-tira-n','aria-hidden':'true'});
+  for(let i=1;i<=ult;i++){ const f=`${BAN.mes}-${String(i).padStart(2,'0')}`, d=dias.get(f), p=d? Math.floor(d.c*100/d.t) : 0;
+    tira.append(h('button',{type:'button',class:d? (p===100?'llena':'') : 'sin','data-dia':f,disabled:d?null:'disabled','aria-pressed':BAN.bmDia===f?'true':'false',title:d? `${fmtFecha(f)}: ${d.c} de ${d.t} conciliados` : `${fmtFecha(f)}: sin movimientos`,'aria-label':d? `${fmtFecha(f)}: ${d.c} de ${d.t} conciliados` : `${fmtFecha(f)}: sin movimientos`,
+      onclick:()=>{ BAN.bmDia= BAN.bmDia===f? null : f; alCambiar(); }}, d? h('i',{style:'height:'+Math.max(p, p?12:0)+'%'}) : null));
+    nums.append(h('span',{},(i===1||i%5===0)? String(i) : '')); }
+  box.append(tira, nums); return box; }
 async function bancoMovs(){
   if(!BAN.mes) BAN.mes=nowMX().fecha.slice(0,7);
   const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando movimientos…']));
-  let cuentas, rows=[]; try{ cuentas=await bancoCuentas();
+  let cuentas, rows=[], C=null, SUG=null; try{ cuentas=await bancoCuentas();
     if(!cuentas.some(c=>c.id===BAN.cuenta)){ const g=await sel(sb.from('banco_cargas').select('cuenta_id').is('eliminada_en',null).order('subido_en',{ascending:false}).limit(1)); BAN.cuenta=(cuentas.find(c=>g.length&&c.id===g[0].cuenta_id)||cuentas[0]||{}).id||''; } // la del último archivo subido
-    if(BAN.cuenta) rows=await bancoTodo(()=>sb.from('movimientos_bancarios').select('id, orden, fecha, dia, descripcion, referencia, detalle, tipo, cargo, abono, saldo, ticket_num').eq('cuenta_id',BAN.cuenta).gte('fecha',BAN.mes+'-01').lt('fecha',logMesMas(BAN.mes,1)+'-01').order('orden',{ascending:false})); }
+    if(BAN.cuenta){ const cP=rpc('banco_conciliado',{ p_cuenta:BAN.cuenta, p_mes:BAN.mes+'-01' }).catch(()=>null);   // sin esa función en el servidor, la pantalla queda como antes
+      rows=await bancoTodo(()=>sb.from('movimientos_bancarios').select('id, orden, fecha, dia, descripcion, referencia, detalle, tipo, cargo, abono, saldo, ticket_num').eq('cuenta_id',BAN.cuenta).gte('fecha',BAN.mes+'-01').lt('fecha',logMesMas(BAN.mes,1)+'-01').order('orden',{ascending:false})); C=await cP;
+      if(C && S.rol==='dueno'){ try{ if(!LP.datos || Date.now()-LP.t>20000) await lpRecargar(); LP.sug=LP.sug||lpSugerir(LP.datos); SUG=new Map(LP.sug.map(g=>[g.c.id,g])); }catch(e){ SUG=null; } } } }
   catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
   cont.innerHTML=''; rows=rows.filter(m=>m.tipo); // solo lo que llegó de un archivo del banco
-  const sCta=h('select',{id:'bm-cuenta',class:'on',title:'Cuenta'}, ...cuentas.map(c=>h('option',{value:c.id,selected:c.id===BAN.cuenta},bancoCuentaLarga(c)))); sCta.addEventListener('change',()=>{ BAN.cuenta=sCta.value; BAN.tipo=''; render(); });
+  const est=new Map(); if(C) for(const m of rows) est.set(m.id, bmEstado(m, C, SUG)); else { BAN.est=''; BAN.bmDia=null; }
+  const faltanAqui=C? rows.filter(m=>est.get(m.id).e==='nada').length : 0;
+  const sCta=h('select',{id:'bm-cuenta',class:'on',title:'Cuenta'}, ...cuentas.map(c=>{ const f= !C? 0 : c.id===BAN.cuenta? faltanAqui : (C.cuentas&&C.cuentas[c.id]&&C.cuentas[c.id].nada); return h('option',{value:c.id,selected:c.id===BAN.cuenta},bancoCuentaLarga(c)+(f? ` · ${fmtInt(f)} sin explicar` : '')); })); sCta.addEventListener('change',()=>{ BAN.cuenta=sCta.value; BAN.tipo=''; BAN.est=''; BAN.bmDia=null; BAN.abierto=null; render(); });
   const hay=[...new Set(rows.map(m=>m.tipo))]; if(BAN.tipo && !hay.includes(BAN.tipo)) BAN.tipo='';
   const sTipo=h('select',{id:'bm-tipo',class:BAN.tipo?'on':'',title:'Tipo de movimiento'}, h('option',{value:''},'Todos los tipos'), ...Object.keys(BAN_TIPOS).filter(k=>hay.includes(k)).map(k=>h('option',{value:k,selected:k===BAN.tipo},BAN_TIPOS[k]))); sTipo.addEventListener('change',()=>{ BAN.tipo=sTipo.value; render(); });
   cont.append(bancoMesNav('bm'), h('div',{class:'filtros',style:'margin:14px 0 0'}, sCta, sTipo));
   if(!cuentas.length){ cont.append(bancoVacio('Sin cuentas bancarias','Todavía no hay cuentas dadas de alta.')); return; }
-  const ver=BAN.tipo? rows.filter(m=>m.tipo===BAN.tipo) : rows; let dep=0, ret=0; for(const m of ver){ dep+=Number(m.abono)||0; ret+=Number(m.cargo)||0; }
   if(!rows.length){ cont.append(h('div',{style:'margin-top:14px'}, bancoVacio(`Sin movimientos en ${logMes(BAN.mes).toLowerCase()}`,'De esta cuenta no se ha subido ningún archivo del banco con movimientos de este mes.', true))); return; }
-  cont.append(h('div',{class:'tot b-tot',id:'bm-tot',style:'margin-top:12px;--n:4'}, bancoDato('Movimientos',fmtInt(ver.length)), bancoDato('Depósitos',fmtMXN(dep)), bancoDato('Retiros',fmtMXN(ret)), bancoDato(BAN.tipo?'Saldo del último del mes':'Saldo al último movimiento', fmtMXN(rows[0].saldo))));
-  const list=h('div',{class:'list b-tabla bm',id:'bm-lista',style:'margin-top:14px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Fecha'), h('span',{},'Movimiento'), h('span',{class:'r'},'Depósito'), h('span',{class:'r'},'Retiro'), h('span',{class:'r'},'Saldo')));
-  for(const m of ver.slice(0,600)){ const a=Number(m.abono)||0, c=Number(m.cargo)||0; const extra= m.ticket_num? 'Ticket '+m.ticket_num+(m.dia&&m.dia!==m.fecha? ' del '+fmtFecha(m.dia) : '') : [m.referencia||null, m.detalle||null].filter(Boolean).join(' · ');
-    list.append(h('div',{class:'item b-fila fija'}, h('span',{class:'bm-fecha'},fmtFecha(m.fecha)),
-      h('span',{class:'bm-desc'}, h('b',{},BAN_TIPOS[m.tipo]||m.tipo), h('span',{class:'small muted',title:extra}, [m.descripcion, extra].filter(Boolean).join(' · '))),
-      h('span',{class:'r bm-dep'+(a?'':' nada')}, a? fmtMXN(a) : '—'), h('span',{class:'r bm-ret'+(c?'':' nada')}, c? fmtMXN(c) : '—'), h('span',{class:'r bm-saldo'}, m.saldo!=null? fmtMXN(m.saldo) : '—'))); }
-  cont.append(list);
-  if(ver.length>600) cont.append(h('p',{class:'small muted',style:'margin:10px 0 0'},`Se muestran los 600 más recientes de ${fmtInt(ver.length)}. Filtra por tipo para ver menos.`));
+  // 28-nov-2026: con el estado de conciliación, cada renglón lleva su marca; los filtros por estado y por día repintan aquí mismo, sin volver a cargar.
+  if(BAN.bmDia && BAN.bmDia.slice(0,7)!==BAN.mes) BAN.bmDia=null;
+  const tot=h('div',{class:'tot b-tot',id:'bm-tot',style:'margin-top:12px;--n:4'}), avance=h('div',{}), filtro=h('div',{}), pie=h('div',{});
+  const list=h('div',{class:'list b-tabla bm'+(C?' con':''),id:'bm-lista',style:'margin-top:14px'});
+  const abrir=(fila, m)=>{ const ya=fila.classList.contains('abierta'); for(const x of list.querySelectorAll('.bm-det')) x.remove(); for(const x of list.querySelectorAll('.b-fila.abierta')){ x.classList.remove('abierta'); const b=x.querySelector('.bm-est'); if(b) b.setAttribute('aria-expanded','false'); }
+    if(ya){ BAN.abierto=null; return; } fila.classList.add('abierta'); fila.querySelector('.bm-est').setAttribute('aria-expanded','true'); fila.after(bmDetalle(m, est.get(m.id), C)); BAN.abierto=m.id; };
+  const pintar=primera=>{ const ver=rows.filter(m=>(!BAN.tipo || m.tipo===BAN.tipo) && (!C || ((!BAN.est || est.get(m.id).e===BAN.est) && (!BAN.bmDia || m.fecha===BAN.bmDia)))); let dep=0, ret=0; for(const m of ver){ dep+=Number(m.abono)||0; ret+=Number(m.cargo)||0; }
+    tot.replaceChildren(bancoDato('Movimientos',fmtInt(ver.length)), bancoDato('Depósitos',fmtMXN(dep)), bancoDato('Retiros',fmtMXN(ret)), bancoDato(BAN.tipo?'Saldo del último del mes':'Saldo al último movimiento', fmtMXN(rows[0].saldo)));
+    if(C){ avance.replaceChildren(bmAvance(rows, est, ()=>pintar(false)));
+      filtro.replaceChildren(...((BAN.est||BAN.bmDia)? [h('div',{class:'bm-filtro',id:'bm-filtro'}, h('span',{}, 'Viendo: '+[BAN.est? BM_EST[BAN.est].toLowerCase() : null, BAN.bmDia? fmtFecha(BAN.bmDia) : null].filter(Boolean).join(' · ')), h('button',{class:'btn sm ghost',onclick:()=>{ BAN.est=''; BAN.bmDia=null; pintar(false); }},'Ver todos'))] : [])); }
+    if(!primera) list.classList.add('quieta');   // al filtrar, los renglones no vuelven a entrar animados
+    list.replaceChildren(h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Fecha'), h('span',{},'Movimiento'), h('span',{class:'r'},'Depósito'), h('span',{class:'r'},'Retiro'), h('span',{class:'r'},'Saldo'), C? h('span',{},'Conciliación') : null));
+    for(const m of ver.slice(0,600)){ const a=Number(m.abono)||0, c=Number(m.cargo)||0; const extra= m.ticket_num? 'Ticket '+m.ticket_num+(m.dia&&m.dia!==m.fecha? ' del '+fmtFecha(m.dia) : '') : [m.referencia||null, m.detalle||null].filter(Boolean).join(' · ');
+      const st=C? est.get(m.id) : null;
+      const fila=h('div',{class:'item b-fila fija','data-id':C? m.id : null}, h('span',{class:'bm-fecha'},fmtFecha(m.fecha)),
+        h('span',{class:'bm-desc'}, h('b',{},BAN_TIPOS[m.tipo]||m.tipo), h('span',{class:'small muted',title:extra}, [m.descripcion, extra].filter(Boolean).join(' · '))),
+        h('span',{class:'r bm-dep'+(a?'':' nada')}, a? fmtMXN(a) : '—'), h('span',{class:'r bm-ret'+(c?'':' nada')}, c? fmtMXN(c) : '—'), h('span',{class:'r bm-saldo'}, m.saldo!=null? fmtMXN(m.saldo) : '—'),
+        st? h('button',{class:'bm-est e-'+st.e,type:'button','data-e':st.e,'aria-expanded':'false','aria-label':`${BM_EST[st.e]}: ${st.txt}. Ver detalle`,onclick:()=>abrir(fila, m)}, bmMarca(st.e, BAN.recien===m.id), h('span',{},st.txt)) : null);
+      list.append(fila); if(st && BAN.abierto===m.id){ fila.classList.add('abierta'); fila.querySelector('.bm-est').setAttribute('aria-expanded','true'); list.append(bmDetalle(m, st, C)); } }
+    if(!ver.length) list.append(h('p',{class:'small muted',id:'bm-nada',style:'margin:0;padding:22px 16px;text-align:center'},'Ningún movimiento con ese filtro.'));
+    pie.replaceChildren(...(ver.length>600? [h('p',{class:'small muted',style:'margin:10px 0 0'},`Se muestran los 600 más recientes de ${fmtInt(ver.length)}. Filtra por tipo para ver menos.`)] : [])); };
+  cont.append(tot, avance, filtro, list, pie); pintar(true); BAN.recien=null;
 }
 
 // Efectivo por día: lo que los cortes dicen que hubo en efectivo contra lo que cayó al banco, día por día y acumulado.
