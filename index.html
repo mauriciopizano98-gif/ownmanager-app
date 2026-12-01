@@ -242,6 +242,25 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-fotos .t img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface2);display:block}
 .lu-fotos .mas{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--muted);font:500 13px var(--font-body);cursor:pointer}
 .lu-fotos .mas:hover{border-color:var(--mod-ink);color:var(--fg)}
+/* Fotos en orden (30-nov-2026): cuatro lugares fijos, cada uno con su nombre debajo. Las demás fotos van aparte. */
+.lu-fotos.lados{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:640px){ .lu-fotos.lados{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.lu-fotos .lado{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lu-fotos .lado .v{padding:0;border:0;background:none;cursor:zoom-in}
+.lu-fotos .lado img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface2);display:block}
+.lu-fotos .lado .mas{width:100%}
+.lu-fotos .lado .mas.espera{cursor:default;border-style:solid;border-color:var(--line);background:var(--surface2);color:var(--muted);font-weight:500}
+.lu-fotos .lado .pie{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap;min-height:36px}
+.lu-fotos .lado .pie b{font-weight:600;font-size:14.5px}
+.lu-otras{margin:6px 0 0;font-size:14px;color:var(--muted)}
+/* Póliza de seguro: los datos que leyó la IA quedan a la vista para confirmarlos contra el documento. */
+.lu-pol{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1000px){ .lu-pol{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .lu-pol .lu-prev{max-width:none} }
+.lu-nota{margin:0;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.lu-nota .ic{flex:none;line-height:0;margin-top:2px}
+.lu-nota.aviso{color:var(--warn)}
+.lu-hist summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
+.lu-hist .r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 #om-push{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 10px;pointer-events:none}
 #om-push .f{pointer-events:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:560px;box-sizing:border-box;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--brand);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:om-push-in .25s ease-out}
 #om-push .ic{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#0B0F14;line-height:0}
@@ -1467,7 +1486,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.27.0';
+const OM_VERSION='2.28.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3527,7 +3546,8 @@ async function logCargar(){ const [cfg, unidades, operadores, clientes] = await 
     sel(sb.from('log_config').select('*').limit(1)), sel(sb.from('log_unidades').select('*').order('nombre')),
     sel(sb.from('log_operadores').select('*').order('nombre')), sel(sb.from('log_clientes').select('*').order('nombre')) ]);
   let lineas=[]; try{ lineas=await sel(sb.from('log_lineas').select('*').order('nombre')); }catch(e){}
-  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas }; }
+  let polizas=[]; try{ polizas=await sel(sb.from('log_polizas').select('*').order('creado_en',{ascending:false})); }catch(e){}
+  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas }; }
 // Lee el XML de la carta porte (CFDI). Lo cobrado es el subtotal menos el descuento, sin IVA.
 function leerCartaPorteXml(txt){ const doc=new DOMParser().parseFromString(txt,'application/xml'); const c=doc.documentElement;
   if(!c || c.localName!=='Comprobante') throw new Error('Ese archivo no es el XML de un CFDI.');
@@ -3674,26 +3694,45 @@ async function logForma(){
 // Archivos de Logística: van al Drive de la fletera por la función del servidor "archivo-logistica" (el robot los guarda; la app no usa ligas de Drive).
 // Las fotos se aligeran antes de mandarse. Nada se reemplaza ni se borra: cada subida es un archivo nuevo, con quién y cuándo.
 const FN_LOG='archivo-logistica';
-async function logSubir(file, clase, referencia, etiqueta){
+async function logSubir(file, clase, referencia, etiqueta, placas){
   let f=file; if(/^image\//.test(file.type||'')){ const c=await comprimirImagen(file).catch(()=>null); if(c) f=c; }
   const mime=String(f.type||file.type||'').toLowerCase() || (/\.xml$/i.test(file.name)?'text/xml':/\.pdf$/i.test(file.name)?'application/pdf':'');
   if(f.size>8*1024*1024) throw new Error('El archivo pesa más de 8 MB. Súbelo más ligero.');
-  const j=await fnOficina({ accion:'subir', clase, referencia:referencia||'', etiqueta:etiqueta||'', nombre:file.name, mime, base64:await archivoABase64(f) }, FN_LOG);
+  const j=await fnOficina({ accion:'subir', clase, referencia:referencia||'', etiqueta:etiqueta||'', nombre:file.name, mime, base64:await archivoABase64(f), placas:placas||'' }, FN_LOG);
   if(!j.ok) throw new Error(j.error||'No se pudo subir el archivo.');
-  return { drive_id:j.drive_id, nombre:j.nombre };
+  const a={ drive_id:j.drive_id, nombre:j.nombre }; if(/_poliza$/.test(clase)){ a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
 }
 const logVer = a => verArchivo(a.drive_id, {fn:FN_LOG, nombre:a.nombre});
 // Unidades: expediente completo. Tipos y lo que lleva cada uno (decisión de Mauricio, 16-nov-2026):
 //   Full → 2 tanques · Sencillo → 1 tanque · Compartido ("patona") → 1 tanque con 2 compartimientos · Corto → tracto y tanque son un conjunto (solo capacidad).
 const TIPOS_UNIDAD={full:'Full', sencillo:'Sencillo', compartido:'Compartido (patona)', corto:'Corto'};
-const logTanqueVacio = () => ({matricula:'', numero_economico:'', capacidad:'', color:'', anio:'', tarjeta:null});
+// Fotos en orden y pólizas de seguro (decisión de Mauricio, 30-nov-2026): frente, parte trasera, costado izquierdo y costado derecho;
+// póliza del tractocamión y de cada tanque (en el Corto, solo la del tractocamión). Nada de esto bloquea el guardado: solo se marca lo que falta.
+const LADOS_FOTO=[['frente','Frente','de frente'],['trasera','Parte trasera','de la parte trasera'],['izquierdo','Costado izquierdo','del costado izquierdo'],['derecho','Costado derecho','del costado derecho']];
+const logPartesPoliza = tipo => tipo==='full'? ['tracto','tanque1','tanque2'] : tipo==='corto'? ['tracto'] : ['tracto','tanque1'];
+const logFechaOk = x => { const t=String(x==null?'':x); if(!/^\d{4}-\d{2}-\d{2}$/.test(t)) return false; const d=new Date(t+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===t; };
+const logFechaCorta = f => { if(!logFechaOk(f)) return '—'; const [y,m,d]=f.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}); };
+const logPolizaDe = r => ({ drive_id:r.drive_id, nombre:r.nombre, aseguradora:r.aseguradora||'', numero:r.numero||'', inicio:r.inicio||'', vence:r.vence||'', costo:r.costo==null?'':String(Number(r.costo)) });
+// Lo que leyó la IA se pone en los campos; la persona lo confirma contra el documento.
+function logPolizaLeida(a){ const L=a._lectura||{}; a.aseguradora=L.aseguradora||''; a.numero=L.numero||''; a.inicio=logFechaOk(L.inicio)?L.inicio:''; a.vence=logFechaOk(L.vence)?L.vence:''; a.costo=L.costo>0? String(L.costo):''; return a; }
+function logPolizasDe(d){ const r=[['del tractocamión', d.poliza]]; if(d.tipo!=='corto') d.tanques.forEach((t,i)=>r.push([d.tanques.length===2? 'del tanque '+(i+1):'del tanque', t.poliza])); return r; }
+// Lo que queda por completar y NO impide guardar: las cuatro fotos y las pólizas.
+function logPendienteUnidad(d){ const p=[]; const sin=LADOS_FOTO.filter(([k])=>!d.fotos.some(f=>f.lado===k));
+  if(sin.length===4) p.push('las 4 fotos de la unidad'); else for(const x of sin) p.push('la foto '+x[2]);
+  for(const [de,a] of logPolizasDe(d)) if(!a) p.push('la póliza '+de);
+  return p; }
+// Para la lista de unidades: ¿le faltan fotos o pólizas?
+function logUnidadPendiente(u, polizas){ const fotos=LADOS_FOTO.some(([k])=>!(u.fotos||[]).some(f=>f.lado===k));
+  const pol=logPartesPoliza(u.tipo).some(pa=>!(polizas||[]).some(r=>r.unidad_id===u.id && r.actual && r.parte===pa));
+  return fotos&&pol? 'faltan fotos y pólizas' : fotos? 'faltan fotos' : pol? 'faltan pólizas' : null; }
+const logTanqueVacio = () => ({matricula:'', numero_economico:'', capacidad:'', color:'', anio:'', tarjeta:null, poliza:null});
 const logAnioOk = x => /^\d{4}$/.test(String(x==null?'':x).trim()) && Number(x)>=1950 && Number(x)<=Number(nowMX().fecha.slice(0,4))+1; // año de fabricación
-function logTanques(tipo, antes){ const a=(antes&&antes[0])||{}; const comun={matricula:a.matricula||'', color:a.color||'', anio:a.anio||'', tarjeta:a.tarjeta||null};
+function logTanques(tipo, antes){ const a=(antes&&antes[0])||{}; const comun={matricula:a.matricula||'', color:a.color||'', anio:a.anio||'', tarjeta:a.tarjeta||null, poliza:a.poliza||null};
   if(tipo==='corto') return [{capacidad:''}];
   if(tipo==='compartido') return [Object.assign({},comun,{compartimientos:[{numero_economico:'',capacidad:''},{numero_economico:'',capacidad:''}]})];
   const uno=Object.assign(logTanqueVacio(),comun,{numero_economico:a.numero_economico||'', capacidad:a.capacidad||''});
   return tipo==='full'? [uno, (antes&&antes[1]&&antes[1].matricula!==undefined&&!antes[1].compartimientos)? antes[1] : logTanqueVacio()] : [uno]; }
-// Lo que falta para poder guardar (todo es obligatorio). El servidor revisa lo mismo.
+// Lo que falta para poder guardar (datos y tarjetas son obligatorios; fotos y pólizas no). El servidor revisa lo mismo.
 function logFaltaUnidad(d){ const f=[]; const v=x=>String(x==null?'':x).trim(); const cap=x=>logNum(x)>0;
   if(!d.linea_id) f.push('la línea de transporte'); if(!v(d.nombre)) f.push('el número económico'); if(!v(d.placas)) f.push('la matrícula'); if(!v(d.color)) f.push('el color'); if(!v(d.marca)) f.push('la marca'); if(!v(d.modelo)) f.push('el modelo'); if(!logAnioOk(d.anio)) f.push('el año');
   d.tanques.forEach((t,i)=>{ const et=d.tanques.length===2? ' del tanque '+(i+1):' del tanque';
@@ -3701,9 +3740,11 @@ function logFaltaUnidad(d){ const f=[]; const v=x=>String(x==null?'':x).trim(); 
     if(!v(t.matricula)) f.push('la matrícula'+et); if(!v(t.color)) f.push('el color'+et); if(!logAnioOk(t.anio)) f.push('el año'+et); if(!t.tarjeta) f.push('la tarjeta de circulación'+et);
     if(d.tipo==='compartido') t.compartimientos.forEach((c,j)=>{ if(!v(c.numero_economico)) f.push('el número económico del compartimiento '+(j+1)); if(!cap(c.capacidad)) f.push('la capacidad del compartimiento '+(j+1)); });
     else { if(!v(t.numero_economico)) f.push('el número económico'+et); if(!cap(t.capacidad)) f.push('la capacidad'+et); } });
-  if(!d.tarjeta) f.push('la tarjeta de circulación del tractocamión'); if(!d.fotos.length) f.push('las fotos de la unidad');
+  if(!d.tarjeta) f.push('la tarjeta de circulación del tractocamión');
+  // Una póliza ya subida necesita su fecha de vencimiento; la vigencia no puede terminar antes de empezar.
+  for(const [de,a] of logPolizasDe(d)){ if(!a) continue; if(!logFechaOk(a.vence)) f.push('la fecha de vencimiento de la póliza '+de); else if(a.inicio && (!logFechaOk(a.inicio) || a.inicio>a.vence)) f.push('corregir la vigencia de la póliza '+de); }
   return f; }
-const logUnidadIncompleta = u => !u.linea_id || !u.anio || !u.tarjeta || !(u.fotos||[]).length || !(u.tanques||[]).length || (u.tipo!=='corto' && (u.tanques||[]).some(t=>!t.anio));
+const logUnidadIncompleta = u => !u.linea_id || !u.anio || !u.tarjeta || !(u.tanques||[]).length || (u.tipo!=='corto' && (u.tanques||[]).some(t=>!t.anio));
 async function logUnidades(){
   if(LOG.edita && LOG.edita.tipo==='unidades') return logUnidadForma();
   accionTitulo(h('button',{class:'btn primary',id:'lu-nueva',onclick:()=>{ LOG.edita={tipo:'unidades', id:null}; render(); }},'Nueva unidad'));
@@ -3714,7 +3755,7 @@ async function logUnidades(){
   for(const u of cat.unidades){ const linea=(cat.lineas.find(l=>l.id===u.linea_id)||{}).nombre;
     const sub=[TIPOS_UNIDAD[u.tipo]||u.tipo, u.capacidad_litros? fmtInt(u.capacidad_litros)+' L':null, u.placas, [u.marca,u.modelo,u.anio].filter(Boolean).join(' ')||null, u.color, linea, u.activa?null:'en pausa'].filter(Boolean).join(' · ');
     list.append(h('div',{class:'item',onclick:()=>{ LOG.edita={tipo:'unidades', id:u.id}; render(); }}, h('div',{class:'l'}, h('b',{},u.nombre), h('span',{class:'small muted'},sub)),
-      h('div',{class:'row',style:'gap:8px;align-items:center;flex:none'}, logUnidadIncompleta(u)? h('span',{class:'chip warn'},'faltan datos'):null,
+      h('div',{class:'row',style:'gap:8px;align-items:center;flex:none'}, logUnidadIncompleta(u)? h('span',{class:'chip warn'},'faltan datos'): (logUnidadPendiente(u,cat.polizas)? h('span',{class:'chip'},logUnidadPendiente(u,cat.polizas)):null),
         h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_pausar_unidad',{p_id:u.id,p_activa:!u.activa}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, u.activa?'Pausar':'Reactivar')))); }
   cont.append(list);
 }
@@ -3726,16 +3767,33 @@ async function logUnidadForma(){
   cont.innerHTML=''; const ed=LOG.edita.id? cat.unidades.find(u=>u.id===LOG.edita.id):null; const lineas=cat.lineas.filter(l=>l.activa||(ed&&l.id===ed.linea_id));
   if(!lineas.length){ cont.append(h('div',{class:'card empty'}, h('b',{},'Falta la línea de transporte'), 'El dueño la da de alta en Central ▸ Logística ▸ Ajustes.')); return; }
   const tipo0=ed&&TIPOS_UNIDAD[ed.tipo]? ed.tipo:'full';
-  const d= ed? { linea_id:ed.linea_id||(lineas.length===1?lineas[0].id:''), nombre:ed.nombre||'', placas:ed.placas||'', color:ed.color||'', marca:ed.marca||'', modelo:ed.modelo||'', anio:ed.anio==null?'':String(ed.anio), tipo:tipo0, tarjeta:clone(ed.tarjeta)||null, fotos:clone(ed.fotos)||[],
+  const pols=ed? (cat.polizas||[]).filter(r=>r.unidad_id===ed.id):[]; const polActual=pa=>{ const r=pols.find(x=>x.actual && x.parte===pa); return r? logPolizaDe(r):null; };
+  const d= ed? { linea_id:ed.linea_id||(lineas.length===1?lineas[0].id:''), nombre:ed.nombre||'', placas:ed.placas||'', color:ed.color||'', marca:ed.marca||'', modelo:ed.modelo||'', anio:ed.anio==null?'':String(ed.anio), tipo:tipo0, tarjeta:clone(ed.tarjeta)||null, fotos:clone(ed.fotos)||[], poliza:polActual('tracto'),
         tanques:(ed.tanques&&ed.tanques.length===(tipo0==='full'?2:1))? clone(ed.tanques) : logTanques(tipo0) }
-    : { linea_id:lineas.length===1?lineas[0].id:'', nombre:'', placas:'', color:'', marca:'', modelo:'', anio:'', tipo:'full', tarjeta:null, fotos:[], tanques:logTanques('full') };
+    : { linea_id:lineas.length===1?lineas[0].id:'', nombre:'', placas:'', color:'', marca:'', modelo:'', anio:'', tipo:'full', tarjeta:null, fotos:[], poliza:null, tanques:logTanques('full') };
+  if(ed && tipo0!=='corto') d.tanques.forEach((t,i)=>{ t.poliza=polActual('tanque'+(i+1)); });
   const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el);
-  const falta=h('p',{class:'small',id:'lu-falta',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lu-guardar'}, ed?'Guardar cambios':'Guardar unidad');
-  const revisa=()=>{ const f=logFaltaUnidad(d); falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : 'Expediente completo.'; falta.style.color=f.length?'var(--warn)':'var(--ok)'; };
+  const falta=h('p',{class:'small',id:'lu-falta',style:'margin:0'}); const pend=h('p',{class:'small muted',id:'lu-pend',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lu-guardar'}, ed?'Guardar cambios':'Guardar unidad');
+  // Lo obligatorio que falta (impide guardar) y, aparte, lo que queda por completar (fotos y pólizas: no impide guardar).
+  const revisa=()=>{ const f=logFaltaUnidad(d), p=logPendienteUnidad(d); falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : (p.length? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
+    pend.textContent=p.length? 'Por completar: '+p.join(', ')+'.':''; pend.hidden=!p.length; };
+  const pideNumero=()=>{ if(d.nombre.trim()) return false; toast('Escribe primero el número económico.'); const n=cont.querySelector('#lu-nombre'); if(n) n.focus(); return true; };
   const ent=(obj,k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:obj[k]==null?'':String(obj[k]),placeholder:ph||'',autocomplete:'off'}, o||{})); e.addEventListener('input',()=>{ obj[k]=e.value; revisa(); }); return e; };
   const litros=(obj,k,id)=>logCampoLitros(id, obj[k], x=>{ obj[k]=x; revisa(); });
   // Un archivo (tarjeta de circulación): subir, ver, cambiar, con vista previa del documento para confirmar que es el correcto. Pide primero el número económico, que es la carpeta en Drive.
-  const archivo=(id, titulo, get, set, clase, etiqueta)=>{ const box=h('div',{class:'lu-archivo',id}); const inp=h('input',{type:'file',accept:'application/pdf,image/*',hidden:true});
+  // Póliza de seguro (o.poliza): no es obligatoria; al subirla la IA lee aseguradora, número, vigencia y costo, y quedan en campos para confirmarlos.
+  const archivo=(id, titulo, get, set, clase, etiqueta, o)=>{ o=o||{}; const box=h('div',{class:'lu-archivo',id}); const inp=h('input',{type:'file',accept:'application/pdf,image/*',hidden:true});
+    const polCampos=a=>{ const L=a._lectura; const plU=String(o.placas? o.placas():'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(), plP=String((L&&L.placas)||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+      const nota=(cls,icono,txt)=>h('p',{class:'lu-nota'+(cls?' '+cls:''),id:id+'-nota'}, h('span',{class:'ic'},ico(icono,16)), h('span',{},txt)); let n=null;
+      if(L && L.no_es_poliza) n=nota('aviso','alerta','Este documento no parece una póliza de seguro. Revisa que sea el archivo correcto.');
+      else if(L && plU && plP && plU!==plP) n=nota('aviso','alerta',`La póliza dice placas ${L.placas} y aquí la matrícula es ${o.placas()}. Revisa que sea la póliza de esta unidad.`);
+      else if(L) n=nota('','palomita','La IA leyó estos datos de la póliza. Revísalos contra el documento.'+(L.notas? ' Nota: '+L.notas:''));
+      else if(a._aviso) n=nota('aviso','alerta',a._aviso);
+      const cmp=(l,k,tipo,ph,extra)=>{ const e=h('input',Object.assign({type:tipo,id:id+'-'+k,value:a[k]==null?'':String(a[k]),placeholder:ph||'',autocomplete:'off'},extra||{})); e.addEventListener('input',()=>{ a[k]=e.value; revisa(); }); return campo(l,e); };
+      const viejas=(o.parte && pols.filter(r=>r.parte===o.parte && r.drive_id!==a.drive_id))||[];
+      const hist=viejas.length? h('details',{class:'lu-hist',id:id+'-hist'}, h('summary',{},viejas.length===1?'1 póliza anterior':viejas.length+' pólizas anteriores'),
+        ...viejas.map(r=>h('div',{class:'r'}, h('span',{},[r.aseguradora, r.numero, logFechaCorta(r.inicio)+' a '+logFechaCorta(r.vence), r.costo!=null? fmtMXN(Number(r.costo)):null].filter(Boolean).join(' · ')), h('button',{class:'btn sm ghost',onclick:()=>logVer(r)},'Ver')))) : null;
+      return h('div',{class:'stack',style:'gap:10px'}, n, h('div',{class:'grid2'}, cmp('Aseguradora','aseguradora','text',''), cmp('Número de póliza','numero','text','')), h('div',{class:'grid2'}, cmp('Vigencia desde','inicio','date',''), cmp('Vence','vence','date',''), cmp('Costo de la póliza','costo','text','0.00',{inputmode:'decimal'})), hist); };
     // Vista previa: la foto o la primera página del PDF. El archivo recién subido se muestra del que se eligió; uno ya guardado se trae de Drive.
     const previa=async(a, caja)=>{ let url=a._url;
       if(!url){ caja.append(h('span',{class:'small muted'},'Cargando la vista previa…')); try{ const r=await traerArchivo(a.drive_id,false,FN_LOG); url=a._url=URL.createObjectURL(r.blob); a._mime=r.mime||''; }catch(e){ caja.innerHTML=''; caja.append(h('span',{class:'small muted'},'No se pudo cargar la vista previa; usa "Ver".')); return; } }
@@ -3747,12 +3805,12 @@ async function logUnidadForma(){
     const pinta=()=>{ box.innerHTML=''; const a=get();
       if(a){ const caja=h('div',{class:'lu-prev'});
         box.append(h('div',{class:'lu-zona lista'}, h('span',{class:'ic'},ico('palomita',22)), h('span',{class:'tx'}, h('b',{},titulo), h('small',{class:'n',title:a.nombre},a.nombre)),
-          h('span',{class:'acc'}, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver'), h('button',{class:'btn sm ghost',onclick:()=>inp.click()},'Cambiar'))), caja); previa(a, caja); }
-      else box.append(h('button',{class:'lu-zona',type:'button',onclick:()=>{ if(!d.nombre.trim()){ toast('Escribe primero el número económico.'); const n=cont.querySelector('#lu-nombre'); if(n) n.focus(); return; } inp.click(); }},
-          h('span',{class:'ic'},ico('subir',22)), h('span',{class:'tx'}, h('b',{},'Sube la '+titulo[0].toLowerCase()+titulo.slice(1)), h('small',{},'PDF o foto · obligatorio')), h('span',{class:'cta'},'Elegir archivo')));
+          h('span',{class:'acc'}, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver'), h('button',{class:'btn sm ghost',onclick:()=>inp.click()},'Cambiar'))), o.poliza? h('div',{class:'lu-pol'}, polCampos(a), caja) : caja); previa(a, caja); }
+      else box.append(h('button',{class:'lu-zona',type:'button',onclick:()=>{ if(pideNumero()) return; inp.click(); }},
+          h('span',{class:'ic'},ico('subir',22)), h('span',{class:'tx'}, h('b',{},'Sube la '+titulo[0].toLowerCase()+titulo.slice(1)), h('small',{},o.poliza?'PDF o foto':'PDF o foto · obligatorio')), h('span',{class:'cta'},'Elegir archivo')));
       box.append(inp); };
-    inp.addEventListener('change', async()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; box.innerHTML=''; box.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},titulo), h('small',{},'Guardando en Drive…'))));
-      try{ const a=await logSubir(f, clase, d.nombre.trim().toUpperCase(), etiqueta); a._url=URL.createObjectURL(f); a._mime=f.type||''; set(a); }catch(e){ toast('No se guardó: '+(e.message||e.code),7000); }
+    inp.addEventListener('change', async()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; box.innerHTML=''; box.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},titulo), h('small',{},o.poliza?'Guardando en Drive y leyendo la póliza…':'Guardando en Drive…'))));
+      try{ const a=await logSubir(f, clase, d.nombre.trim().toUpperCase(), etiqueta, o.placas? o.placas():''); a._url=URL.createObjectURL(f); a._mime=f.type||''; if(o.poliza) logPolizaLeida(a); set(a); }catch(e){ toast('No se guardó: '+(e.message||e.code),7000); }
       pinta(); revisa(); });
     pinta(); return box; };
   // --- datos de la unidad
@@ -3768,32 +3826,49 @@ async function logUnidadForma(){
       if(d.tipo==='compartido') filas=[h('div',{class:'grid2'},...datos, anio()), ...t.compartimientos.map((c,j)=>h('div',{class:'grid2'}, campo('Compartimiento '+(j+1)+' · número económico', ent(c,'numero_economico',p+'c'+(j+1)+'-numero','')), campo('Compartimiento '+(j+1)+' · capacidad', litros(c,'capacidad',p+'c'+(j+1)+'-capacidad'))))];
       else { datos.splice(1,0, campo('Número económico', ent(t,'numero_economico',p+'numero','')), campo('Capacidad', litros(t,'capacidad',p+'capacidad'))); datos.push(anio()); filas=[h('div',{class:'grid2 lu-g5'},...datos)]; }
       tanquesBox.append(h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'}, d.tipo==='compartido'?'Tanque compartido':'Tanque'+n), ...filas,
-        archivo(p+'tarjeta', 'Tarjeta de circulación del tanque'+n, ()=>t.tarjeta, a=>{ t.tarjeta=a; }, 'tanque_tarjeta', 'tanque '+(i+1)))); }); };
+        archivo(p+'tarjeta', 'Tarjeta de circulación del tanque'+n, ()=>t.tarjeta, a=>{ t.tarjeta=a; }, 'tanque_tarjeta', 'tanque '+(i+1)),
+        archivo(p+'poliza', 'Póliza de seguro del tanque'+n, ()=>t.poliza, a=>{ t.poliza=a; }, 'tanque_poliza', 'tanque '+(i+1), {poliza:true, parte:'tanque'+(i+1), placas:()=>t.matricula}))); }); };
   fTipo.addEventListener('change',()=>{ d.tanques=logTanques(fTipo.value, d.tanques); d.tipo=fTipo.value; pintaTanques(); revisa(); });
   // --- fotos de la unidad
-  const fotosBox=h('div',{class:'lu-fotos',id:'lu-fotos'}); const inFotos=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,id:'lu-fotos-in'});
-  const mini=f=>{ const img=h('img',{alt:'Foto de la unidad'}); if(f._url) img.src=f._url; else traerArchivo(f.drive_id,false,FN_LOG).then(a=>{ f._url=URL.createObjectURL(a.blob); img.src=f._url; }).catch(()=>{ img.alt='No se pudo cargar'; });
-    return h('div',{class:'t'}, h('button',{class:'v',title:'Ver',onclick:()=>logVer(f)}, img), h('button',{class:'btn sm ghost',onclick:()=>{ d.fotos=d.fotos.filter(x=>x!==f); pintaFotos(); revisa(); }},'Quitar')); };
-  const pintaFotos=()=>{ fotosBox.innerHTML=''; for(const f of d.fotos) fotosBox.append(mini(f));
-    fotosBox.append(h('button',{class:'mas'+(d.fotos.length?'':' req'),id:'lu-fotos-mas',onclick:()=>{ if(!d.nombre.trim()){ toast('Escribe primero el número económico.'); const n=cont.querySelector('#lu-nombre'); if(n) n.focus(); return; } inFotos.click(); }}, ico('camara',22), h('span',{},d.fotos.length?'Agregar fotos':'Sube las fotos'), d.fotos.length?null:h('small',{},'obligatorio')), inFotos); };
-  inFotos.addEventListener('change', async()=>{ const fs=[...(inFotos.files||[])].slice(0,12); inFotos.value=''; if(!fs.length) return; const aviso1=h('p',{class:'small muted',style:'margin:0;grid-column:1/-1'},'Guardando en Drive…'); fotosBox.append(aviso1);
+  // Cuatro lugares fijos, en orden: frente, parte trasera, costado izquierdo y costado derecho. Las fotos sin lado (las de antes, o las que se quieran agregar) van aparte.
+  const fotosBox=h('div',{class:'lu-fotos lados',id:'lu-fotos-lados'}); const otrasBox=h('div',{class:'lu-fotos',id:'lu-fotos-otras'}); const inFotos=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,id:'lu-fotos-in'});
+  const imgDe=(f,alt)=>{ const img=h('img',{alt}); if(f._url) img.src=f._url; else traerArchivo(f.drive_id,false,FN_LOG).then(a=>{ f._url=URL.createObjectURL(a.blob); img.src=f._url; }).catch(()=>{ img.alt='No se pudo cargar'; }); return img; };
+  const mini=f=>h('div',{class:'t'}, h('button',{class:'v',title:'Ver',onclick:()=>logVer(f)}, imgDe(f,'Foto de la unidad')), h('button',{class:'btn sm ghost',onclick:()=>{ d.fotos=d.fotos.filter(x=>x!==f); pintaFotos(); revisa(); }},'Quitar'));
+  const ladoBox={}; const subiendo={};
+  const pintaLado=(k,nombre)=>{ const box=ladoBox[k]; const inp=box._inp; box.innerHTML=''; const f=d.fotos.find(x=>x.lado===k);
+    if(subiendo[k]) box.append(h('div',{class:'mas espera'}, h('span',{class:'spin'}), h('span',{},'Guardando en Drive…')));
+    else if(f) box.append(h('button',{class:'v',title:'Ver',onclick:()=>logVer(f)}, imgDe(f,'Foto de la unidad: '+nombre.toLowerCase())));
+    else box.append(h('button',{class:'mas req',type:'button',onclick:()=>{ if(pideNumero()) return; inp.click(); }}, ico('camara',22), h('span',{},'Subir foto')));
+    box.append(h('div',{class:'pie'}, h('b',{},nombre), f&&!subiendo[k]? h('button',{class:'btn sm ghost',onclick:()=>inp.click()},'Cambiar'):null), inp); };
+  for(const [k,nombre] of LADOS_FOTO){ const inp=h('input',{type:'file',accept:'image/*',hidden:true}); const box=h('div',{class:'lado',id:'lu-foto-'+k}); box._inp=inp; ladoBox[k]=box; fotosBox.append(box);
+    inp.addEventListener('change', async()=>{ const file=inp.files&&inp.files[0]; inp.value=''; if(!file) return; subiendo[k]=true; pintaLado(k,nombre);
+      try{ const a=await logSubir(file,'unidad_foto',d.nombre.trim().toUpperCase(),nombre.toLowerCase()); a._url=URL.createObjectURL(file); a.lado=k; d.fotos=d.fotos.filter(x=>x.lado!==k); d.fotos.push(a); }catch(e){ toast('No se guardó la foto: '+(e.message||e.code),7000); }
+      subiendo[k]=false; pintaLado(k,nombre); revisa(); }); }
+  const pintaFotos=()=>{ for(const [k,nombre] of LADOS_FOTO) pintaLado(k,nombre);
+    otrasBox.innerHTML=''; for(const f of d.fotos.filter(x=>!x.lado)) otrasBox.append(mini(f));
+    otrasBox.append(h('button',{class:'mas',id:'lu-fotos-mas',type:'button',onclick:()=>{ if(pideNumero()) return; inFotos.click(); }}, ico('camara',22), h('span',{},'Agregar fotos')), inFotos); };
+  inFotos.addEventListener('change', async()=>{ const fs=[...(inFotos.files||[])].slice(0,12); inFotos.value=''; if(!fs.length) return; const aviso1=h('p',{class:'small muted',style:'margin:0;grid-column:1/-1'},'Guardando en Drive…'); otrasBox.append(aviso1);
     for(const f of fs){ try{ const a=await logSubir(f,'unidad_foto',d.nombre.trim().toUpperCase()); a._url=URL.createObjectURL(f); d.fotos.push(a); }catch(e){ toast('No se guardó una foto: '+(e.message||e.code),7000); } }
     pintaFotos(); revisa(); });
   // --- guardar
   btn.addEventListener('click', async()=>{ const f=logFaltaUnidad(d); if(f.length){ toast('Falta '+f[0]+(f.length>1?` y ${f.length-1} dato${f.length>2?'s':''} más`:'')+'.',5000); falta.scrollIntoView&&falta.scrollIntoView({block:'center'}); return; }
     btn.dataset.ocupado='Guardando…'; btn.disabled=true; const limpio=a=>a? {drive_id:a.drive_id, nombre:a.nombre}:null;
-    const p={ linea_id:d.linea_id, nombre:d.nombre.trim(), placas:d.placas.trim(), color:d.color.trim(), marca:d.marca.trim(), modelo:d.modelo.trim(), anio:String(d.anio).trim(), tipo:d.tipo, tarjeta:limpio(d.tarjeta), fotos:d.fotos.map(limpio),
-      tanques:d.tanques.map(t=> d.tipo==='corto'? {capacidad:logNum(t.capacidad)} : d.tipo==='compartido'? {matricula:t.matricula.trim().toUpperCase(), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta), compartimientos:t.compartimientos.map(c=>({numero_economico:c.numero_economico.trim().toUpperCase(), capacidad:logNum(c.capacidad)}))}
-        : {matricula:t.matricula.trim().toUpperCase(), numero_economico:t.numero_economico.trim().toUpperCase(), capacidad:logNum(t.capacidad), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta)}) };
+    const foto=a=>a.lado? {drive_id:a.drive_id, nombre:a.nombre, lado:a.lado} : limpio(a); const enOrden=[...LADOS_FOTO.map(([k])=>d.fotos.find(x=>x.lado===k)).filter(Boolean), ...d.fotos.filter(x=>!x.lado)];
+    const pol=a=>a? {drive_id:a.drive_id, nombre:a.nombre, aseguradora:String(a.aseguradora||'').trim(), numero:String(a.numero||'').trim(), inicio:a.inicio||'', vence:a.vence||'', costo:String(a.costo==null?'':a.costo).trim()===''? null:logNum(a.costo)} : null;
+    const conPol=(o,a)=>{ const x=pol(a); if(x) o.poliza=x; return o; };
+    const p=conPol({ linea_id:d.linea_id, nombre:d.nombre.trim(), placas:d.placas.trim(), color:d.color.trim(), marca:d.marca.trim(), modelo:d.modelo.trim(), anio:String(d.anio).trim(), tipo:d.tipo, tarjeta:limpio(d.tarjeta), fotos:enOrden.map(foto),
+      tanques:d.tanques.map(t=> d.tipo==='corto'? {capacidad:logNum(t.capacidad)} : conPol(d.tipo==='compartido'? {matricula:t.matricula.trim().toUpperCase(), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta), compartimientos:t.compartimientos.map(c=>({numero_economico:c.numero_economico.trim().toUpperCase(), capacidad:logNum(c.capacidad)}))}
+        : {matricula:t.matricula.trim().toUpperCase(), numero_economico:t.numero_economico.trim().toUpperCase(), capacidad:logNum(t.capacidad), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta)}, t.poliza)) }, d.poliza);
     try{ await rpc('log_guardar_unidad',{p_id:ed?ed.id:null, p_d:p}); toast(ed?'Cambios guardados.':'Unidad guardada.'); volver(); }catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; } });
   cont.append(h('h2',{style:'margin:6px 0 0'}, ed?`Unidad ${ed.nombre}`:'Nueva unidad'),
     h('div',{class:'card stack',id:'lu-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'La unidad'),
       h('div',{class:'grid2'}, campo('Línea de transporte',fLinea), campo('Número económico', ent(d,'nombre','lu-nombre','Por ejemplo LP01')), campo('Matrícula', ent(d,'placas','lu-placas','Placa del vehículo')), campo('Color', ent(d,'color','lu-color',''))),
       h('div',{class:'grid2'}, campo('Marca', ent(d,'marca','lu-marca','')), campo('Modelo', ent(d,'modelo','lu-modelo','')), campo('Año', ent(d,'anio','lu-anio','Por ejemplo 2020',{inputmode:'numeric',maxlength:'4'})), campo('Tipo',fTipo)),
-      archivo('lu-tarjeta', 'Tarjeta de circulación del tractocamión', ()=>d.tarjeta, a=>{ d.tarjeta=a; }, 'unidad_tarjeta')),
+      archivo('lu-tarjeta', 'Tarjeta de circulación del tractocamión', ()=>d.tarjeta, a=>{ d.tarjeta=a; }, 'unidad_tarjeta'),
+      archivo('lu-poliza', 'Póliza de seguro del tractocamión', ()=>d.poliza, a=>{ d.poliza=a; }, 'unidad_poliza', '', {poliza:true, parte:'tracto', placas:()=>d.placas})),
     h('div',{style:'margin-top:12px'}, tanquesBox),
-    h('div',{class:'card stack',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), fotosBox),
-    h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, btn));
+    h('div',{class:'card stack',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), h('div',{class:'stack',id:'lu-fotos',style:'gap:10px'}, fotosBox, h('p',{class:'lu-otras'},'Otras fotos'), otrasBox)),
+    h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, pend, btn));
   pintaTanques(); pintaFotos(); revisa();
 }
 // Catálogos sencillos de Logística: operadores y clientes. Se agregan, se corrigen y se pausan; no se borran.
