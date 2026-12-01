@@ -1120,6 +1120,28 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .pm-cierre{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;padding:12px 16px;margin-top:14px}
 .pm-cierre>span{display:inline-flex;align-items:center;gap:8px}.pm-cierre b{font-weight:600}
 .pm-entrega{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+/* Pagos del mes: detalle de la factura y buscador (30-nov-2026) */
+.pm-busca{position:relative;max-width:460px;margin:12px 0 16px}
+.pm-busca input{padding-right:44px}
+#pm.buscando>:not(.pm-busca):not(#pm-res){display:none}
+.pm .item.b-fila.toca,.pm-det .ln.toca{cursor:pointer}
+.pm .item.b-fila.toca:focus-visible,.pm-det .ln.toca:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.pm .item.b-fila.toca.abierta{background:var(--surface2)}
+.pm-det .ln.toca{border-radius:var(--r-xs);margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
+.pm-det .ln.toca:hover,.pm-det .ln.toca.abierta{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.pm-fd{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px 90px;border-bottom:1px solid var(--line);background:var(--surface2);font-size:15px}
+.pm-det .pm-fd{padding:14px 0 16px 86px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.pm-fd .k{font-size:14px;color:var(--muted)}
+.pm-fd-datos{display:flex;flex-wrap:wrap;gap:12px 34px}
+.pm-fd-datos div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pm-fd-datos b{font-weight:600}
+.pm-fd-con{display:flex;flex-direction:column;gap:6px}
+.pm-fd-con .v{font:700 22px/1.15 var(--font-mono);font-stretch:80%;letter-spacing:.02em;overflow-wrap:anywhere}
+.pm-fd-con.esp .k{color:var(--warn)}
+.pm-fd-pago{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.pm-fd .row{flex-wrap:wrap}
+.pm-copia{gap:6px;max-width:190px} .pm-copia span{font:600 14px var(--font-mono);font-stretch:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){ .pm-fd,.pm-det .pm-fd{padding:14px 16px 16px} .pm-fd-datos{gap:10px 22px} .pm-fd-con .v{font-size:19px} .pm-fd .btn,.pm-copia{min-height:44px} }
 /* Movimientos conciliados (28-nov-2026). La marca se va llenando: vacía, punteada, con palomita, sellada en lima. */
 .bm-marca{display:inline-flex;flex:none;line-height:0}
 .bm-marca svg{stroke-width:1.9;overflow:visible}
@@ -1486,7 +1508,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.28.0';
+const OM_VERSION='2.29.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -5354,7 +5376,7 @@ const pcMime = f => f.type || ({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'ima
 // Sustituye la hoja compartida donde cada oficina anotaba las facturas por pagar a fin de mes. Al revés que la hoja: todas las
 // facturas del mes llegan solas a "Por revisar" y la oficina le dice a cada una qué se hace; con todo revisado entrega el cierre.
 // Oficina: revisa y entrega su estación. Dueño: ve todo y también puede revisar. Contabilidad (central): solo ve.
-const PM={ mes:null, datos:null, t:0, vista:'revisar', neg:'', abre:null, cambia:null, motivo:null, ocupado:false };
+const PM={ mes:null, datos:null, t:0, vista:'revisar', neg:'', abre:null, cambia:null, motivo:null, ocupado:false, q:'', detalle:null };
 const PM_MOTIVO={ comisiones:'Comisiones', pagada:'Pagada', caja_chica:'Caja chica' };
 const PM_CAJA_TOPE=2000;   // una factura de caja chica debe ser en efectivo y de no más de $2,000 (dicho por Mauricio)
 const pmFaltaBase = e => !!e && (e.code==='PGRST202' || e.code==='42883' || /pagos_mes|schema cache/i.test(String((e.raw&&e.raw.message)||e.message||'')));
@@ -5363,12 +5385,71 @@ const pmHora = t => new Date(t).toLocaleString('es-MX',{timeZone:TZ,day:'numeric
 const pmSugerido = s => !s? '' : s.destino==='pagar'? 'se paga este mes' : s.destino==='no_pago'? 'no requiere pago · '+(PM_MOTIVO[s.motivo]||'').toLowerCase() : '';
 // Una factura de caja chica que no cumple: pasa del tope o el CFDI no dice que se pagó en efectivo (forma de pago 01).
 const pmCajaMal = r => r.motivo==='caja_chica' && (Number(r.total)>PM_CAJA_TOPE? 'Pasa de '+fmtMXN(PM_CAJA_TOPE).replace(/\.00$/,'') : (r.forma_pago && r.forma_pago!=='01')? 'No dice efectivo' : '');
-async function pmRecargar(){ const d=await rpc('pagos_mes',{p_mes:PM.mes+'-01'}); d._mes=PM.mes; PM.datos=d; PM.t=Date.now(); }
+async function pmRecargar(){ const xP=rpc('pagos_mes_detalle',{p_mes:PM.mes+'-01'}).catch(()=>null);   // sin esa función en el servidor, la pantalla queda como antes
+  const d=await rpc('pagos_mes',{p_mes:PM.mes+'-01'}); d._mes=PM.mes; d._x=await xP; PM.datos=d; PM.t=Date.now(); }
 async function pmMarcar(r, destino, motivo){ if(PM.ocupado) return; PM.ocupado=true;
   try{ await rpc('pagos_mes_marcar',{p_factura:r.id, p_mes:PM.mes+'-01', p_destino:destino, p_motivo:motivo||null}); PM.cambia=null; PM.motivo=null; await pmRecargar(); }
   catch(e){ aviso('No se pudo guardar: '+(e.hint||e.message||e.code)); }
   PM.ocupado=false; render(); }
 function pmIrAPagar(){ OF.wizard=null; if(S.rol==='oficina') oficinaTab='apago'; else adminTab='apago'; render(); }
+// ---- Pagos del mes: el detalle de cada factura (30-nov-2026). Tocar el renglón enseña método y forma de pago, el concepto para
+// la transferencia (con Copiar), con qué se pagó y sus documentos. El detalle llega con pagos_mes_detalle; sin esa función, la pantalla queda como antes.
+const PM_FORMA={ '01':'Efectivo', '02':'Cheque nominativo', '03':'Transferencia electrónica', '04':'Tarjeta de crédito', '05':'Monedero electrónico', '06':'Dinero electrónico', '08':'Vales de despensa', '12':'Dación en pago', '13':'Pago por subrogación', '14':'Pago por consignación', '15':'Condonación', '17':'Compensación', '23':'Novación', '24':'Confusión', '25':'Remisión de deuda', '26':'Prescripción o caducidad', '27':'A satisfacción del acreedor', '28':'Tarjeta de débito', '29':'Tarjeta de servicios', '30':'Aplicación de anticipos', '31':'Intermediario de pagos', '99':'Por definir' };
+const PM_METODO={ PUE:'Pago en una sola exhibición', PPD:'Pago en parcialidades o diferido' };
+const pmConcepto = x => { const v=x&&(x.referencia_especial||x.concepto_pago); return v? { v, esp:!!x.referencia_especial } : null; };   // lo que se escribe en la transferencia
+function pmCopiaBtn(x){ const c=pmConcepto(x); if(!c) return null;
+  const b=h('button',{class:'btn sm ghost pm-copia',type:'button',title:c.esp? 'Copiar la referencia especial del proveedor' : 'Copiar el concepto de pago','aria-label':`Copiar ${c.esp?'la referencia':'el concepto'} ${c.v}`}, ico('copiar',16), h('span',{},c.v));
+  b.addEventListener('click',e=>{ e.stopPropagation(); copiar(c.v); }); return b; }
+// r: la factura (de Pagos del mes o del buscador). x: su detalle.
+function pmDetalleFactura(r, x){ x=x||{}; const box=h('div',{class:'pm-fd','data-de':r.id}); const sf=[r.serie,r.folio].filter(Boolean).join('-')||'s/f';
+  const dato=(k,v,t)=>v? h('div',{}, h('span',{class:'k'},k), h('b',{title:t||null},v)) : null;
+  const mp=r.metodo_pago||x.metodo_pago, fp=r.forma_pago||x.forma_pago;
+  box.append(h('div',{class:'pm-fd-datos'}, dato('Método de pago', mp? `${mp} · ${PM_METODO[mp]||''}`.replace(/ · $/,'') : 'No lo dice la factura'),
+    fp? dato('Forma de pago', `${fp} · ${PM_FORMA[fp]||'Otra'}`) : null, dato('Factura', sf), x.uuid? dato('Folio fiscal', String(x.uuid).slice(0,8).toUpperCase()+'…', x.uuid) : null, x.rfc? dato('RFC del proveedor', x.rfc) : null, r.negocio? dato('Estación', r.negocio) : null));
+  const c=pmConcepto(x);
+  if(c){ const b=h('button',{class:'btn sm',type:'button'}, ico('copiar',16), 'Copiar'); b.addEventListener('click',e=>{ e.stopPropagation(); copiar(c.v); });
+    box.append(h('div',{class:'pm-fd-con'+(c.esp?' esp':'')}, h('span',{class:'k'}, c.esp? 'Este proveedor pide referencia especial en la transferencia' : 'Concepto para la transferencia'), h('div',{class:'row'}, h('b',{class:'v'},c.v), b))); }
+  const pago=[];
+  if(x.pago) pago.push(h('span',{class:'chip ok'}, ico('palomita',14), `Pagada el ${fmtFecha(x.pago.fecha)} con comprobante`), x.pago.quien? h('span',{class:'k'},`Lo subió ${x.pago.quien}`) : null);
+  for(const b of (x.banco||[])){ const dif=Math.round((Number(b.diferencia)||0)*100);
+    pago.push(h('span',{class:'chip ok'}, ico('palomita',14), `${r.pagada||x.pago? 'Ligada al' : 'Abono con el'} pago del banco del ${pmDia(b.fecha)}`), h('span',{class:'k'}, `${b.cuenta||''} · ${fmtMonto(b.importe)}${dif? ' · se pagó '+lpDifDice(dif) : ''}${b.quien? ' · la ligó '+b.quien : ''}`)); }
+  if(!pago.length) pago.push(r.pagada? h('span',{class:'chip ok'}, ico('palomita',14), r.pago_fecha? `Pagada el ${fmtFecha(r.pago_fecha)}` : 'Pagada') : h('span',{class:'chip warn'},'Sin pagar'));
+  box.append(h('div',{class:'pm-fd-pago'}, ...pago));
+  const docs=h('div',{class:'row pm-fd-docs'});
+  if(x.pdf) docs.append(btnArchivo(x.pdf, x.pdf_generico?'PDF estándar':'PDF', x.pdf_generico?{title:'PDF armado por OwnManager con el XML; el proveedor aún no entrega el suyo'}:undefined));
+  if(x.xml) docs.append(btnArchivo(x.xml,'XML',{descargar:true}));
+  if(x.pago && x.pago.comprobante) docs.append(btnArchivo(x.pago.comprobante,'Comprobante de pago'));
+  if(x.expediente) docs.append(btnArchivo(x.expediente,'Expediente'));
+  if(!docs.children.length) docs.append(h('span',{class:'k'},'Esta factura no tiene documentos guardados.'));
+  box.append(docs);
+  if(S.rol==='dueno') box.append(h('div',{class:'row pm-fd-dueno'}, h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; cancelarFacturaUI(r, sf); }},'Cancelar factura'), h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; eliminarUI('factura', r, `${r.proveedor} · ${sf} · ${fmtMonto(r.total)}`); }},'Borrar')));
+  return box; }
+// Abre o cierra el detalle bajo su renglón, sin redibujar la lista.
+function pmAlternarDetalle(zona, fila, r, x){ const ya=fila.classList.contains('abierta');
+  for(const d of zona.querySelectorAll('.pm-fd')) d.remove(); for(const f of zona.querySelectorAll('[data-factura].abierta')){ f.classList.remove('abierta'); f.setAttribute('aria-expanded','false'); }
+  if(ya){ PM.detalle=null; return; } fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); fila.after(pmDetalleFactura(r, x)); PM.detalle=r.id; }
+function pmHazTocable(zona, fila, r, x){ fila.classList.add('toca'); fila.setAttribute('role','button'); fila.setAttribute('tabindex','0'); fila.setAttribute('aria-expanded','false');
+  const alt=()=>pmAlternarDetalle(zona, fila, r, x); fila.addEventListener('click',alt); fila.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target===fila){ e.preventDefault(); alt(); } }); }
+// Buscador: al escribir, busca la factura en todos los meses (por proveedor, folio, concepto o importe) sin salir de la pantalla.
+function pmBuscador(cont){ const inp=h('input',{type:'search',id:'pm-q',placeholder:'Buscar una factura en todos los meses','aria-label':'Buscar una factura en todos los meses: proveedor, folio o importe',value:PM.q||''}); const res=h('div',{id:'pm-res'}); let t=null, turno=0;
+  const buscar=async()=>{ const q=inp.value.trim(); PM.q=q; const yo=++turno; if(q.length<2){ cont.classList.remove('buscando'); res.replaceChildren(); return; }
+    cont.classList.add('buscando'); if(!res.children.length) res.replaceChildren(h('p',{class:'small muted',style:'margin:14px 0 0'},'Buscando…'));
+    let rows; try{ rows=await rpc('buscar_facturas',{ p_texto:q, p_negocio:PM.neg||null, p_limite:100 }); }catch(e){ if(yo===turno) res.replaceChildren(h('div',{class:'card empty',style:'margin-top:14px'},'No se pudo buscar: '+(e.message||e.code))); return; }
+    if(yo!==turno) return; rows=(rows||[]).filter(r=>r.estado!=='cancelada');
+    // el mismo detalle que el del mes (forma de pago, con qué se pagó); si no llega, se arma con lo que trae la búsqueda
+    const XB= rows.length? await rpc('pagos_mes_detalle',{ p_facturas:rows.map(r=>r.id) }).catch(()=>null) : null; if(yo!==turno) return;
+    if(!rows.length){ res.replaceChildren(h('div',{class:'card empty',id:'pm-res-vacio',style:'margin-top:14px'}, h('b',{},'Sin resultados'), h('p',{class:'small',style:'margin:6px auto 0'},'Prueba con el proveedor, el folio o el importe.'))); return; }
+    const list=h('div',{class:'list b-tabla pm rev quieta',id:'pm-res-lista',style:'margin-top:10px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Fecha'), h('span',{},'Proveedor'), h('span',{class:'r'},'Importe'), h('span',{class:'r'},'')));
+    for(const f of rows){ const r={ id:f.id, proveedor:f.proveedor, fecha:f.fecha, serie:f.serie, folio:f.folio, total:f.total, metodo_pago:f.metodo_pago, forma_pago:null, pagada:f.estado==='pagada', pago_fecha:f.pago_fecha, negocio:f.negocio };
+      const x=(XB && XB[f.id]) || { uuid:f.uuid_cfdi, rfc:f.emisor_rfc, concepto_pago:f.concepto_pago, referencia_especial:f.referencia_especial, pdf:f.pdf_drive_id, pdf_generico:f.pdf_generico, xml:f.xml_drive_id, expediente:f.expediente_drive_id, pago:f.pago_id? { fecha:f.pago_fecha, comprobante:f.pago_drive_id } : null };
+      const sf=[f.serie,f.folio].filter(Boolean).join('-'); const cuando=f.pago_fecha || (x.banco && x.banco.length? x.banco[x.banco.length-1].fecha : null); if(!r.pago_fecha) r.pago_fecha=cuando;
+      const fila=h('div',{class:'item b-fila','data-factura':f.id}, h('span',{class:'b-dia'}, h('b',{},pmDia(f.fecha)), h('span',{class:'small muted'},String(f.fecha).slice(0,4))), h('span',{class:'pc-cli'}, h('b',{},f.proveedor), h('span',{class:'small muted'},[sf? 'Factura '+sf : null, f.negocio, f.concepto_pago||f.concepto].filter(Boolean).join(' · '))),
+        h('span',{class:'r'},fmtMXN(f.total)), h('span',{class:'pm-acc'}, f.estado==='pagada'? h('span',{class:'chip ok'}, cuando? 'Pagada el '+pmDia(cuando) : 'Pagada') : h('span',{class:'chip warn'},'Sin pagar')));
+      pmHazTocable(list, fila, r, x); list.append(fila); if(PM.detalle===f.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, x)); } }
+    res.replaceChildren(h('p',{class:'small muted',id:'pm-res-n',style:'margin:14px 0 0'}, `${rows.length===100? 'Las primeras 100' : rows.length} factura${rows.length===1?'':'s'} en todos los meses${PM.neg? '' : ' y estaciones'}`), list); };
+  inp.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(buscar,300); });
+  if(PM.q) buscar();
+  return { barra:h('div',{class:'buscar pm-busca'}, inp, h('span',{class:'lp-lupa','aria-hidden':'true'},ico('buscar'))), res }; }
 async function pagosDelMes(){
   if(!PM.mes) PM.mes=nowMX().fecha.slice(0,7);
   const cont=h('div',{id:'pm'}); app.append(cont);
@@ -5390,6 +5471,8 @@ async function pagosDelMes(){
   const filtroNeg=()=> varias? h('div',{class:'tabs est-filtro',id:'pm-neg',role:'group','aria-label':'Estación',style:'margin-top:14px'}, ...[['','Todas']].concat(negs.map(n=>[n.id,n.nombre])).map(([id,t])=>h('button',{class:PM.neg===id?'on':'','aria-pressed':PM.neg===id?'true':'false',onclick:()=>{ PM.neg=id; PM.abre=null; PM.cambia=null; PM.motivo=null; render(); }},t))) : null;
   const antesDeEmpezar=PM.mes < String(D.desde||'').slice(0,7);
   const todas=(D.facturas||[]).slice(); const faltan=id=>todas.filter(r=>r.negocio_id===id && r.lugar==='revisar').length;
+  const X=D._x||null;   // el detalle de cada factura; nulo si el servidor todavía no lo manda
+  if(X){ const bq=pmBuscador(cont); cont.append(bq.barra, bq.res); }
   if(antesDeEmpezar){ add(cont, nav, h('div',{class:'card empty',id:'pm-antes',style:'margin-top:14px'}, h('b',{},'Pagos del mes empieza en '+logMes(String(D.desde).slice(0,7)).toLowerCase()), h('p',{class:'small',style:'margin:6px auto 0;max-width:56ch'},'Los meses anteriores no se piden revisar.'))); return; }
 
   // ================= Vista del dueño y de Contabilidad: todas las estaciones =================
@@ -5411,7 +5494,8 @@ async function pagosDelMes(){
         const fila=h('div',{class:'item b-fila'+(abierta?' abierta':''),'data-grupo':g.k,role:'button',tabindex:'0','aria-expanded':abierta?'true':'false'}, h('span',{class:'pc-cli'}, h('b',{},g.proveedor)), h('span',{class:'small muted pm-est'},nomNeg(g.negocio_id)), h('span',{class:'r pm-nf'},String(g.filas.length)), h('span',{class:'r'},fmtMXN(g.total)), h('span',{class:'b-est',style:'text-align:right'},chip));
         const alternar=()=>{ PM.abre=abierta? null : g.k; render(); }; fila.addEventListener('click',alternar); fila.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); alternar(); } });
         list.append(fila);
-        if(abierta){ const det=h('div',{class:'pm-det'}); for(const r of g.filas.slice().sort((a,b)=>a.fecha<b.fecha?-1:1)) det.append(h('div',{class:'ln'}, h('span',{},pmDia(r.fecha)), h('span',{},[r.serie,r.folio].filter(Boolean).join('-')||'—'), h('span',{class:'muted c'}, [r.concepto, r.lugar==='pagada'? 'pagada'+(r.pago_fecha?' el '+pmDia(r.pago_fecha):'') : r.lugar==='revisar'? 'por revisar' : null].filter(Boolean).join(' · ')), h('span',{},fmtMXN(r.total))));
+        if(abierta){ const det=h('div',{class:'pm-det'}); for(const r of g.filas.slice().sort((a,b)=>a.fecha<b.fecha?-1:1)){ const ln=h('div',{class:'ln','data-factura':X? r.id : null}, h('span',{},pmDia(r.fecha)), h('span',{},[r.serie,r.folio].filter(Boolean).join('-')||'—'), h('span',{class:'muted c'}, [r.concepto, r.lugar==='pagada'? 'pagada'+(r.pago_fecha?' el '+pmDia(r.pago_fecha):'') : r.lugar==='revisar'? 'por revisar' : null].filter(Boolean).join(' · ')), h('span',{},fmtMXN(r.total)));
+            det.append(ln); if(X){ const rr=Object.assign({ negocio:nomNeg(r.negocio_id) }, r); pmHazTocable(det, ln, rr, X[r.id]); if(PM.detalle===r.id){ ln.classList.add('abierta'); ln.setAttribute('aria-expanded','true'); det.append(pmDetalleFactura(rr, X[r.id])); } } }
           const quien=[...new Set(g.filas.map(r=>r.marcado_por).filter(Boolean))].join(', ');
           det.append(h('div',{class:'pie'}, h('span',{class:'small muted'}, quien? 'Marcadas por '+quien : 'Sin marcar todavía'), (S.rol==='dueno' && g.pag<g.filas.length)? h('button',{class:'btn sm',onclick:e=>{ e.stopPropagation(); pmIrAPagar(); }},'Subir comprobante de pago') : null));
           list.append(det); } }
@@ -5452,12 +5536,13 @@ async function pagosDelMes(){
         else if(r.sugerido && pmSugerido(r.sugerido) && PM.cambia!==r.id) add(acc, h('span',{class:'chip'},'Sugerido: '+pmSugerido(r.sugerido)), bt('Confirmar',()=>pmMarcar(r,r.sugerido.destino,r.sugerido.motivo)), bt('Cambiar',()=>{ PM.cambia=r.id; PM.motivo=null; render(); },'ghost'));
         else tres(); }
       else { const mal=pmCajaMal(r);
-        add(acc, PM.vista==='pagar'? h('span',{class:'chip warn'},'Por pagar') : PM.vista==='pagada'? h('span',{class:'chip ok'}, r.pago_fecha? 'Pagada el '+pmDia(r.pago_fecha) : 'Pagada') : PM.vista==='no_pago'? h('span',{class:'chip'},PM_MOTIVO[r.motivo]||'No requiere pago') : h('span',{class:'chip'},'Pasa a '+sigMes),
+        add(acc, (X && PM.vista==='pagar')? pmCopiaBtn(X[r.id]) : null, PM.vista==='pagar'? h('span',{class:'chip warn'},'Por pagar') : PM.vista==='pagada'? h('span',{class:'chip ok'}, r.pago_fecha? 'Pagada el '+pmDia(r.pago_fecha) : 'Pagada') : PM.vista==='no_pago'? h('span',{class:'chip'},PM_MOTIVO[r.motivo]||'No requiere pago') : h('span',{class:'chip'},'Pasa a '+sigMes),
           mal? h('span',{class:'chip warn'},mal) : null,
           (PM.vista==='pagar' && S.rol==='dueno')? bt('Subir comprobante',pmIrAPagar) : null,
           (puede && PM.vista!=='pagada')? bt('Cambiar',()=>pmMarcar(r,'quitar'),'ghost') : null); }
       const sub=[[r.serie,r.folio].filter(Boolean).join('-')? 'Factura '+[r.serie,r.folio].filter(Boolean).join('-') : null, r.concepto, r.viene_de? 'viene de '+pmDia(r.viene_de) : null, (r.tarde&&PM.vista==='revisar')? 'llegó después del cierre' : null, (PM.vista!=='revisar'&&r.marcado_por)? 'la marcó '+r.marcado_por : null].filter(Boolean).join(' · ');
-      list.append(h('div',{class:'item b-fila','data-factura':r.id,'data-lugar':r.lugar}, h('span',{class:'b-dia'}, h('b',{},pmDia(r.fecha))), h('span',{class:'pc-cli'}, h('b',{},r.proveedor), sub? h('span',{class:'small muted'},sub) : null), h('span',{class:'r'},fmtMXN(r.total)), acc)); }
+      const fila=h('div',{class:'item b-fila','data-factura':r.id,'data-lugar':r.lugar}, h('span',{class:'b-dia'}, h('b',{},pmDia(r.fecha))), h('span',{class:'pc-cli'}, h('b',{},r.proveedor), sub? h('span',{class:'small muted'},sub) : null), h('span',{class:'r'},fmtMXN(r.total)), acc);
+      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id])); } } }
     cont.append(list); }
   if(PM.vista==='revisar' && puede && lista.length) cont.append(h('p',{class:'small muted',style:'margin:12px 0 0;max-width:86ch'},'Las sugerencias salen de lo que ya se contestó antes para ese proveedor. Si falta una factura que todavía no llega del SAT, agrégala en Facturas ▸ Agregar factura.'));
   if(PM.vista==='no_pago' && L.no_pago.some(r=>r.motivo==='caja_chica')) cont.append(h('p',{class:'small muted',style:'margin:12px 0 0;max-width:86ch'},`Caja chica: ${L.no_pago.filter(r=>r.motivo==='caja_chica').length} facturas por ${fmtMXN(L.no_pago.filter(r=>r.motivo==='caja_chica').reduce((s,r)=>s+Number(r.total),0))}. Deben decir que se pagaron en efectivo y no pasar de ${fmtMXN(PM_CAJA_TOPE).replace(/\.00$/,'')}.`));
