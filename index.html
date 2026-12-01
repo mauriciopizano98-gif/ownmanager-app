@@ -1467,7 +1467,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.26.0';
+const OM_VERSION='2.27.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -5674,6 +5674,9 @@ const lpPalabras = s => lpLlano(s).split(' ').filter(w=>w.length>=5 && !LP_COMUN
 const lpFolio = f => f.concepto_pago || [f.serie,f.folio].filter(Boolean).join('') || 's/f';
 const lpDias = (a,b) => Math.round((Date.parse(String(a).slice(0,10)+'T12:00:00Z')-Date.parse(String(b).slice(0,10)+'T12:00:00Z'))/86400000);
 const lpClave = (c,fs) => c.id+'|'+fs.map(f=>f.id).sort().join(',');
+// 30-nov-2026: diferencia de centavos entre el pago y sus facturas (redondeo). El tope lo manda el servidor ($1.00); sin él, todo debe cuadrar exacto.
+const lpTol = D => Math.round((Number(D&&D.tolerancia)||0)*100);
+const lpDifDice = cent => `${fmtMonto(Math.abs(cent)/100)} de ${cent>0?'más':'menos'}`;   // cent = pago − facturas
 function lpDescartadas(){ try{ return new Set(JSON.parse(localStorage.getItem('om-lp-no')||'[]')); }catch(e){ return new Set(); } }
 function lpDescartar(k){ const s=lpDescartadas(); s.add(k); try{ localStorage.setItem('om-lp-no', JSON.stringify([...s].slice(-400))); }catch(e){} }
 // Huella de cada proveedor: las palabras con que han salido en el banco los pagos suyos que ya se ligaron.
@@ -5701,16 +5704,16 @@ function lpCombos(C, cand, tope){ const res=[]; let nodos=0; const suf=new Array
   baja(0, C, []); return res; }
 // Las sugerencias: por cada pago del banco sin ligar, las facturas sin pagar del mismo negocio que lo cuadran.
 // nivel: 2 = el texto del banco señala esas facturas y no hay otra igual · 1 = es lo único que cuadra · 0 = hay varias opciones (se elige).
-function lpSugerir(D){ const H=lpHuellas(D), no=lpDescartadas(), out=[]; const porNeg=new Map();
+function lpSugerir(D){ const H=lpHuellas(D), no=lpDescartadas(), out=[], T=lpTol(D); const porNeg=new Map();
   for(const f of D.facturas||[]){ if(!porNeg.has(f.negocio_id)) porNeg.set(f.negocio_id,[]); porNeg.get(f.negocio_id).push(f); }
   for(const c of D.cargos||[]){ if(c.comprobante) continue; const C=lpCent(c.cargo); let ops=[];
-    const cand=(porNeg.get(c.negocio_id)||[]).filter(f=>{ const dd=lpDias(c.fecha,f.fecha); return lpCent(f.saldo)<=C && dd>=-20 && dd<=75; });
-    for(const f of cand) if(lpCent(f.saldo)===C) ops.push({ fs:[f], senal:lpSenal(c,f,H) });
+    const cand=(porNeg.get(c.negocio_id)||[]).filter(f=>{ const dd=lpDias(c.fecha,f.fecha); return lpCent(f.saldo)<=C+T && dd>=-20 && dd<=75; });
+    for(const f of cand){ const dif=C-lpCent(f.saldo); if(dif===0) ops.push({ fs:[f], senal:lpSenal(c,f,H) }); else if(Math.abs(dif)<=T) ops.push({ fs:[f], senal:lpSenal(c,f,H), dif }); }
     const porProv=new Map(); for(const f of cand){ if(lpCent(f.saldo)>=C) continue; if(!porProv.has(f.proveedor_id)) porProv.set(f.proveedor_id,[]); porProv.get(f.proveedor_id).push({ f, s:lpCent(f.saldo) }); }
     for(const lista of porProv.values()){ if(lista.length<2) continue; lista.sort((a,b)=>b.s-a.s || (a.f.fecha<b.f.fecha?-1:a.f.fecha>b.f.fecha?1:0));
       for(const cb of lpCombos(C, lista, 3)){ const fs=cb.map(x=>x.f); const ss=fs.map(f=>lpSenal(c,f,H)).sort((a,b)=>b.n-a.n); ops.push({ fs, senal:ss[0] }); } }
     ops=ops.filter(o=>!no.has(lpClave(c,o.fs))); if(!ops.length) continue;
-    ops.sort((a,b)=>b.senal.n-a.senal.n || a.fs.length-b.fs.length || Math.abs(lpDias(c.fecha,a.fs[0].fecha))-Math.abs(lpDias(c.fecha,b.fs[0].fecha)));
+    ops.sort((a,b)=>b.senal.n-a.senal.n || (a.dif?1:0)-(b.dif?1:0) || a.fs.length-b.fs.length || Math.abs(lpDias(c.fecha,a.fs[0].fecha))-Math.abs(lpDias(c.fecha,b.fs[0].fecha)));
     const mejor=ops[0].senal.n, punta=ops.filter(o=>o.senal.n===mejor);
     out.push({ c, ops:(mejor>0? punta : ops).slice(0,3), nivel: (mejor>=2 && punta.length===1)? 2 : ops.length===1? 1 : 0 }); }
   // Una factura no puede ser de dos pagos: si la misma queda propuesta para dos, las dos sugerencias bajan a "se elige" (salvo la que el banco señala).
@@ -5723,10 +5726,11 @@ async function lpRecargar(){ const d=await rpc('ligar_pagos',{}); LP.datos=d; LP
 // Liga un pago con sus facturas. Si el servidor avisa que ese cargo parece ser de un comprobante ya subido, pregunta antes de seguir.
 async function lpLigar(c, fs, o, btn){ if(LP.ocupado) return false; LP.ocupado=true; o=o||{}; if(btn){ btn.dataset.ocupado='Ligando…'; btn.disabled=true; }
   const suelta=()=>{ LP.ocupado=false; if(btn && btn.isConnected){ btn.disabled=false; delete btn.dataset.ocupado; } };
-  try{ const j=await rpc('ligar_facturas_banco',{ p_movimiento:c.id, p_facturas:fs.map(f=>f.id), p_abono:!!o.abono, p_confirmar:!!o.confirmar, p_origen:o.origen||'mano' });
+  try{ const args={ p_movimiento:c.id, p_facturas:fs.map(f=>f.id), p_abono:!!o.abono, p_confirmar:!!o.confirmar, p_origen:o.origen||'mano' }; if(o.centavos) args.p_centavos=true;
+    const j=await rpc('ligar_facturas_banco',args); const jd=Math.round((Number(j&&j.diferencia)||0)*100);
     LP.mov=null; LP.fs=new Set(); await lpRecargar().catch(()=>{}); LP.ocupado=false;
     const prov=[...new Set(fs.map(f=>f.proveedor))].join(', ');
-    aviso(`${prov} · ${fmtMonto(c.cargo)}`,'ok',8000, j&&j.abono? `Abono ligado a la factura ${lpFolio(fs[0])}` : fs.length===1? `Factura ${lpFolio(fs[0])} pagada` : `${fs.length} facturas pagadas`);
+    aviso(`${prov} · ${fmtMonto(c.cargo)}${jd? ' · se pagó '+lpDifDice(jd) : ''}`,'ok',8000, j&&j.abono? `Abono ligado a la factura ${lpFolio(fs[0])}` : fs.length===1? `Factura ${lpFolio(fs[0])} pagada` : `${fs.length} facturas pagadas`);
     render(); return true; }
   catch(e){ suelta(); const cod=String((e.raw&&e.raw.message)||'');
     if(cod==='parece_con_comprobante' && !o.confirmar){ lpConfirmarComprobante(c, fs, o, e.message); return false; }
@@ -5785,10 +5789,10 @@ async function ligarPagos(){
     const tabla=h('div',{class:'lp-tabla',id:'lp-sug'});
     for(const s of sug){ const c=s.c; const der=h('div',{class:'lp-lado'});
       if(s.ops.length>1) der.append(h('span',{class:'k'}, s.ops.length===2? 'Dos opciones cuadran: elige cuál' : 'Varias opciones cuadran: elige cuál'));
-      for(const o of s.ops){ const btn=h('button',{class:'btn sm',onclick:()=>lpLigar(c, o.fs, { origen:'sugerencia' }, btn)},'Ligar');
-        const chip= s.nivel===2? h('span',{class:'chip ok'}, ico('palomita',14), LP_POR[o.senal.por]) : s.choca? h('span',{class:'chip warn'}, ico('alerta',14), 'Cuadra también con otro pago') : h('span',{class:'chip'}, o.senal.n? LP_POR[o.senal.por] : s.ops.length===1? 'Es lo único que cuadra' : 'Cuadra el importe');
+      for(const o of s.ops){ const btn=h('button',{class:'btn sm',onclick:()=>lpLigar(c, o.fs, { origen:'sugerencia', centavos:!!o.dif }, btn)}, o.dif? `Ligar con ${fmtMonto(Math.abs(o.dif)/100)} de diferencia` : 'Ligar');
+        const chip= s.nivel===2? h('span',{class:'chip ok'}, ico('palomita',14), LP_POR[o.senal.por]) : s.choca? h('span',{class:'chip warn'}, ico('alerta',14), 'Cuadra también con otro pago') : h('span',{class:'chip'}, o.senal.n? LP_POR[o.senal.por] : o.dif? 'Importe casi igual' : s.ops.length===1? 'Es lo único que cuadra' : 'Cuadra el importe');
         der.append(h('div',{class:'lp-op','data-fs':o.fs.map(f=>f.id).join(',')}, h('span',{class:'k'}, [...new Set(o.fs.map(f=>f.proveedor))].join(', ')+(o.fs.length>1? ` · ${o.fs.length} facturas` : '')), lineasFs(o.fs),
-          h('div',{class:'lp-pie'}, chip, h('div',{class:'row'}, h('button',{class:'btn sm ghost',title:'Quitar esta sugerencia',onclick:()=>{ lpDescartar(lpClave(c,o.fs)); LP.sug=null; render(); }},'No es'), btn)))); }
+          h('div',{class:'lp-pie'}, h('div',{class:'row'}, chip, o.dif? h('span',{class:'chip warn'}, ico('alerta',14), `El pago es ${lpDifDice(o.dif)}`) : null), h('div',{class:'row'}, h('button',{class:'btn sm ghost',title:'Quitar esta sugerencia',onclick:()=>{ lpDescartar(lpClave(c,o.fs)); LP.sug=null; render(); }},'No es'), btn)))); }
       tabla.append(h('div',{class:'lp-par','data-mov':c.id,'data-nivel':String(s.nivel)}, ladoPago(c), h('span',{class:'lp-igual','aria-hidden':'true'},'='), der)); }
     cuerpo.append(tabla); return; }
 
@@ -5801,7 +5805,8 @@ async function ligarPagos(){
         h('div',{class:'lp-lado'}, h('span',{class:'k'}, [...new Set(g.facturas.map(f=>f.proveedor))].join(', ')), lineasFs(g.facturas,'importe'),
           h('div',{class:'lp-pie'}, h('div',{class:'row'}, falta? h('span',{class:'chip warn'}, ico('alerta',14), 'Abono: la factura sigue sin pagar') : h('span',{class:'chip ok'}, ico('palomita',14), 'Pagada'),
               g.sin_renglon? h('span',{class:'chip warn',title:'El archivo del banco de ese día se eliminó o cambió. La liga conserva la copia del renglón.'}, ico('alerta',14), 'Su renglón ya no está en Bancos') : null,
-              resto>0? h('span',{class:'chip warn'}, ico('alerta',14), `Quedan ${fmtMonto(resto/100)} del pago sin factura`) : null),
+              lpCent(g.diferencia||0)? h('span',{class:'chip warn','data-dif':'1'}, ico('alerta',14), `Se pagó ${lpDifDice(lpCent(g.diferencia))}`) : null,
+              (resto>0 && !lpCent(g.diferencia||0))? h('span',{class:'chip warn'}, ico('alerta',14), `Quedan ${fmtMonto(resto/100)} del pago sin factura`) : null),
             h('button',{class:'btn sm ghost danger',onclick:()=>lpDeshacerUI(g)},'Deshacer')),
           h('span',{class:'k'},`Ligó ${g.por||''} el ${pmHora(g.ligado_en)}`)))); }
     cuerpo.append(tabla); return; }
@@ -5836,12 +5841,14 @@ async function ligarPagos(){
   // La cuenta: pago − facturas = diferencia. El botón solo se enciende cuando cuadra (o cuando es un abono a una sola factura).
   const pintaCuadre=()=>{ const n=movSel(), fs=D.facturas.filter(f=>LP.fs.has(f.id)); const C=n? lpCent(n.cargo) : 0, F=fs.reduce((s,f)=>s+lpCent(f.saldo),0), dif=C-F;
     const dato=(k,v,id)=>h('div',{}, h('span',{class:'small muted'},k), h('b',{id:id||null},v)); const op=t=>h('span',{class:'op','aria-hidden':'true'},t);
-    const abono= n && fs.length===1 && F>C; const cuadra= n && fs.length>0 && dif===0;
-    const btn=h('button',{class:'btn primary',id:'lp-ligar',disabled:(cuadra||abono)?null:'disabled'}, abono? 'Ligar como abono' : 'Ligar');
-    btn.addEventListener('click',()=>lpLigar(n, fs, { abono }, btn));
+    const T=lpTol(D0); const centavos= !!n && fs.length>0 && dif!==0 && Math.abs(dif)<=T;   // difieren por centavos: se puede ligar, diciéndolo
+    const abono= n && fs.length===1 && F>C && !centavos; const cuadra= n && fs.length>0 && dif===0;
+    const btn=h('button',{class:'btn primary',id:'lp-ligar',disabled:(cuadra||abono||centavos)?null:'disabled'}, abono? 'Ligar como abono' : centavos? `Ligar con ${fmtMonto(Math.abs(dif)/100)} de diferencia` : 'Ligar');
+    btn.addEventListener('click',()=>lpLigar(n, fs, { abono, centavos }, btn));
     const estado= !n && !fs.length? h('span',{class:'small muted',id:'lp-dice'},'Elige un pago del banco y las facturas que cubre.')
       : !n? h('span',{class:'small muted',id:'lp-dice'},'Ahora elige el pago del banco.') : !fs.length? h('span',{class:'small muted',id:'lp-dice'},'Ahora elige la factura, o las facturas, que cubre ese pago.')
       : cuadra? h('span',{class:'chip ok',id:'lp-dice'}, ico('palomita',14), 'Cuadra')
+      : centavos? h('span',{class:'chip warn',id:'lp-dice'}, ico('alerta',14), `El pago es ${lpDifDice(dif)}: se anota en la liga`)
       : abono? h('span',{class:'chip warn',id:'lp-dice'}, ico('alerta',14), `Es un abono: a la factura le quedarían ${fmtMonto((F-C)/100)} por pagar`)
       : dif>0? h('span',{class:'chip warn',id:'lp-dice'}, ico('alerta',14), `Faltan ${fmtMonto(dif/100)} de facturas`) : h('span',{class:'chip warn',id:'lp-dice'}, ico('alerta',14), `Sobran ${fmtMonto(-dif/100)} de facturas`);
     if(n||fs.length) delete cuadre.dataset.vacio; else cuadre.dataset.vacio='1';   // en teléfono, vacía no se queda pegada abajo tapando las listas
@@ -6258,6 +6265,7 @@ function bmDetalle(m, st, C){ const d=st.det||{}, dueno=S.rol==='dueno', puede=!
   const irLigar=(vista,mov)=>()=>{ LP.vista=vista; LP.mov=mov||null; LP.fs=new Set(); LP.neg=''; adminTab='lpagos'; render(); };
   const esPago=(Number(m.cargo)||0)>0 && ['transf_enviada','otro_cargo','domiciliado','compra_tarjeta'].includes(m.tipo);
   if(st.por==='factura'){ box.append(k('Conciliado con · Ligar pagos'), ...(d.facturas||[]).map(f=>ln(h('span',{}, h('b',{},f.folio), ' · '+f.proveedor+(f.pagada?'':' · abono, total '+fmtMonto(f.total))), fmtMonto(f.importe))),
+      lpCent(d.diferencia||0)? k(`Se pagó ${lpDifDice(lpCent(d.diferencia))} que lo facturado.`) : null,
       k(`Ligó ${d.quien||''} el ${pmHora(d.cuando)} · ${d.origen==='sugerencia'?'por sugerencia':'a mano'}`)); if(dueno) box.append(h('div',{class:'row'}, h('button',{class:'btn sm',onclick:irLigar('ligadas')},'Ver en Ligar pagos'))); }
   else if(st.por==='comprobante'){ box.append(k('Conciliado con · comprobante de pago'), ln(h('span',{}, h('b',{},d.concepto||'Comprobante'), d.proveedor? ' · '+d.proveedor : '', ` · ${pmDia(d.fecha)}`), fmtMonto(d.monto)),
       d.factura? k(`Paga la factura ${d.factura}`) : k('Ese comprobante todavía no tiene factura'), k((d.fijo? '' : 'Coincide la cuenta, el importe y la fecha. ')+(d.quien? `Lo subió ${d.quien}.` : ''))); }
@@ -6272,8 +6280,8 @@ function bmDetalle(m, st, C){ const d=st.det||{}, dueno=S.rol==='dueno', puede=!
   else if(st.por==='traspaso'){ box.append(k('Por regla · traspaso entre tus cuentas'), ln(h('span',{}, h('b',{},d.cuenta||''), ` · ${pmDia(d.fecha)}`), ''), k((Number(m.cargo)||0)>0? 'Ahí está la entrada de este dinero.' : 'De ahí salió este dinero.')); }
   else if(st.por==='tarjetas'){ box.append(k('Tarjetas'), h('p',{style:'margin:0'},'Las tarjetas se concilian por día en Conciliación. Aquí se marcarán una por una en la siguiente etapa.')); }
   else if(st.por==='sugerencia'){ const g=st.sug, c=g.c; box.append(k(g.ops.length>1? 'Por confirmar · varias facturas cuadran con este pago' : 'Por confirmar · estas facturas cuadran con este pago'));
-    for(const o of g.ops){ const btn=h('button',{class:'btn sm',onclick:async()=>{ BAN.recien=m.id; BAN.abierto=m.id; const bien=await lpLigar(c, o.fs, { origen:'sugerencia' }, btn); if(!bien) BAN.recien=null; }},'Ligar');
-      box.append(...o.fs.map(f=>ln(h('span',{}, h('b',{},lpFolio(f)), ` · ${f.proveedor} · ${pmDia(f.fecha)}`), fmtMonto(f.saldo))), h('div',{class:'row'}, h('span',{class:'chip'}, o.senal.n? LP_POR[o.senal.por] : 'Cuadra el importe'), btn)); }
+    for(const o of g.ops){ const btn=h('button',{class:'btn sm',onclick:async()=>{ BAN.recien=m.id; BAN.abierto=m.id; const bien=await lpLigar(c, o.fs, { origen:'sugerencia', centavos:!!o.dif }, btn); if(!bien) BAN.recien=null; }}, o.dif? `Ligar con ${fmtMonto(Math.abs(o.dif)/100)} de diferencia` : 'Ligar');
+      box.append(...o.fs.map(f=>ln(h('span',{}, h('b',{},lpFolio(f)), ` · ${f.proveedor} · ${pmDia(f.fecha)}`), fmtMonto(f.saldo))), h('div',{class:'row'}, h('span',{class:'chip'}, o.senal.n? LP_POR[o.senal.por] : o.dif? 'Importe casi igual' : 'Cuadra el importe'), o.dif? h('span',{class:'chip warn'}, ico('alerta',14), `El pago es ${lpDifDice(o.dif)}`) : null, btn)); }
     box.append(h('div',{class:'row'}, h('button',{class:'btn sm ghost',onclick:irLigar('mano',m.id)},'Elegir otra factura'))); }
   else { box.append(k('Sin explicar'), h('p',{style:'margin:0'}, st.por==='traspaso_solo'? 'No aparece la otra mitad de este traspaso en ninguna de tus cuentas. Revisa que el archivo de la otra cuenta esté subido; si el dinero salió a una cuenta que no es tuya, no es un traspaso.'
       : st.por==='efectivo_solo'? 'Depósito en efectivo sin hoja de depósito ni ticket del cajero: no se sabe de qué día de venta es.' : esPago? 'Este pago no tiene factura ligada ni comprobante.' : 'Nada de lo registrado en OwnManager explica este movimiento.'));
