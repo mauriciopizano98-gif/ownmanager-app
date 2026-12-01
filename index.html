@@ -1129,35 +1129,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .pm .item.b-fila.toca.abierta{background:var(--surface2)}
 .pm-det .ln.toca{border-radius:var(--r-xs);margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
 .pm-det .ln.toca:hover,.pm-det .ln.toca.abierta{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.pm-fd{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px 90px;border-bottom:1px solid var(--line);background:var(--surface2);font-size:15px}
+.pm-fd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 28px;padding:14px 18px 12px 90px;border-bottom:1px solid var(--line);background:var(--surface2);font-size:15px}
 .pm-det .pm-fd{padding:14px 0 16px 86px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .pm-fd .k{font-size:14px;color:var(--muted)}
-.pm-fd-datos{display:flex;flex-wrap:wrap;gap:12px 34px}
-.pm-fd-datos div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pm-fd-datos b{font-weight:600}
-.pm-fd-con{display:flex;flex-direction:column;gap:6px}
-.pm-fd-con .v{font:700 22px/1.15 var(--font-mono);font-stretch:80%;letter-spacing:.02em;overflow-wrap:anywhere}
-.pm-fd-con.esp .k{color:var(--warn)}
-.pm-fd-pago{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+/* Detalle limpio (1-dic-2026, "menos es más", sin repetir lo que ya dice el renglón): a la izquierda, el botón que copia el concepto
+   y una línea discreta; a la derecha, los documentos y lo que solo hace el dueño. */
+.pm-fd-izq{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.pm-fd-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pm-fd-nota{margin:0;font-size:14px;color:var(--muted);min-width:0}
+.pm-fd-nota .av{color:var(--warn);font-weight:600}
+.pm-fd-dueno{gap:2px;margin-right:-10px}
+.pm-fd .pm-copia{max-width:260px;min-height:40px;padding-inline:14px} .pm-fd .pm-copia span{font-size:16px}
 .pm-fd .row{flex-wrap:wrap}
 .pm-copia{gap:6px;max-width:190px} .pm-copia span{font:600 14px var(--font-mono);font-stretch:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:760px){ .pm-fd,.pm-det .pm-fd{padding:14px 16px 16px} .pm-fd-datos{gap:10px 22px} .pm-fd-con .v{font-size:19px} .pm-fd .btn,.pm-copia{min-height:44px} }
-.pz-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 22px;flex-wrap:wrap;margin-top:16px}
-.pz-cab>div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pz-cab .k,.pz-tot .k,.pz-det .k,.pz-cand .k{font-size:14px;color:var(--muted)}
-.pz-cab b{font:700 30px/1.1 var(--font-mono);font-stretch:80%;letter-spacing:.01em}
-.pz-tot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2)}
-.pz-tot b{font:700 24px/1.1 var(--font-mono);font-stretch:80%}
-.pz-facs,.pz-cand{display:flex;flex-direction:column}
-.pz-facs .ln,.pz-cand .ln{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,150px) 110px;gap:4px 14px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
-.pz-facs .ln:first-child{border-top:0}
-.pz-cand .ln{grid-template-columns:64px minmax(0,1fr) 110px auto;align-items:center}
-.pz-cand .k{margin-bottom:6px}
-.pz-facs .p,.pz-cand .p{min-width:0;overflow-wrap:anywhere}
-.pz-facs .r,.pz-cand .r{text-align:right;font:600 15px var(--font-mono);font-stretch:80%}
-.pz-facs b{font-weight:600}
-@media (max-width:760px){ .pz-cab b{font-size:26px} .pz-cab .btn{width:100%} .pz-facs .ln{grid-template-columns:minmax(0,1fr) auto} .pz-facs .ln>span:nth-child(1),.pz-facs .ln>span:nth-child(3){font-size:14px;color:var(--muted)} .pz-facs .ln>span:nth-child(1){grid-row:2} .pz-facs .ln>span:nth-child(3){grid-row:2;text-align:right}
-  .pz-cand .ln{grid-template-columns:minmax(0,1fr) auto} .pz-cand .ln>span:nth-child(1){grid-column:1/3;font-size:14px;color:var(--muted)} .pz-cand .ln .btn{grid-column:1/3;min-height:44px} }
+@media (max-width:760px){ .pm-fd,.pm-det .pm-fd{grid-template-columns:minmax(0,1fr);padding:14px 16px 12px} .pm-fd-der{align-items:flex-start} .pm-fd .btn,.pm-copia{min-height:44px} .pm-fd-dueno{margin:0 0 0 -10px} }
 /* Movimientos conciliados (28-nov-2026). La marca se va llenando: vacía, punteada, con palomita, sellada en lima. */
 .bm-marca{display:inline-flex;flex:none;line-height:0}
 .bm-marca svg{stroke-width:1.9;overflow:visible}
@@ -4757,7 +4742,7 @@ const ELI_CATS=[['cortes','Cortes'],['descargas','Descargas'],['tareas','Tareas 
 const ELI_TOPE=50;
 async function eliCargar(){
   const pide=async arma=>{ try{ const {data,error}=await arma(); if(error) return []; return data||[]; }catch(e){ return []; } }; // lo que un perfil no puede ver simplemente no sale
-  const [cortes, descargas, tareas, avisos, cargas, hojas, pagos, facturas, viajes, precios, borrados, usuarios, proveedores, islas, cuentas, reemplazos, pagosCli, polizas]=await Promise.all([
+  const [cortes, descargas, tareas, avisos, cargas, hojas, pagos, facturas, viajes, precios, borrados, usuarios, proveedores, islas, cuentas, reemplazos, pagosCli]=await Promise.all([
     pide(()=>sb.from('cortes').select('*, despachadores(nombre)').eq('estado','anulado').order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
     pide(()=>sb.from('descargas').select('*').eq('estado','anulada').order('anulada_en',{ascending:false}).limit(ELI_TOPE)),
     pide(()=>sb.from('tareas').select('*').eq('estado','cancelada').order('cancelada_en',{ascending:false}).limit(ELI_TOPE)),
@@ -4771,8 +4756,7 @@ async function eliCargar(){
     pide(()=>sb.from('bitacora').select('*').eq('accion','eliminar').in('tabla',['facturas','pagos','estados_cuenta']).order('en',{ascending:false}).limit(150)),
     pide(()=>sb.from('usuarios').select('id, nombre')), pide(()=>sb.from('proveedores').select('id, nombre').limit(2000)), pide(()=>sb.from('islas').select('id, nombre')), bancoCuentas().catch(()=>[]),
     pide(()=>sb.from('banco_reemplazos').select('*').order('hecho_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('pagos_clientes').select('*').not('anulado_en','is',null).order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('polizas_caja').select('*').not('cancelada_en','is',null).order('cancelada_en',{ascending:false}).limit(ELI_TOPE)) ]);   // 076; si la tabla aún no existe, no sale nada   // 063; igual: si la tabla aún no existe, no sale nada   // 062; si la tabla aún no existe, simplemente no sale nada
+    pide(()=>sb.from('pagos_clientes').select('*').not('anulado_en','is',null).order('anulado_en',{ascending:false}).limit(ELI_TOPE)) ]);   // 063; igual: si la tabla aún no existe, no sale nada   // 062; si la tabla aún no existe, simplemente no sale nada
   const quien=id=>{ const u=usuarios.find(x=>x.id===id); return u? u.nombre : null; };
   const est=id=>{ const e=(S.estaciones||[]).find(x=>x.id===id); return e? e.nombre : null; };
   const isla=id=>{ const x=islas.find(q=>q.id===id); return x? x.nombre : null; };
@@ -4789,7 +4773,6 @@ async function eliCargar(){
   for(const v of viajes) pon('logistica','Cancelado', v.actualizado_en, une('Viaje '+(v.folio!=null? v.folio : ''), fmtFecha(v.fecha), v.destino), une(v.producto, v.litros? fmtInt(v.litros)+' L' : null), v.actualizado_por_nombre, v.cancelado_motivo, {viaje:v});
   for(const f of facturas) pon('facturas','Cancelada', f.cancelado_en, une('Factura '+sf(f), f.emisor_nombre, fmtMonto(f.total)), une(neg(f.negocio_id), 'del '+fmtFecha(f.fecha)), quien(f.cancelado_por), f.motivo_cancelacion);
   for(const g of pagos) pon('pagos','Anulado', g.anulado_en, une('Pago a '+(prov(g.proveedor_id)||'proveedor'), fmtMonto(g.monto)), une(neg(g.negocio_id), 'del '+fmtFecha(g.fecha), g.referencia? 'folio '+g.referencia : null, g.concepto), quien(g.anulado_por), g.motivo_anulacion);
-  for(const z of (polizas||[])) pon('pagos','Cancelada', z.cancelada_en, une('Póliza de caja chica '+z.folio, fmtMonto(z.total)), une(neg(z.negocio_id), z.cheque? 'cheque '+z.cheque : 'sin cheque', z.creada_por_nombre? 'la armó '+z.creada_por_nombre : null), quien(z.cancelada_por), z.cancelada_motivo);
   for(const g of pagosCli) pon('pagos','Anulado', g.anulado_en, une('Pago de cliente: '+g.cliente_nombre, fmtMonto(g.importe)), une(est(g.estacion_id), 'del '+fmtFecha(g.fecha), g.folio? 'folio '+g.folio : null, g.concepto, g.creado_por_nombre? 'lo subió '+g.creado_por_nombre : null), g.anulado_por_nombre||quien(g.anulado_por), g.anulado_motivo);
   for(const b of borrados){ const x=b.antes||{}; const motivo=b.despues&&b.despues.motivo; const por=quien(b.usuario_id);
     if(b.tabla==='facturas') pon('facturas','Eliminada', b.en, une('Factura '+sf(x), x.emisor_nombre, x.total!=null? fmtMonto(x.total) : null), une(neg(x.negocio_id), x.fecha? 'del '+fmtFecha(x.fecha) : null), por, motivo);
@@ -5394,7 +5377,7 @@ const pcMime = f => f.type || ({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'ima
 // Sustituye la hoja compartida donde cada oficina anotaba las facturas por pagar a fin de mes. Al revés que la hoja: todas las
 // facturas del mes llegan solas a "Por revisar" y la oficina le dice a cada una qué se hace; con todo revisado entrega el cierre.
 // Oficina: revisa y entrega su estación. Dueño: ve todo y también puede revisar. Contabilidad (central): solo ve.
-const PM={ mes:null, datos:null, t:0, vista:'revisar', neg:'', abre:null, cambia:null, motivo:null, ocupado:false, q:'', detalle:null, pol:null };
+const PM={ mes:null, datos:null, t:0, vista:'revisar', neg:'', abre:null, cambia:null, motivo:null, ocupado:false, q:'', detalle:null };
 const PM_MOTIVO={ comisiones:'Comisiones', pagada:'Pagada', caja_chica:'Caja chica' };
 const PM_CAJA_TOPE=2000;   // una factura de caja chica debe ser en efectivo y de no más de $2,000 (dicho por Mauricio)
 const pmFaltaBase = e => !!e && (e.code==='PGRST202' || e.code==='42883' || /pagos_mes|schema cache/i.test(String((e.raw&&e.raw.message)||e.message||'')));
@@ -5404,8 +5387,7 @@ const pmSugerido = s => !s? '' : s.destino==='pagar'? 'se paga este mes' : s.des
 // Una factura de caja chica que no cumple: pasa del tope o el CFDI no dice que se pagó en efectivo (forma de pago 01).
 const pmCajaMal = r => r.motivo==='caja_chica' && (Number(r.total)>PM_CAJA_TOPE? 'Pasa de '+fmtMXN(PM_CAJA_TOPE).replace(/\.00$/,'') : (r.forma_pago && r.forma_pago!=='01')? 'No dice efectivo' : '');
 async function pmRecargar(){ const xP=rpc('pagos_mes_detalle',{p_mes:PM.mes+'-01'}).catch(()=>null);   // sin esa función en el servidor, la pantalla queda como antes
-  const cP=rpc('pagos_mes_caja',{p_mes:PM.mes+'-01'}).catch(()=>null);   // lo mismo con las pólizas de caja chica
-  const d=await rpc('pagos_mes',{p_mes:PM.mes+'-01'}); d._mes=PM.mes; d._x=await xP; d._caja=await cP; PM.datos=d; PM.t=Date.now(); }
+  const d=await rpc('pagos_mes',{p_mes:PM.mes+'-01'}); d._mes=PM.mes; d._x=await xP; PM.datos=d; PM.t=Date.now(); }
 async function pmMarcar(r, destino, motivo){ if(PM.ocupado) return; PM.ocupado=true;
   try{ await rpc('pagos_mes_marcar',{p_factura:r.id, p_mes:PM.mes+'-01', p_destino:destino, p_motivo:motivo||null}); PM.cambia=null; PM.motivo=null; await pmRecargar(); }
   catch(e){ aviso('No se pudo guardar: '+(e.hint||e.message||e.code)); }
@@ -5420,33 +5402,36 @@ function pmCopiaBtn(x){ const c=pmConcepto(x); if(!c) return null;
   const b=h('button',{class:'btn sm ghost pm-copia',type:'button',title:c.esp? 'Copiar la referencia especial del proveedor' : 'Copiar el concepto de pago','aria-label':`Copiar ${c.esp?'la referencia':'el concepto'} ${c.v}`}, ico('copiar',16), h('span',{},c.v));
   b.addEventListener('click',e=>{ e.stopPropagation(); copiar(c.v); }); return b; }
 // r: la factura (de Pagos del mes o del buscador). x: su detalle.
-function pmDetalleFactura(r, x){ x=x||{}; const box=h('div',{class:'pm-fd','data-de':r.id}); const sf=[r.serie,r.folio].filter(Boolean).join('-')||'s/f';
-  const dato=(k,v,t)=>v? h('div',{}, h('span',{class:'k'},k), h('b',{title:t||null},v)) : null;
-  const mp=r.metodo_pago||x.metodo_pago, fp=r.forma_pago||x.forma_pago;
-  box.append(h('div',{class:'pm-fd-datos'}, dato('Método de pago', mp? `${mp} · ${PM_METODO[mp]||''}`.replace(/ · $/,'') : 'No lo dice la factura'),
-    fp? dato('Forma de pago', `${fp} · ${PM_FORMA[fp]||'Otra'}`) : null, dato('Factura', sf), x.uuid? dato('Folio fiscal', String(x.uuid).slice(0,8).toUpperCase()+'…', x.uuid) : null, x.rfc? dato('RFC del proveedor', x.rfc) : null, r.negocio? dato('Estación', r.negocio) : null));
-  const c=pmConcepto(x);
-  if(c){ const b=h('button',{class:'btn sm',type:'button'}, ico('copiar',16), 'Copiar'); b.addEventListener('click',e=>{ e.stopPropagation(); copiar(c.v); });
-    box.append(h('div',{class:'pm-fd-con'+(c.esp?' esp':'')}, h('span',{class:'k'}, c.esp? 'Este proveedor pide referencia especial en la transferencia' : 'Concepto para la transferencia'), h('div',{class:'row'}, h('b',{class:'v'},c.v), b))); }
-  const pago=[];
-  if(x.pago) pago.push(h('span',{class:'chip ok'}, ico('palomita',14), `Pagada el ${fmtFecha(x.pago.fecha)} con comprobante`), x.pago.quien? h('span',{class:'k'},`Lo subió ${x.pago.quien}`) : null);
-  for(const b of (x.banco||[])){ const dif=Math.round((Number(b.diferencia)||0)*100);
-    pago.push(h('span',{class:'chip ok'}, ico('palomita',14), `${r.pagada||x.pago? 'Ligada al' : 'Abono con el'} pago del banco del ${pmDia(b.fecha)}`), h('span',{class:'k'}, `${b.cuenta||''} · ${fmtMonto(b.importe)}${dif? ' · se pagó '+lpDifDice(dif) : ''}${b.quien? ' · la ligó '+b.quien : ''}`)); }
-  if(!pago.length) pago.push(r.pagada? h('span',{class:'chip ok'}, ico('palomita',14), r.pago_fecha? `Pagada el ${fmtFecha(r.pago_fecha)}` : 'Pagada') : h('span',{class:'chip warn'},'Sin pagar'));
-  box.append(h('div',{class:'pm-fd-pago'}, ...pago));
+// fila: el renglón que se abrió. Lo que el renglón ya dice (que está pagada y cuándo, "Por pagar", el botón que copia el concepto) NO se repite aquí.
+function pmDetalleFactura(r, x, fila){ x=x||{}; const box=h('div',{class:'pm-fd','data-de':r.id}); const sf=[r.serie,r.folio].filter(Boolean).join('-')||'s/f';
+  const mp=r.metodo_pago||x.metodo_pago, fp=r.forma_pago||x.forma_pago; const c=pmConcepto(x);
+  // Izquierda: un solo botón con el concepto, que lo copia al tocarlo (si el renglón ya lo trae, no se repite).
+  const izq=h('div',{class:'pm-fd-izq'}); if(c && !(fila && fila.querySelector('.pm-copia'))) izq.append(pmCopiaBtn(x));
+  // Una línea discreta, solo con lo que el renglón no dice: quién subió el comprobante o con qué pago del banco se ligó, y el método y la forma
+  // de pago en corto. Folio fiscal, RFC y número de factura están en el PDF y el XML. La forma "99 · Por definir" no dice nada y no sale.
+  const partes=[]; const otro=q=>q && q!==r.marcado_por;   // el nombre de quien ya sale en el renglón ("la marcó…") no se repite
+  if(c && c.esp) partes.push(h('span',{class:'av'},'Este proveedor pide referencia especial'));
+  if(x.pago && otro(x.pago.quien)) partes.push(`Comprobante subido por ${x.pago.quien}`);
+  const bancos=x.banco||[]; const total=!!(r.pagada||x.pago);
+  for(const b of bancos){ const dif=Math.round((Number(b.diferencia)||0)*100); const conFecha=!total || bancos.length>1;
+    partes.push(`${total? 'Con el pago' : 'Abono'}${conFecha? ' del '+pmDia(b.fecha) : ''}${b.cuenta? ' de '+b.cuenta : ''} por ${fmtMonto(b.importe)}`); if(dif) partes.push('se pagó '+lpDifDice(dif)); if(otro(b.quien)) partes.push('lo ligó '+b.quien); }
+  const PM_METODO_CORTO={ PUE:'una sola exhibición', PPD:'en parcialidades o diferido' };
+  if(mp) partes.push(PM_METODO_CORTO[mp]? `${mp} · ${PM_METODO_CORTO[mp]}` : mp); if(fp && fp!=='99') partes.push(PM_FORMA[fp]||'Forma de pago '+fp);
+  if(partes.length){ const nota=h('p',{class:'pm-fd-nota'}); partes.forEach((t,i)=>{ if(i) nota.append('\u00a0· '); nota.append(t); }); izq.append(nota); }
+  // Derecha: los documentos y, abajo, lo que solo hace el dueño.
   const docs=h('div',{class:'row pm-fd-docs'});
   if(x.pdf) docs.append(btnArchivo(x.pdf, x.pdf_generico?'PDF estándar':'PDF', x.pdf_generico?{title:'PDF armado por OwnManager con el XML; el proveedor aún no entrega el suyo'}:undefined));
   if(x.xml) docs.append(btnArchivo(x.xml,'XML',{descargar:true}));
   if(x.pago && x.pago.comprobante) docs.append(btnArchivo(x.pago.comprobante,'Comprobante de pago'));
   if(x.expediente) docs.append(btnArchivo(x.expediente,'Expediente'));
   if(!docs.children.length) docs.append(h('span',{class:'k'},'Esta factura no tiene documentos guardados.'));
-  box.append(docs);
-  if(S.rol==='dueno') box.append(h('div',{class:'row pm-fd-dueno'}, h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; cancelarFacturaUI(r, sf); }},'Cancelar factura'), h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; eliminarUI('factura', r, `${r.proveedor} · ${sf} · ${fmtMonto(r.total)}`); }},'Borrar')));
+  box.append(izq, h('div',{class:'pm-fd-der'}, docs,
+    S.rol==='dueno'? h('div',{class:'row pm-fd-dueno'}, h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; cancelarFacturaUI(r, sf); }},'Cancelar factura'), h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; eliminarUI('factura', r, `${r.proveedor} · ${sf} · ${fmtMonto(r.total)}`); }},'Borrar')) : null));
   return box; }
 // Abre o cierra el detalle bajo su renglón, sin redibujar la lista.
 function pmAlternarDetalle(zona, fila, r, x){ const ya=fila.classList.contains('abierta');
   for(const d of zona.querySelectorAll('.pm-fd')) d.remove(); for(const f of zona.querySelectorAll('[data-factura].abierta')){ f.classList.remove('abierta'); f.setAttribute('aria-expanded','false'); }
-  if(ya){ PM.detalle=null; return; } fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); fila.after(pmDetalleFactura(r, x)); PM.detalle=r.id; }
+  if(ya){ PM.detalle=null; return; } fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); fila.after(pmDetalleFactura(r, x, fila)); PM.detalle=r.id; }
 function pmHazTocable(zona, fila, r, x){ fila.classList.add('toca'); fila.setAttribute('role','button'); fila.setAttribute('tabindex','0'); fila.setAttribute('aria-expanded','false');
   const alt=()=>pmAlternarDetalle(zona, fila, r, x); fila.addEventListener('click',alt); fila.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target===fila){ e.preventDefault(); alt(); } }); }
 // Buscador: al escribir, busca la factura en todos los meses (por proveedor, folio, concepto o importe) sin salir de la pantalla.
@@ -5464,156 +5449,11 @@ function pmBuscador(cont){ const inp=h('input',{type:'search',id:'pm-q',placehol
       const sf=[f.serie,f.folio].filter(Boolean).join('-'); const cuando=f.pago_fecha || (x.banco && x.banco.length? x.banco[x.banco.length-1].fecha : null); if(!r.pago_fecha) r.pago_fecha=cuando;
       const fila=h('div',{class:'item b-fila','data-factura':f.id}, h('span',{class:'b-dia'}, h('b',{},pmDia(f.fecha)), h('span',{class:'small muted'},String(f.fecha).slice(0,4))), h('span',{class:'pc-cli'}, h('b',{},f.proveedor), h('span',{class:'small muted'},[sf? 'Factura '+sf : null, f.negocio, f.concepto_pago||f.concepto].filter(Boolean).join(' · '))),
         h('span',{class:'r'},fmtMXN(f.total)), h('span',{class:'pm-acc'}, f.estado==='pagada'? h('span',{class:'chip ok'}, cuando? 'Pagada el '+pmDia(cuando) : 'Pagada') : h('span',{class:'chip warn'},'Sin pagar')));
-      pmHazTocable(list, fila, r, x); list.append(fila); if(PM.detalle===f.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, x)); } }
+      pmHazTocable(list, fila, r, x); list.append(fila); if(PM.detalle===f.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, x, fila)); } }
     res.replaceChildren(h('p',{class:'small muted',id:'pm-res-n',style:'margin:14px 0 0'}, `${rows.length===100? 'Las primeras 100' : rows.length} factura${rows.length===1?'':'s'} en todos los meses${PM.neg? '' : ' y estaciones'}`), list); };
   inp.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(buscar,300); });
   if(PM.q) buscar();
   return { barra:h('div',{class:'buscar pm-busca'}, inp, h('span',{class:'lp-lupa','aria-hidden':'true'},ico('buscar'))), res }; }
-// ===== Caja chica como póliza de cheque (1-dic-2026) =====
-// Decisiones de Mauricio: la arman la oficina de cada estación y el dueño (solo el dueño la cancela); puede haber las que hagan falta en el mes;
-// una factura fuera de regla no entra; se concilia sola con el cheque cobrado (mismo número, misma cuenta, mismo importe) y avisa si no coincide.
-function pmLetra(n){ const U=['','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiún','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
-  const DZ=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'], CT=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
-  const tres=x=>{ if(x===100) return 'cien'; const r=x%100; const d= r<30? U[r] : DZ[Math.floor(r/10)]+(r%10? ' y '+U[r%10] : ''); return [CT[Math.floor(x/100)],d].filter(Boolean).join(' '); };
-  const cent=Math.round((Number(n)||0)*100), ent=Math.floor(cent/100), cs=cent%100; const mill=Math.floor(ent/1e6), mil=Math.floor(ent%1e6/1000), u=ent%1000; const p=[];
-  if(mill) p.push(mill===1? 'un millón' : tres(mill)+' millones'); if(mil) p.push(mil===1? 'mil' : tres(mil)+' mil'); if(u) p.push(tres(u));
-  const t=p.join(' ')||'cero'; return t[0].toUpperCase()+t.slice(1)+((mill&&!mil&&!u)? ' de' : '')+(ent===1? ' peso ' : ' pesos ')+String(cs).padStart(2,'0')+'/100 M.N.'; }
-function pzChip(P){ const c=`Cheque ${P.cheque}`;
-  if(P.estado==='cobrada') return h('span',{class:'chip ok'}, ico('palomita',14), `${c} · cobrado el ${pmDia(P.cobro.fecha)}`);
-  if(P.estado==='no_coincide') return h('span',{class:'chip err'}, ico('alerta',14), `${c} · no coincide`);
-  if(P.estado==='por_cobrar') return h('span',{class:'chip'}, `${c} · por cobrar`);
-  return h('span',{class:'chip warn'}, 'Falta el número de cheque'); }
-// La póliza en papel. Tamaño carta, una sola tinta. Lo que falte (cheque, a nombre de quién) sale como renglón para llenarlo a mano.
-function polizaCajaPDF(P){
-  const { jsPDF } = window.jspdf; const doc=new jsPDF({unit:'mm',format:'letter'}); const W=215.9, ALTO=279.4, M=18; const N=[17,17,17], G=[90,90,90];
-  const txt=(x,y,t,o={})=>{ doc.setFont(o.mono?'courier':'helvetica',o.b?'bold':'normal'); doc.setFontSize(o.s||10); doc.setTextColor(...(o.c||N)); doc.text(String(t??''),x,y,{align:o.a||'left',maxWidth:o.mw,charSpace:o.cs||0}); };
-  const corta=(t,ancho,o={})=>{ doc.setFont('helvetica',o.b?'bold':'normal'); doc.setFontSize(o.s||10); let v=String(t??''); if(doc.getTextWidth(v)<=ancho) return v; while(v.length>1 && doc.getTextWidth(v+'…')>ancho) v=v.slice(0,-1); return v.trimEnd()+'…'; };
-  const linea=(y,g,x1,x2)=>{ doc.setDrawColor(...N); doc.setLineWidth(g||0.25); doc.line(x1??M,y,x2??(W-M),y); };
-  const F=P.facturas||[]; const total=Number(P.total)||0; const mes=logMes(String(P.mes).slice(0,7)).toLowerCase();
-  const hecha=new Date(P.creada_en).toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  const X={n:M, f:M+9, p:M+28, fo:W-M-54, c:W-M}; const paso= F.length>14? 8.2 : 10; let pag=1, y;
-  const pie=()=>{ linea(ALTO-17); let px=0; try{ px=pieLogoPdf(doc,M,ALTO-15.4); }catch(e){} txt(M+px,ALTO-12,`Generada por OwnManager · Póliza ${P.folio} de caja chica · ${P.negocio||''}`,{s:7.5,c:G}); txt(W-M,ALTO-12,`Página ${pag}`,{s:7.5,c:G,a:'right'}); };
-  const cabTabla=()=>{ txt(X.n,y,'#',{s:8.5,c:G}); txt(X.f,y,'Fecha',{s:8.5,c:G}); txt(X.p,y,'Proveedor y concepto',{s:8.5,c:G}); txt(X.fo,y,'Factura',{s:8.5,c:G}); txt(X.c,y,'Importe',{s:8.5,c:G,a:'right'}); y+=2.6; linea(y,0.5); y+=paso*0.66; };
-  txt(M,24,P.negocio||'',{s:11,c:G}); txt(M,34,'Póliza de cheque',{s:22,b:true}); txt(M,40.5,`Reposición de caja chica · ${mes}`,{s:10.5,c:G});
-  txt(W-M,24,`Póliza ${P.folio}`,{s:15,b:true,a:'right'}); txt(W-M,30,hecha,{s:8.5,c:G,a:'right'});
-  if(P.estado==='cobrada' && P.cobro) txt(W-M,35.5,`Cheque cobrado el ${fmtFechaLarga(String(P.cobro.fecha).slice(0,10))}`,{s:8.5,b:true,a:'right'});
-  linea(45,0.5);
-  // Los datos del cheque. Si todavía no se anotan, queda el renglón para escribirlos a mano.
-  const dato=(x,ancho,rot,val,o={})=>{ txt(x,52.5,rot,{s:8.5,c:G}); if(val) txt(x,59.6,corta(val,ancho,{s:o.s||13,b:true}),{s:o.s||13,b:true,mono:o.mono,cs:o.cs}); else linea(60.4,0.25,x,x+ancho); };
-  dato(M,34,'Cheque núm.',P.cheque,{s:17,mono:true,cs:0.6}); dato(M+42,68,'Banco y cuenta',P.cuenta);
-  txt(W-M,52.5,'Importe',{s:8.5,c:G,a:'right'}); txt(W-M,60,fmtMXN(total),{s:18,b:true,a:'right'});
-  txt(M,70,'Páguese a',{s:8.5,c:G}); if(P.beneficiario) txt(M+20,70,corta(P.beneficiario,W-2*M-20,{s:11,b:true}),{s:11,b:true}); else linea(70.6,0.25,M+20,W-M);
-  txt(M,77.5,'Cantidad con letra',{s:8.5,c:G}); txt(M+31,77.5,corta('('+pmLetra(total)+')',W-2*M-31,{s:10.5}),{s:10.5});
-  y=90; cabTabla();
-  F.forEach((f,i)=>{ if(y>ALTO-66){ pie(); doc.addPage(); pag++; y=24; cabTabla(); }
-    txt(X.n,y,String(i+1),{s:9.5,c:G}); txt(X.f,y,pmDia(f.fecha),{s:10}); txt(X.p,y,corta(f.proveedor||'',X.fo-X.p-4,{s:10.5,b:true}),{s:10.5,b:true});
-    if(f.concepto) txt(X.p,y+3.9,corta(f.concepto,X.fo-X.p-4,{s:8}),{s:8,c:G});
-    txt(X.fo,y,corta(f.folio||'s/f',26,{s:10}),{s:10}); txt(X.c,y,fmtMXN(f.importe),{s:11,b:true,a:'right'});
-    doc.setDrawColor(...G); doc.setLineWidth(0.12); doc.line(M,y+paso*0.58,W-M,y+paso*0.58); y+=paso; });
-  y+=0.6; linea(y-paso*0.42,0.5); txt(X.p,y+2,`Total · ${F.length===1?'1 factura':F.length+' facturas'}`,{s:10.5,b:true}); txt(X.c,y+2,fmtMXN(total),{s:14,b:true,a:'right'}); y+=12;
-  if(y>ALTO-72){ pie(); doc.addPage(); pag++; y=28; }
-  doc.setDrawColor(...N); doc.setLineWidth(0.25); doc.rect(M,y,W-2*M,12.5);
-  txt(M+5,y+7.6,'Regla de caja chica: solo facturas pagadas en efectivo, de no más de $2,000 cada una. El cheque debe salir por el importe exacto de esta póliza.',{s:8.8,mw:W-2*M-10});
-  const yf=Math.max(y+42, ALTO-42); const ancho=(W-2*M-16)/3; const fx=i=>M+i*(ancho+8);
-  [['Elaboró', P.creada_por||''],['Autorizó',''],['Recibió el cheque','']].forEach(([rot,nom],i)=>{ doc.setDrawColor(...N); doc.setLineWidth(0.25); doc.line(fx(i),yf,fx(i)+ancho,yf); txt(fx(i),yf+4.6,rot+(nom? ': '+corta(nom,ancho-16,{s:8.5}) : ' (nombre y firma)'),{s:8.5,c:G}); });
-  pie(); return doc.output('blob');
-}
-async function pzDescargar(P, btn){
-  if(!window.jspdf||!window.jspdf.jsPDF){ toast('No se cargó el generador de PDF; revisa la conexión y vuelve a intentar.',4000); return false; }
-  try{ const bien=await entregarBlob(polizaCajaPDF(P), `PolizaCajaChica_${String(P.negocio||'').replace(/\s+/g,'')}_${P.folio}.pdf`); if(bien && btn) btnHecho(btn,'Listo'); return bien; }
-  catch(e){ toast('No se pudo generar el PDF: '+(e.message||e),5000); return false; }
-}
-window.__polizas={ pdf:polizaCajaPDF, letra:pmLetra };   // gancho para las pruebas
-// Los campos del cheque (al armar y al anotarlo después). Devuelve los nodos y cómo leerlos.
-function pzCamposCheque(cuentas, P){ const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el);
-  const num=h('input',{type:'text',inputmode:'numeric',autocomplete:'off',id:'pz-cheque',maxlength:'14',placeholder:'Solo números',value:(P&&P.cheque)||''});
-  const sel= cuentas.length>1? h('select',{id:'pz-cuenta'}, ...cuentas.map(c=>h('option',{value:c.id,selected:!!(P&&P.cuenta_id===c.id)},c.alias))) : null;
-  const ben=h('input',{type:'text',id:'pz-ben',maxlength:'120',autocomplete:'off',placeholder:'Quién lo va a cobrar',value:(P&&P.beneficiario)||''});
-  if(!cuentas.length){ num.disabled=true; num.placeholder='Esta estación no tiene cuentas de banco registradas'; }
-  return { nodos:[campo('Número de cheque',num), sel? campo('Cuenta del cheque',sel) : cuentas.length? h('p',{class:'small muted',style:'margin:0'},`Cuenta del cheque: ${cuentas[0].alias}`) : null, campo('A nombre de (opcional)',ben)].filter(Boolean),
-    num, leer:()=>({ cheque:num.value.trim(), cuenta: sel? sel.value : (cuentas[0]||{}).id||null, ben:ben.value.trim() }) }; }
-function pzArmarUI(o){ document.querySelectorAll('.sheet').forEach(x=>x.remove());
-  const total=o.facturas.reduce((t,f)=>t+Number(f.total),0); const C=pzCamposCheque(o.cuentas); const btn=h('button',{class:'btn primary',id:'pz-si-armar'},'Armar póliza y descargar PDF');
-  const sheet=h('div',{class:'sheet'}, h('div',{class:'in stack'}, h('h3',{},'Armar póliza de caja chica'), h('p',{class:'muted',style:'margin:0'},`${o.negocio} · ${o.mesNom.toLowerCase()}`),
-    h('div',{class:'pz-tot'}, h('span',{class:'k'}, o.facturas.length===1? '1 factura' : `${o.facturas.length} facturas`), h('b',{},fmtMXN(total))),
-    h('p',{class:'small muted',style:'margin:0'},'El número de cheque se puede anotar ahora o después. Con él, la póliza se concilia sola cuando el cheque aparezca cobrado en el banco.'),
-    ...C.nodos,
-    h('p',{class:'small muted',style:'margin:0'},'Al armarla, sus facturas quedan fijas: ya no se les cambia el destino. Solo el dueño puede cancelar una póliza.'),
-    h('div',{class:'row'}, h('button',{class:'btn ghost',onclick:()=>sheet.remove()},'Volver'), btn)));
-  btn.addEventListener('click',async()=>{ const v=C.leer(); if(v.cheque && !/^[0-9][0-9 ]*$/.test(v.cheque)){ toast('El número de cheque lleva solo números.'); C.num.focus(); return; }
-    btn.dataset.ocupado='Armando…'; btn.disabled=true;
-    try{ const P=await rpc('poliza_caja_armar',{ p_negocio:o.neg, p_mes:PM.mes+'-01', p_facturas:o.facturas.map(f=>f.id), p_cheque:v.cheque||null, p_cuenta:v.cheque? v.cuenta : null, p_beneficiario:v.ben||null });
-      sheet.remove(); PM.pol=P.id; try{ await pmRecargar(); }catch(e){} render();
-      aviso(P.estado==='cobrada'? `Póliza ${P.folio} armada. Su cheque ${P.cheque} ya estaba cobrado en el banco: quedó conciliada.` : `Póliza ${P.folio} armada por ${fmtMXN(P.total)}.`,'ok',7000); pzDescargar(P); }
-    catch(e){ btn.disabled=false; delete btn.dataset.ocupado; aviso(e.message||e.code,'err',12000,'No se armó la póliza'); } });
-  document.body.append(sheet); }
-function pzChequeUI(P, cuentas){ document.querySelectorAll('.sheet').forEach(x=>x.remove());
-  const C=pzCamposCheque(cuentas, P); const btn=h('button',{class:'btn primary',id:'pz-si-cheque'},'Guardar cheque');
-  const sheet=h('div',{class:'sheet'}, h('div',{class:'in stack'}, h('h3',{}, P.cheque? 'Cambiar el cheque' : 'Anotar el cheque'), h('p',{class:'muted',style:'margin:0'},`Póliza ${P.folio} · ${P.negocio} · ${fmtMXN(P.total)}`),
-    ...C.nodos, h('p',{class:'small muted',style:'margin:0'},'El cheque debe salir por el importe exacto de la póliza. Cuando aparezca cobrado en esa cuenta con ese número, se concilia sola.'),
-    h('div',{class:'row'}, h('button',{class:'btn ghost',onclick:()=>sheet.remove()},'Volver'), btn)));
-  btn.addEventListener('click',async()=>{ const v=C.leer(); if(!v.cheque){ toast('Escribe el número de cheque.'); C.num.focus(); return; } if(!/^[0-9][0-9 ]*$/.test(v.cheque)){ toast('El número de cheque lleva solo números.'); C.num.focus(); return; }
-    btn.dataset.ocupado='Guardando…'; btn.disabled=true;
-    try{ const R=await rpc('poliza_caja_cheque',{ p_poliza:P.id, p_cheque:v.cheque, p_cuenta:v.cuenta, p_beneficiario:v.ben||null }); sheet.remove(); PM.pol=P.id; try{ await pmRecargar(); }catch(e){} render();
-      aviso(R.estado==='cobrada'? `El cheque ${R.cheque} ya estaba cobrado en el banco: la póliza ${R.folio} quedó conciliada.` : R.estado==='no_coincide'? `Cheque ${R.cheque} anotado, pero en el banco aparece cobrado por otro importe. Revisa la póliza ${R.folio}.` : `Cheque ${R.cheque} anotado en la póliza ${R.folio}.`, R.estado==='no_coincide'?'err':'ok',8000); }
-    catch(e){ btn.disabled=false; delete btn.dataset.ocupado; aviso(e.message||e.code,'err',12000,'No se guardó el cheque'); } });
-  document.body.append(sheet); C.num.focus(); }
-function pzCancelarUI(P){ document.querySelectorAll('.sheet').forEach(x=>x.remove());
-  const motivo=h('textarea',{rows:'3',id:'pz-motivo','aria-label':'Motivo',placeholder:'Por qué se cancela (obligatorio)'}); const btn=h('button',{class:'btn danger',id:'pz-si-cancelar'},'Cancelar la póliza');
-  const sheet=h('div',{class:'sheet'}, h('div',{class:'in stack'}, h('h3',{},`¿Cancelar la póliza ${P.folio}?`), h('p',{class:'muted',style:'margin:0'},`${P.negocio} · ${P.facturas.length===1?'1 factura':P.facturas.length+' facturas'} · ${fmtMXN(P.total)}`),
-    h('p',{class:'small muted',style:'margin:0'},'Sus facturas vuelven a quedar pendientes de póliza y se les puede cambiar el destino. Si ya estaba conciliada, el cheque del banco vuelve a quedar sin explicar. Queda anotado en la bitácora con tu usuario y el motivo.'),
-    motivo, h('div',{class:'row'}, h('button',{class:'btn ghost',onclick:()=>sheet.remove()},'No cancelar'), btn)));
-  btn.addEventListener('click',async()=>{ if(!motivo.value.trim()){ toast('Escribe el motivo.'); motivo.focus(); return; } btn.dataset.ocupado='Cancelando…'; btn.disabled=true;
-    try{ await rpc('poliza_caja_cancelar',{ p_poliza:P.id, p_motivo:motivo.value.trim() }); sheet.remove(); PM.pol=null; try{ await pmRecargar(); }catch(e){} render(); toast(`Póliza ${P.folio} cancelada. Queda en Eliminados y cancelados.`,5000); }
-    catch(e){ btn.disabled=false; delete btn.dataset.ocupado; aviso(e.message||e.code,'err',12000,'No se canceló'); } });
-  document.body.append(sheet); motivo.focus(); }
-// El detalle de una póliza: su cheque, qué dice el banco, sus facturas y lo que se puede hacer.
-function pzDetalle(P, o){ const box=h('div',{class:'pm-fd pz-det','data-de-poliza':P.id}); const dueno=S.rol==='dueno'; const k=t=>h('span',{class:'k'},t);
-  const dato=(r,v)=>h('div',{}, h('span',{class:'k'},r), h('b',{},v));
-  box.append(h('div',{class:'pm-fd-datos'}, dato('Cheque', P.cheque||'Sin anotar'), P.cuenta? dato('Cuenta', P.cuenta) : null, P.beneficiario? dato('A nombre de', P.beneficiario) : null, dato('La armó', `${P.creada_por||''} · ${pmHora(P.creada_en)}`)));
-  const est=h('div',{class:'pm-fd-pago'}, pzChip(P));
-  if(P.estado==='cobrada') est.append(k(`${P.cobro.texto||''} · ${P.cobro.como==='mano'? 'ligada a mano por el dueño' : 'conciliada sola por su número de cheque'}`));
-  else if(P.estado==='no_coincide') est.append(k(`En el banco, ese cheque se cobró por ${fmtMXN(P.visto.cargo)} el ${pmDia(P.visto.fecha)} y la póliza es de ${fmtMXN(P.total)}. No se concilia mientras no coincidan.`));
-  else if(P.estado==='por_cobrar') est.append(k(`Todavía no aparece cobrado en los movimientos de ${P.cuenta||'la cuenta'}.`));
-  else est.append(k('Con el número de cheque, se concilia sola cuando aparezca cobrado en el banco.'));
-  box.append(est);
-  const lf=h('div',{class:'pz-facs'}); for(const f of P.facturas) lf.append(h('div',{class:'ln'}, h('span',{},pmDia(f.fecha)), h('span',{class:'p'}, h('b',{},f.proveedor||''), f.concepto? h('span',{class:'k'},' · '+f.concepto) : null), h('span',{},f.folio||'s/f'), h('span',{class:'r'},fmtMXN(f.importe))));
-  box.append(lf);
-  if(dueno && P.estado!=='cobrada' && (P.candidatos||[]).length){ const c=h('div',{class:'pz-cand'}, k(P.candidatos.length===1? `En ${P.cuenta} hay un movimiento libre por ${fmtMXN(P.total)}. Si es el cheque de esta póliza, lígalo:` : `En ${P.cuenta} hay ${P.candidatos.length} movimientos libres por ${fmtMXN(P.total)}. Si uno es el cheque de esta póliza, lígalo:`));
-    for(const m of P.candidatos){ const b=h('button',{class:'btn sm','data-mov':m.id},'Es este');
-      b.addEventListener('click',async()=>{ b.dataset.ocupado='Ligando…'; b.disabled=true;
-        try{ await rpc('poliza_caja_ligar',{ p_poliza:P.id, p_movimiento:m.id }); try{ await pmRecargar(); }catch(e){} render(); aviso(`Póliza ${P.folio} ligada con su movimiento del banco.`,'ok',6000); }
-        catch(e){ b.disabled=false; delete b.dataset.ocupado; aviso(e.message||e.code,'err',12000,'No se ligó'); } });
-      c.append(h('div',{class:'ln'}, h('span',{},pmDia(m.fecha)), h('span',{class:'p'},m.texto||''), h('span',{class:'r'},fmtMXN(m.cargo)), b)); }
-    box.append(c); }
-  const pdf=h('button',{class:'btn sm',type:'button'}, ico('descargar',16), 'Descargar PDF'); pdf.addEventListener('click',()=>pzDescargar(P,pdf));
-  box.append(h('div',{class:'row pm-fd-docs'}, pdf, (o.puede && P.estado!=='cobrada')? h('button',{class:'btn sm',type:'button',onclick:()=>pzChequeUI(P,o.cuentas)}, P.cheque? 'Cambiar cheque' : 'Anotar cheque') : null,
-    dueno? h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>pzCancelarUI(P)},'Cancelar póliza') : null));
-  return box; }
-// La pestaña "Caja chica" de una estación: lo que falta por meter a una póliza y las pólizas del mes.
-function pmCajaVista(cont, o){ const { pend, pol, X, puede, cuentas }=o; const enRegla=pend.filter(r=>!r.falla), fuera=pend.filter(r=>r.falla); const suma=l=>l.reduce((t,r)=>t+Number(r.total),0);
-  const armar=(puede && enRegla.length)? h('button',{class:'btn',id:'pz-armar',onclick:()=>pzArmarUI({ neg:o.neg, negocio:o.negocio, mesNom:o.mesNom, facturas:enRegla, cuentas })},'Armar póliza') : null;
-  cont.append(h('div',{class:'pz-cab',id:'pz-cab'}, h('div',{}, h('span',{class:'k'}, enRegla.length? 'Por reponer con cheque' : pol.length? 'Por reponer con cheque' : 'Caja chica'), h('b',{id:'pz-por-reponer'}, fmtMXN(suma(enRegla))),
-      h('span',{class:'k'}, enRegla.length? `${enRegla.length===1?'1 factura en regla':enRegla.length+' facturas en regla'}${fuera.length? ` · ${fuera.length} fuera de regla` : ''}` : fuera.length? `Ninguna en regla · ${fuera.length} fuera de regla` : `Todas las facturas de caja chica de ${o.mesCorto} ya están en una póliza`)), armar));
-  if(pend.length){ const list=h('div',{class:'list b-tabla pm rev',id:'pm-lista',style:'margin-top:14px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Fecha'), h('span',{},'Proveedor'), h('span',{class:'r'},'Importe'), h('span',{class:'r'},'')));
-    for(const r of enRegla.concat(fuera)){ const sf=[r.serie,r.folio].filter(Boolean).join('-'); const acc=h('span',{class:'pm-acc'});
-      if(r.falla){ acc.append(h('span',{class:'chip warn'}, ico('alerta',14), r.falla)); if(puede){ const b=h('button',{class:'btn sm ghost',disabled:PM.ocupado},'Cambiar'); b.addEventListener('click',e=>{ e.stopPropagation(); pmMarcar(r,'quitar'); }); acc.append(b); } }
-      else acc.append(h('span',{class:'chip'},'En regla'));
-      const fila=h('div',{class:'item b-fila','data-factura':r.id}, h('span',{class:'b-dia'}, h('b',{},pmDia(r.fecha))), h('span',{class:'pc-cli'}, h('b',{},r.proveedor), h('span',{class:'small muted'},[sf? 'Factura '+sf : null, r.concepto, r.marcado_por? 'la marcó '+r.marcado_por : null].filter(Boolean).join(' · '))), h('span',{class:'r'},fmtMXN(r.total)), acc);
-      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id])); } } }
-    cont.append(list);
-    if(fuera.length) cont.append(h('p',{class:'small muted',id:'pz-nota-fuera',style:'margin:10px 0 0;max-width:86ch'},`Una factura que pasa de ${fmtMXN(o.tope).replace(/\.00$/,'')} o que no dice pago en efectivo no entra a la póliza de caja chica: cámbiale el destino.`)); }
-  if(pol.length){ const lp=h('div',{class:'list b-tabla pm rev quieta',id:'pz-lista',style:'margin-top:18px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Armada'), h('span',{},`Pólizas de ${o.mesCorto}`), h('span',{class:'r'},'Importe'), h('span',{class:'r'},'')));
-    const pinta=()=>{ lp.querySelectorAll('.pz-det').forEach(x=>x.remove()); lp.querySelectorAll('[data-poliza]').forEach(f=>{ const ab=PM.pol===f.dataset.poliza; f.classList.toggle('abierta',ab); f.setAttribute('aria-expanded',ab?'true':'false'); if(ab) f.after(pzDetalle(pol.find(p=>p.id===PM.pol), o)); }); };
-    for(const P of pol){ const acc=h('span',{class:'pm-acc'}, pzChip(P));
-      if(puede && P.estado==='sin_cheque'){ const b=h('button',{class:'btn sm'},'Anotar cheque'); b.addEventListener('click',e=>{ e.stopPropagation(); pzChequeUI(P,cuentas); }); acc.append(b); }
-      const pdf=h('button',{class:'btn sm','aria-label':`Descargar el PDF de la póliza ${P.folio}`}, ico('descargar',16), 'PDF'); pdf.addEventListener('click',e=>{ e.stopPropagation(); pzDescargar(P,pdf); }); acc.append(pdf);
-      const fila=h('div',{class:'item b-fila toca','data-poliza':P.id,role:'button',tabindex:'0','aria-expanded':'false'}, h('span',{class:'b-dia'}, h('b',{},pmDia(String(P.creada_en).slice(0,10)))),
-        h('span',{class:'pc-cli'}, h('b',{},`Póliza ${P.folio}`), h('span',{class:'small muted'},[P.facturas.length===1?'1 factura':P.facturas.length+' facturas', P.creada_por? 'la armó '+P.creada_por : null, P.beneficiario? 'a nombre de '+P.beneficiario : null].filter(Boolean).join(' · '))), h('span',{class:'r'},fmtMXN(P.total)), acc);
-      const alternar=()=>{ PM.pol= PM.pol===P.id? null : P.id; pinta(); }; fila.addEventListener('click',e=>{ if(e.target.closest('button,a')) return; alternar(); }); fila.addEventListener('keydown',e=>{ if(e.target===fila && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); alternar(); } });
-      lp.append(fila); }
-    cont.append(lp); pinta(); }
-}
 async function pagosDelMes(){
   if(!PM.mes) PM.mes=nowMX().fecha.slice(0,7);
   const cont=h('div',{id:'pm'}); app.append(cont);
@@ -5659,7 +5499,7 @@ async function pagosDelMes(){
         const alternar=()=>{ PM.abre=abierta? null : g.k; render(); }; fila.addEventListener('click',alternar); fila.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); alternar(); } });
         list.append(fila);
         if(abierta){ const det=h('div',{class:'pm-det'}); for(const r of g.filas.slice().sort((a,b)=>a.fecha<b.fecha?-1:1)){ const ln=h('div',{class:'ln','data-factura':X? r.id : null}, h('span',{},pmDia(r.fecha)), h('span',{},[r.serie,r.folio].filter(Boolean).join('-')||'—'), h('span',{class:'muted c'}, [r.concepto, r.lugar==='pagada'? 'pagada'+(r.pago_fecha?' el '+pmDia(r.pago_fecha):'') : r.lugar==='revisar'? 'por revisar' : null].filter(Boolean).join(' · ')), h('span',{},fmtMXN(r.total)));
-            det.append(ln); if(X){ const rr=Object.assign({ negocio:nomNeg(r.negocio_id) }, r); pmHazTocable(det, ln, rr, X[r.id]); if(PM.detalle===r.id){ ln.classList.add('abierta'); ln.setAttribute('aria-expanded','true'); det.append(pmDetalleFactura(rr, X[r.id])); } } }
+            det.append(ln); if(X){ const rr=Object.assign({ negocio:nomNeg(r.negocio_id) }, r); pmHazTocable(det, ln, rr, X[r.id]); if(PM.detalle===r.id){ ln.classList.add('abierta'); ln.setAttribute('aria-expanded','true'); det.append(pmDetalleFactura(rr, X[r.id], ln)); } } }
           const quien=[...new Set(g.filas.map(r=>r.marcado_por).filter(Boolean))].join(', ');
           det.append(h('div',{class:'pie'}, h('span',{class:'small muted'}, quien? 'Marcadas por '+quien : 'Sin marcar todavía'), (S.rol==='dueno' && g.pag<g.filas.length)? h('button',{class:'btn sm',onclick:e=>{ e.stopPropagation(); pmIrAPagar(); }},'Subir comprobante de pago') : null));
           list.append(det); } }
@@ -5667,9 +5507,7 @@ async function pagosDelMes(){
     // Caja chica: lo que cada estación pagó en efectivo y se repone a fin de mes
     const caja=negs.map(n=>{ const f=todas.filter(r=>r.negocio_id===n.id && r.lugar==='no_pago' && r.motivo==='caja_chica'); return {n, f, mal:f.filter(pmCajaMal).length}; }).filter(x=>x.f.length);
     if(caja.length){ const lc=h('div',{class:'list b-tabla pm res',id:'pm-caja',style:'margin-top:14px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Caja chica del mes'), h('span',{},'Estación'), h('span',{class:'r'},'Facturas'), h('span',{class:'r'},'A reponer'), h('span',{},'')));
-      const CJ=D._caja||null; const cjDe=id=>{ if(!CJ) return null; const sin=(CJ.pendientes||[]).filter(r=>r.negocio_id===id && !r.falla).length, ps=(CJ.polizas||[]).filter(q=>q.negocio_id===id); const n=e=>ps.filter(q=>q.estado===e).length;
-        return { mal:n('no_coincide'), txt:[sin? `${sin} sin póliza` : null, n('sin_cheque')? `${n('sin_cheque')} sin cheque` : null, (n('por_cobrar')+n('no_coincide'))? `${n('por_cobrar')+n('no_coincide')} por cobrar` : null, n('cobrada')? (n('cobrada')===1? '1 cobrada' : `${n('cobrada')} cobradas`) : null].filter(Boolean).join(' · ') }; };
-      for(const x of caja){ const cj=cjDe(x.n.id); lc.append(h('div',{class:'item b-fila',style:'cursor:pointer','data-caja':x.n.id,onclick:()=>{ PM.neg=x.n.id; PM.vista=CJ?'caja':'no_pago'; render(); }}, h('span',{class:'pc-cli'}, h('b',{},'Caja chica'), (cj&&cj.txt)? h('span',{class:'small muted'},cj.txt) : null), h('span',{class:'small muted pm-est'},x.n.nombre), h('span',{class:'r pm-nf'},String(x.f.length)), h('span',{class:'r'},fmtMXN(suma(x.f))), h('span',{class:'b-est',style:'text-align:right'}, (cj&&cj.mal)? h('span',{class:'chip err'}, ico('alerta',14), 'Cheque no coincide') : null, x.mal? h('span',{class:'chip warn'}, x.mal===1?'1 por revisar':`${x.mal} por revisar`) : h('span',{class:'chip'},'En regla')))); }
+      for(const x of caja) lc.append(h('div',{class:'item b-fila',style:'cursor:pointer',onclick:()=>{ PM.neg=x.n.id; PM.vista='no_pago'; render(); }}, h('span',{class:'pc-cli'}, h('b',{},'Caja chica')), h('span',{class:'small muted pm-est'},x.n.nombre), h('span',{class:'r pm-nf'},String(x.f.length)), h('span',{class:'r'},fmtMXN(suma(x.f))), h('span',{class:'b-est',style:'text-align:right'}, x.mal? h('span',{class:'chip warn'}, x.mal===1?'1 por revisar':`${x.mal} por revisar`) : h('span',{class:'chip'},'En regla'))));
       add(cont, lc, h('p',{class:'small muted',style:'margin:10px 0 0;max-width:80ch'},`Una factura de caja chica debe decir que se pagó en efectivo y no pasar de ${fmtMXN(PM_CAJA_TOPE).replace(/\.00$/,'')}; las que no cumplen salen "por revisar".`)); }
     return;
   }
@@ -5687,14 +5525,8 @@ async function pagosDelMes(){
     add(entrega, nRev? h('span',{class:'small muted',id:'pm-faltan'}, nRev===1?'Falta 1 por revisar':`Faltan ${nRev} por revisar`) : null, b); }
   else add(entrega, h('span',{class:'chip'+(nRev?' warn':''),id:'pm-estado'}, nRev? (nRev===1?'Falta 1 por revisar':`Faltan ${nRev} por revisar`) : 'Sin entregar'));
   add(cont, h('div',{class:'pc-cab'}, h('p',{class:'small muted'}, puede? 'Aquí llegan solas todas las facturas del mes. Dile a cada una qué se hace con ella; cuando no quede ninguna por revisar, entrega el cierre.' : 'Lo que la oficina marcó para cada factura del mes.'), entrega), nav, filtroNeg());
-  const TABS=[['revisar','Por revisar'],['pagar','Se pagan este mes'],['pagada','Ya pagadas'],['no_pago','No requieren pago'],['despues','Después']];
-  // Caja chica: su pestaña sale solo si esa estación tiene facturas de caja chica o pólizas ese mes (y el servidor ya manda las pólizas)
-  const CJ=D._caja||null; const cjPend=CJ? (CJ.pendientes||[]).filter(r=>r.negocio_id===neg) : [], cjPol=CJ? (CJ.polizas||[]).filter(p=>p.negocio_id===neg) : [];
-  const enPoliza={}; for(const p of cjPol) for(const f of p.facturas) if(f.id) enPoliza[f.id]=p.folio;
-  if(CJ && (cjPend.length || cjPol.length)){ TABS.push(['caja','Caja chica']); L.caja=cjPend; }
-  if(!TABS.some(t=>t[0]===PM.vista)) PM.vista='revisar';
+  const TABS=[['revisar','Por revisar'],['pagar','Se pagan este mes'],['pagada','Ya pagadas'],['no_pago','No requieren pago'],['despues','Después']]; if(!TABS.some(t=>t[0]===PM.vista)) PM.vista='revisar';
   cont.append(h('div',{class:'tabs est-filtro',id:'pm-tabs',role:'group','aria-label':'Qué se hace',style:'margin-top:14px'}, ...TABS.map(([k,t])=>h('button',{class:PM.vista===k?'on':'','data-vista':k,'aria-pressed':PM.vista===k?'true':'false',onclick:()=>{ PM.vista=k; PM.cambia=null; PM.motivo=null; render(); }},`${t} · ${L[k].length}`))));
-  if(PM.vista==='caja'){ pmCajaVista(cont, { neg, negocio:N.nombre||'', mesNom, mesCorto, pend:cjPend, pol:cjPol, X, puede:puede && !!CJ.puede_armar, cuentas:(CJ.cuentas||[]).filter(c=>c.negocio_id===neg), tope:Number(CJ.tope)||PM_CAJA_TOPE }); return; }
   const lista=L[PM.vista].slice().sort((a,b)=> (b.tarde?1:0)-(a.tarde?1:0) || (a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0));
   if(!lista.length){ const vacio={revisar: filas.length? 'No queda ninguna por revisar' : 'Todavía no llegan facturas de '+mesCorto, pagar:'Ninguna marcada para pagarse este mes', pagada:'Ninguna pagada todavía', no_pago:'Ninguna marcada como "no requiere pago"', despues:'Ninguna se dejó para después'}[PM.vista];
     cont.append(h('div',{class:'card empty',id:'pm-vacio',style:'margin-top:14px'}, h('b',{},vacio), PM.vista==='revisar'&&filas.length&&puede&&!N.cierre? h('p',{class:'small',style:'margin:6px auto 0;max-width:56ch'},'Ya puedes entregar el cierre.') : null)); }
@@ -5709,12 +5541,12 @@ async function pagosDelMes(){
         else tres(); }
       else { const mal=pmCajaMal(r);
         add(acc, (X && PM.vista==='pagar')? pmCopiaBtn(X[r.id]) : null, PM.vista==='pagar'? h('span',{class:'chip warn'},'Por pagar') : PM.vista==='pagada'? h('span',{class:'chip ok'}, r.pago_fecha? 'Pagada el '+pmDia(r.pago_fecha) : 'Pagada') : PM.vista==='no_pago'? h('span',{class:'chip'},PM_MOTIVO[r.motivo]||'No requiere pago') : h('span',{class:'chip'},'Pasa a '+sigMes),
-          mal? h('span',{class:'chip warn'},mal) : null, enPoliza[r.id]? h('span',{class:'chip ok'},'En la póliza '+enPoliza[r.id]) : null,
+          mal? h('span',{class:'chip warn'},mal) : null,
           (PM.vista==='pagar' && S.rol==='dueno')? bt('Subir comprobante',pmIrAPagar) : null,
-          (puede && PM.vista!=='pagada' && !enPoliza[r.id])? bt('Cambiar',()=>pmMarcar(r,'quitar'),'ghost') : null); }
+          (puede && PM.vista!=='pagada')? bt('Cambiar',()=>pmMarcar(r,'quitar'),'ghost') : null); }
       const sub=[[r.serie,r.folio].filter(Boolean).join('-')? 'Factura '+[r.serie,r.folio].filter(Boolean).join('-') : null, r.concepto, r.viene_de? 'viene de '+pmDia(r.viene_de) : null, (r.tarde&&PM.vista==='revisar')? 'llegó después del cierre' : null, (PM.vista!=='revisar'&&r.marcado_por)? 'la marcó '+r.marcado_por : null].filter(Boolean).join(' · ');
       const fila=h('div',{class:'item b-fila','data-factura':r.id,'data-lugar':r.lugar}, h('span',{class:'b-dia'}, h('b',{},pmDia(r.fecha))), h('span',{class:'pc-cli'}, h('b',{},r.proveedor), sub? h('span',{class:'small muted'},sub) : null), h('span',{class:'r'},fmtMXN(r.total)), acc);
-      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id])); } } }
+      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id], fila)); } } }
     cont.append(list); }
   if(PM.vista==='revisar' && puede && lista.length) cont.append(h('p',{class:'small muted',style:'margin:12px 0 0;max-width:86ch'},'Las sugerencias salen de lo que ya se contestó antes para ese proveedor. Si falta una factura que todavía no llega del SAT, agrégala en Facturas ▸ Agregar factura.'));
   if(PM.vista==='no_pago' && L.no_pago.some(r=>r.motivo==='caja_chica')) cont.append(h('p',{class:'small muted',style:'margin:12px 0 0;max-width:86ch'},`Caja chica: ${L.no_pago.filter(r=>r.motivo==='caja_chica').length} facturas por ${fmtMXN(L.no_pago.filter(r=>r.motivo==='caja_chica').reduce((s,r)=>s+Number(r.total),0))}. Deben decir que se pagaron en efectivo y no pasar de ${fmtMXN(PM_CAJA_TOPE).replace(/\.00$/,'')}.`));
@@ -6572,7 +6404,7 @@ function bmMarca(e, recien){ const s=h('span',{class:'bm-marca m-'+e+(recien?' r
     : e==='aparte'? '<circle class="a" cx="12" cy="12" r="9.6"/><path class="p" d="M8 12h8"/>' : '<circle class="a" cx="12" cy="12" r="9.6"/>')+'</svg>'; return s; }
 // El estado de un movimiento: el que dice el servidor; si no tiene y hay facturas que lo cuadran (solo el dueño las recibe), queda "por confirmar".
 function bmEstado(m, C, SUG){ const s=(C.movimientos||{})[m.id]||{ e:'nada', por:null, txt:'Sin explicar', det:{} }; const g=SUG&&SUG.get(m.id);
-  if(s.e==='nada' && g && s.por!=='poliza_no_coincide'){ const o=g.ops[0]; return { e:'sugerido', por:'sugerencia', txt: g.ops.length>1? '¿Cuál factura?' : o.fs.length===1? `¿Factura ${lpFolio(o.fs[0])}?` : `¿${o.fs.length} facturas?`, det:{}, sug:g }; }
+  if(s.e==='nada' && g){ const o=g.ops[0]; return { e:'sugerido', por:'sugerencia', txt: g.ops.length>1? '¿Cuál factura?' : o.fs.length===1? `¿Factura ${lpFolio(o.fs[0])}?` : `¿${o.fs.length} facturas?`, det:{}, sug:g }; }
   return s; }
 function bmExplicarUI(m){ document.querySelectorAll('.sheet').forEach(x=>x.remove());
   const nota=h('textarea',{rows:'3',id:'bm-nota','aria-label':'Qué es este movimiento',placeholder:'Qué es este movimiento (obligatorio)'}); const btn=h('button',{class:'btn primary',id:'bm-si-explicar'},'Guardar explicación');
@@ -6596,7 +6428,6 @@ function bmDetalle(m, st, C){ const d=st.det||{}, dueno=S.rol==='dueno', puede=!
   const k=t=>h('span',{class:'k'},t), ln=(a,b)=>h('div',{class:'ln'}, h('span',{},a), h('span',{},b||''));
   const irLigar=(vista,mov)=>()=>{ LP.vista=vista; LP.mov=mov||null; LP.fs=new Set(); LP.neg=''; adminTab='lpagos'; render(); };
   const esPago=(Number(m.cargo)||0)>0 && ['transf_enviada','otro_cargo','domiciliado','compra_tarjeta'].includes(m.tipo);
-  const irPoliza=d=>()=>{ PM.mes=String(d.mes||'').slice(0,7)||PM.mes; PM.datos=null; PM.neg=d.negocio_id||''; PM.vista='caja'; PM.pol=d.id||null; adminTab='pmes'; render(); };
   if(st.por==='factura'){ box.append(k('Conciliado con · Ligar pagos'), ...(d.facturas||[]).map(f=>ln(h('span',{}, h('b',{},f.folio), ' · '+f.proveedor+(f.pagada?'':' · abono, total '+fmtMonto(f.total))), fmtMonto(f.importe))),
       lpCent(d.diferencia||0)? k(`Se pagó ${lpDifDice(lpCent(d.diferencia))} que lo facturado.`) : null,
       k(`Ligó ${d.quien||''} el ${pmHora(d.cuando)} · ${d.origen==='sugerencia'?'por sugerencia':'a mano'}`)); if(dueno) box.append(h('div',{class:'row'}, h('button',{class:'btn sm',onclick:irLigar('ligadas')},'Ver en Ligar pagos'))); }
@@ -6608,10 +6439,6 @@ function bmDetalle(m, st, C){ const d=st.det||{}, dueno=S.rol==='dueno', puede=!
   else if(st.por==='devolucion'){ box.append(k('Devolución de un pago de cliente'), ln(h('span',{}, h('b',{},d.cliente||''), ` · pago del ${pmDia(d.fecha)}`), fmtMonto(d.importe))); }
   else if(st.por==='hoja'){ box.append(k(`Conciliado con · hoja de depósito ${d.folio}`), ...(d.renglones||[]).map(r=>ln(h('span',{}, h('b',{},`Venta del ${pmDia(r.dia)}`), ` · referencia ${r.referencia}`), fmtMonto(r.importe))), d.quien? k(`Hizo la hoja ${d.quien}`) : null); }
   else if(st.por==='cajero'){ box.append(k('Conciliado con · ticket del cajero'), ln(h('span',{}, h('b',{},`Ticket ${d.ticket}`), ` · venta del ${pmDia(d.dia)}`), ''), k('Cuenta en la Conciliación de ese día de venta.')); }
-  else if(st.por==='poliza'){ box.append(k('Conciliado con · póliza de caja chica'), ln(h('span',{}, h('b',{},`Póliza ${d.folio}`), ` · ${d.negocio||''} · cheque ${d.cheque||'sin número'} · ${Number(d.facturas)===1?'1 factura':d.facturas+' facturas'}`), fmtMonto(d.total)),
-      k(d.como==='mano'? 'La ligó a mano el dueño.' : 'Se concilió sola: mismo número de cheque, misma cuenta y mismo importe.'), d.quien? k(`Armó la póliza ${d.quien}`) : null, h('div',{class:'row'}, h('button',{class:'btn sm',onclick:irPoliza(d)},'Ver la póliza'))); }
-  else if(st.por==='poliza_no_coincide'){ box.append(k('Sin explicar · cheque que no coincide con su póliza'), h('p',{style:'margin:0'},`Trae el número del cheque ${d.cheque} de la póliza ${d.folio} de caja chica (${d.negocio||''}), pero la póliza es de ${fmtMonto(d.total)} y aquí se cobraron ${fmtMonto(m.cargo)}. No se concilia mientras no coincidan.`),
-      h('div',{class:'row'}, h('button',{class:'btn sm',onclick:irPoliza(d)},'Ver la póliza'), puede? h('button',{class:'btn sm ghost',onclick:()=>bmExplicarUI(m)},'Explicar sin documento') : null)); }
   else if(st.por==='nota'){ box.append(k('Explicado sin documento'), h('p',{style:'margin:0'},d.nota||''), k(`Lo explicó ${d.quien||''} el ${pmHora(d.cuando)}`)); if(puede) box.append(h('div',{class:'row'}, h('button',{class:'btn sm ghost danger',onclick:()=>bmQuitarUI(m)},'Quitar explicación'))); }
   else if(st.por==='comision'){ box.append(k('Por regla'), h('p',{style:'margin:0'},'Es una comisión del banco: se explica sola.')); }
   else if(st.por==='traspaso'){ box.append(k('Por regla · traspaso entre tus cuentas'), ln(h('span',{}, h('b',{},d.cuenta||''), ` · ${pmDia(d.fecha)}`), ''), k((Number(m.cargo)||0)>0? 'Ahí está la entrada de este dinero.' : 'De ahí salió este dinero.')); }
