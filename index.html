@@ -1129,19 +1129,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .pm .item.b-fila.toca.abierta{background:var(--surface2)}
 .pm-det .ln.toca{border-radius:var(--r-xs);margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .15s}
 .pm-det .ln.toca:hover,.pm-det .ln.toca.abierta{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.pm-fd{display:flex;flex-direction:column;gap:14px;padding:16px 18px 18px 90px;border-bottom:1px solid var(--line);background:var(--surface2);font-size:15px}
+.pm-fd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 28px;padding:14px 18px 12px 90px;border-bottom:1px solid var(--line);background:var(--surface2);font-size:15px}
 .pm-det .pm-fd{padding:14px 0 16px 86px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .pm-fd .k{font-size:14px;color:var(--muted)}
-.pm-fd-datos{display:flex;flex-wrap:wrap;gap:12px 34px}
-.pm-fd-datos div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pm-fd-datos b{font-weight:600}
-.pm-fd-con{display:flex;flex-direction:column;gap:6px}
-.pm-fd-con .v{font:700 22px/1.15 var(--font-mono);font-stretch:80%;letter-spacing:.02em;overflow-wrap:anywhere}
-.pm-fd-con.esp .k{color:var(--warn)}
-.pm-fd-pago{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+/* Detalle limpio (1-dic-2026, "menos es más", sin repetir lo que ya dice el renglón): a la izquierda, el botón que copia el concepto
+   y una línea discreta; a la derecha, los documentos y lo que solo hace el dueño. */
+.pm-fd-izq{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.pm-fd-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pm-fd-nota{margin:0;font-size:14px;color:var(--muted);min-width:0}
+.pm-fd-nota .av{color:var(--warn);font-weight:600}
+.pm-fd-dueno{gap:2px;margin-right:-10px}
+.pm-fd .pm-copia{max-width:260px;min-height:40px;padding-inline:14px} .pm-fd .pm-copia span{font-size:16px}
 .pm-fd .row{flex-wrap:wrap}
 .pm-copia{gap:6px;max-width:190px} .pm-copia span{font:600 14px var(--font-mono);font-stretch:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:760px){ .pm-fd,.pm-det .pm-fd{padding:14px 16px 16px} .pm-fd-datos{gap:10px 22px} .pm-fd-con .v{font-size:19px} .pm-fd .btn,.pm-copia{min-height:44px} }
+@media (max-width:760px){ .pm-fd,.pm-det .pm-fd{grid-template-columns:minmax(0,1fr);padding:14px 16px 12px} .pm-fd-der{align-items:flex-start} .pm-fd .btn,.pm-copia{min-height:44px} .pm-fd-dueno{margin:0 0 0 -10px} }
 .pz-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 22px;flex-wrap:wrap;margin-top:16px}
 .pz-cab>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pz-cab .k,.pz-tot .k,.pz-det .k,.pz-cand .k{font-size:14px;color:var(--muted)}
@@ -1524,7 +1525,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.30.0';
+const OM_VERSION='2.31.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -5420,33 +5421,36 @@ function pmCopiaBtn(x){ const c=pmConcepto(x); if(!c) return null;
   const b=h('button',{class:'btn sm ghost pm-copia',type:'button',title:c.esp? 'Copiar la referencia especial del proveedor' : 'Copiar el concepto de pago','aria-label':`Copiar ${c.esp?'la referencia':'el concepto'} ${c.v}`}, ico('copiar',16), h('span',{},c.v));
   b.addEventListener('click',e=>{ e.stopPropagation(); copiar(c.v); }); return b; }
 // r: la factura (de Pagos del mes o del buscador). x: su detalle.
-function pmDetalleFactura(r, x){ x=x||{}; const box=h('div',{class:'pm-fd','data-de':r.id}); const sf=[r.serie,r.folio].filter(Boolean).join('-')||'s/f';
-  const dato=(k,v,t)=>v? h('div',{}, h('span',{class:'k'},k), h('b',{title:t||null},v)) : null;
-  const mp=r.metodo_pago||x.metodo_pago, fp=r.forma_pago||x.forma_pago;
-  box.append(h('div',{class:'pm-fd-datos'}, dato('Método de pago', mp? `${mp} · ${PM_METODO[mp]||''}`.replace(/ · $/,'') : 'No lo dice la factura'),
-    fp? dato('Forma de pago', `${fp} · ${PM_FORMA[fp]||'Otra'}`) : null, dato('Factura', sf), x.uuid? dato('Folio fiscal', String(x.uuid).slice(0,8).toUpperCase()+'…', x.uuid) : null, x.rfc? dato('RFC del proveedor', x.rfc) : null, r.negocio? dato('Estación', r.negocio) : null));
-  const c=pmConcepto(x);
-  if(c){ const b=h('button',{class:'btn sm',type:'button'}, ico('copiar',16), 'Copiar'); b.addEventListener('click',e=>{ e.stopPropagation(); copiar(c.v); });
-    box.append(h('div',{class:'pm-fd-con'+(c.esp?' esp':'')}, h('span',{class:'k'}, c.esp? 'Este proveedor pide referencia especial en la transferencia' : 'Concepto para la transferencia'), h('div',{class:'row'}, h('b',{class:'v'},c.v), b))); }
-  const pago=[];
-  if(x.pago) pago.push(h('span',{class:'chip ok'}, ico('palomita',14), `Pagada el ${fmtFecha(x.pago.fecha)} con comprobante`), x.pago.quien? h('span',{class:'k'},`Lo subió ${x.pago.quien}`) : null);
-  for(const b of (x.banco||[])){ const dif=Math.round((Number(b.diferencia)||0)*100);
-    pago.push(h('span',{class:'chip ok'}, ico('palomita',14), `${r.pagada||x.pago? 'Ligada al' : 'Abono con el'} pago del banco del ${pmDia(b.fecha)}`), h('span',{class:'k'}, `${b.cuenta||''} · ${fmtMonto(b.importe)}${dif? ' · se pagó '+lpDifDice(dif) : ''}${b.quien? ' · la ligó '+b.quien : ''}`)); }
-  if(!pago.length) pago.push(r.pagada? h('span',{class:'chip ok'}, ico('palomita',14), r.pago_fecha? `Pagada el ${fmtFecha(r.pago_fecha)}` : 'Pagada') : h('span',{class:'chip warn'},'Sin pagar'));
-  box.append(h('div',{class:'pm-fd-pago'}, ...pago));
+// fila: el renglón que se abrió. Lo que el renglón ya dice (que está pagada y cuándo, "Por pagar", el botón que copia el concepto) NO se repite aquí.
+function pmDetalleFactura(r, x, fila){ x=x||{}; const box=h('div',{class:'pm-fd','data-de':r.id}); const sf=[r.serie,r.folio].filter(Boolean).join('-')||'s/f';
+  const mp=r.metodo_pago||x.metodo_pago, fp=r.forma_pago||x.forma_pago; const c=pmConcepto(x);
+  // Izquierda: un solo botón con el concepto, que lo copia al tocarlo (si el renglón ya lo trae, no se repite).
+  const izq=h('div',{class:'pm-fd-izq'}); if(c && !(fila && fila.querySelector('.pm-copia'))) izq.append(pmCopiaBtn(x));
+  // Una línea discreta, solo con lo que el renglón no dice: quién subió el comprobante o con qué pago del banco se ligó, y el método y la forma
+  // de pago en corto. Folio fiscal, RFC y número de factura están en el PDF y el XML. La forma "99 · Por definir" no dice nada y no sale.
+  const partes=[]; const otro=q=>q && q!==r.marcado_por;   // el nombre de quien ya sale en el renglón ("la marcó…") no se repite
+  if(c && c.esp) partes.push(h('span',{class:'av'},'Este proveedor pide referencia especial'));
+  if(x.pago && otro(x.pago.quien)) partes.push(`Comprobante subido por ${x.pago.quien}`);
+  const bancos=x.banco||[]; const total=!!(r.pagada||x.pago);
+  for(const b of bancos){ const dif=Math.round((Number(b.diferencia)||0)*100); const conFecha=!total || bancos.length>1;
+    partes.push(`${total? 'Con el pago' : 'Abono'}${conFecha? ' del '+pmDia(b.fecha) : ''}${b.cuenta? ' de '+b.cuenta : ''} por ${fmtMonto(b.importe)}`); if(dif) partes.push('se pagó '+lpDifDice(dif)); if(otro(b.quien)) partes.push('lo ligó '+b.quien); }
+  const PM_METODO_CORTO={ PUE:'una sola exhibición', PPD:'en parcialidades o diferido' };
+  if(mp) partes.push(PM_METODO_CORTO[mp]? `${mp} · ${PM_METODO_CORTO[mp]}` : mp); if(fp && fp!=='99') partes.push(PM_FORMA[fp]||'Forma de pago '+fp);
+  if(partes.length){ const nota=h('p',{class:'pm-fd-nota'}); partes.forEach((t,i)=>{ if(i) nota.append('\u00a0· '); nota.append(t); }); izq.append(nota); }
+  // Derecha: los documentos y, abajo, lo que solo hace el dueño.
   const docs=h('div',{class:'row pm-fd-docs'});
   if(x.pdf) docs.append(btnArchivo(x.pdf, x.pdf_generico?'PDF estándar':'PDF', x.pdf_generico?{title:'PDF armado por OwnManager con el XML; el proveedor aún no entrega el suyo'}:undefined));
   if(x.xml) docs.append(btnArchivo(x.xml,'XML',{descargar:true}));
   if(x.pago && x.pago.comprobante) docs.append(btnArchivo(x.pago.comprobante,'Comprobante de pago'));
   if(x.expediente) docs.append(btnArchivo(x.expediente,'Expediente'));
   if(!docs.children.length) docs.append(h('span',{class:'k'},'Esta factura no tiene documentos guardados.'));
-  box.append(docs);
-  if(S.rol==='dueno') box.append(h('div',{class:'row pm-fd-dueno'}, h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; cancelarFacturaUI(r, sf); }},'Cancelar factura'), h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; eliminarUI('factura', r, `${r.proveedor} · ${sf} · ${fmtMonto(r.total)}`); }},'Borrar')));
+  box.append(izq, h('div',{class:'pm-fd-der'}, docs,
+    S.rol==='dueno'? h('div',{class:'row pm-fd-dueno'}, h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; cancelarFacturaUI(r, sf); }},'Cancelar factura'), h('button',{class:'btn sm ghost danger',type:'button',onclick:()=>{ PM.t=0; eliminarUI('factura', r, `${r.proveedor} · ${sf} · ${fmtMonto(r.total)}`); }},'Borrar')) : null));
   return box; }
 // Abre o cierra el detalle bajo su renglón, sin redibujar la lista.
 function pmAlternarDetalle(zona, fila, r, x){ const ya=fila.classList.contains('abierta');
   for(const d of zona.querySelectorAll('.pm-fd')) d.remove(); for(const f of zona.querySelectorAll('[data-factura].abierta')){ f.classList.remove('abierta'); f.setAttribute('aria-expanded','false'); }
-  if(ya){ PM.detalle=null; return; } fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); fila.after(pmDetalleFactura(r, x)); PM.detalle=r.id; }
+  if(ya){ PM.detalle=null; return; } fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); fila.after(pmDetalleFactura(r, x, fila)); PM.detalle=r.id; }
 function pmHazTocable(zona, fila, r, x){ fila.classList.add('toca'); fila.setAttribute('role','button'); fila.setAttribute('tabindex','0'); fila.setAttribute('aria-expanded','false');
   const alt=()=>pmAlternarDetalle(zona, fila, r, x); fila.addEventListener('click',alt); fila.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target===fila){ e.preventDefault(); alt(); } }); }
 // Buscador: al escribir, busca la factura en todos los meses (por proveedor, folio, concepto o importe) sin salir de la pantalla.
@@ -5464,7 +5468,7 @@ function pmBuscador(cont){ const inp=h('input',{type:'search',id:'pm-q',placehol
       const sf=[f.serie,f.folio].filter(Boolean).join('-'); const cuando=f.pago_fecha || (x.banco && x.banco.length? x.banco[x.banco.length-1].fecha : null); if(!r.pago_fecha) r.pago_fecha=cuando;
       const fila=h('div',{class:'item b-fila','data-factura':f.id}, h('span',{class:'b-dia'}, h('b',{},pmDia(f.fecha)), h('span',{class:'small muted'},String(f.fecha).slice(0,4))), h('span',{class:'pc-cli'}, h('b',{},f.proveedor), h('span',{class:'small muted'},[sf? 'Factura '+sf : null, f.negocio, f.concepto_pago||f.concepto].filter(Boolean).join(' · '))),
         h('span',{class:'r'},fmtMXN(f.total)), h('span',{class:'pm-acc'}, f.estado==='pagada'? h('span',{class:'chip ok'}, cuando? 'Pagada el '+pmDia(cuando) : 'Pagada') : h('span',{class:'chip warn'},'Sin pagar')));
-      pmHazTocable(list, fila, r, x); list.append(fila); if(PM.detalle===f.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, x)); } }
+      pmHazTocable(list, fila, r, x); list.append(fila); if(PM.detalle===f.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, x, fila)); } }
     res.replaceChildren(h('p',{class:'small muted',id:'pm-res-n',style:'margin:14px 0 0'}, `${rows.length===100? 'Las primeras 100' : rows.length} factura${rows.length===1?'':'s'} en todos los meses${PM.neg? '' : ' y estaciones'}`), list); };
   inp.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(buscar,300); });
   if(PM.q) buscar();
@@ -5600,7 +5604,7 @@ function pmCajaVista(cont, o){ const { pend, pol, X, puede, cuentas }=o; const e
       if(r.falla){ acc.append(h('span',{class:'chip warn'}, ico('alerta',14), r.falla)); if(puede){ const b=h('button',{class:'btn sm ghost',disabled:PM.ocupado},'Cambiar'); b.addEventListener('click',e=>{ e.stopPropagation(); pmMarcar(r,'quitar'); }); acc.append(b); } }
       else acc.append(h('span',{class:'chip'},'En regla'));
       const fila=h('div',{class:'item b-fila','data-factura':r.id}, h('span',{class:'b-dia'}, h('b',{},pmDia(r.fecha))), h('span',{class:'pc-cli'}, h('b',{},r.proveedor), h('span',{class:'small muted'},[sf? 'Factura '+sf : null, r.concepto, r.marcado_por? 'la marcó '+r.marcado_por : null].filter(Boolean).join(' · '))), h('span',{class:'r'},fmtMXN(r.total)), acc);
-      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id])); } } }
+      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id], fila)); } } }
     cont.append(list);
     if(fuera.length) cont.append(h('p',{class:'small muted',id:'pz-nota-fuera',style:'margin:10px 0 0;max-width:86ch'},`Una factura que pasa de ${fmtMXN(o.tope).replace(/\.00$/,'')} o que no dice pago en efectivo no entra a la póliza de caja chica: cámbiale el destino.`)); }
   if(pol.length){ const lp=h('div',{class:'list b-tabla pm rev quieta',id:'pz-lista',style:'margin-top:18px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Armada'), h('span',{},`Pólizas de ${o.mesCorto}`), h('span',{class:'r'},'Importe'), h('span',{class:'r'},'')));
@@ -5659,7 +5663,7 @@ async function pagosDelMes(){
         const alternar=()=>{ PM.abre=abierta? null : g.k; render(); }; fila.addEventListener('click',alternar); fila.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); alternar(); } });
         list.append(fila);
         if(abierta){ const det=h('div',{class:'pm-det'}); for(const r of g.filas.slice().sort((a,b)=>a.fecha<b.fecha?-1:1)){ const ln=h('div',{class:'ln','data-factura':X? r.id : null}, h('span',{},pmDia(r.fecha)), h('span',{},[r.serie,r.folio].filter(Boolean).join('-')||'—'), h('span',{class:'muted c'}, [r.concepto, r.lugar==='pagada'? 'pagada'+(r.pago_fecha?' el '+pmDia(r.pago_fecha):'') : r.lugar==='revisar'? 'por revisar' : null].filter(Boolean).join(' · ')), h('span',{},fmtMXN(r.total)));
-            det.append(ln); if(X){ const rr=Object.assign({ negocio:nomNeg(r.negocio_id) }, r); pmHazTocable(det, ln, rr, X[r.id]); if(PM.detalle===r.id){ ln.classList.add('abierta'); ln.setAttribute('aria-expanded','true'); det.append(pmDetalleFactura(rr, X[r.id])); } } }
+            det.append(ln); if(X){ const rr=Object.assign({ negocio:nomNeg(r.negocio_id) }, r); pmHazTocable(det, ln, rr, X[r.id]); if(PM.detalle===r.id){ ln.classList.add('abierta'); ln.setAttribute('aria-expanded','true'); det.append(pmDetalleFactura(rr, X[r.id], ln)); } } }
           const quien=[...new Set(g.filas.map(r=>r.marcado_por).filter(Boolean))].join(', ');
           det.append(h('div',{class:'pie'}, h('span',{class:'small muted'}, quien? 'Marcadas por '+quien : 'Sin marcar todavía'), (S.rol==='dueno' && g.pag<g.filas.length)? h('button',{class:'btn sm',onclick:e=>{ e.stopPropagation(); pmIrAPagar(); }},'Subir comprobante de pago') : null));
           list.append(det); } }
@@ -5714,7 +5718,7 @@ async function pagosDelMes(){
           (puede && PM.vista!=='pagada' && !enPoliza[r.id])? bt('Cambiar',()=>pmMarcar(r,'quitar'),'ghost') : null); }
       const sub=[[r.serie,r.folio].filter(Boolean).join('-')? 'Factura '+[r.serie,r.folio].filter(Boolean).join('-') : null, r.concepto, r.viene_de? 'viene de '+pmDia(r.viene_de) : null, (r.tarde&&PM.vista==='revisar')? 'llegó después del cierre' : null, (PM.vista!=='revisar'&&r.marcado_por)? 'la marcó '+r.marcado_por : null].filter(Boolean).join(' · ');
       const fila=h('div',{class:'item b-fila','data-factura':r.id,'data-lugar':r.lugar}, h('span',{class:'b-dia'}, h('b',{},pmDia(r.fecha))), h('span',{class:'pc-cli'}, h('b',{},r.proveedor), sub? h('span',{class:'small muted'},sub) : null), h('span',{class:'r'},fmtMXN(r.total)), acc);
-      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id])); } } }
+      list.append(fila); if(X){ pmHazTocable(list, fila, r, X[r.id]); if(PM.detalle===r.id){ fila.classList.add('abierta'); fila.setAttribute('aria-expanded','true'); list.append(pmDetalleFactura(r, X[r.id], fila)); } } }
     cont.append(list); }
   if(PM.vista==='revisar' && puede && lista.length) cont.append(h('p',{class:'small muted',style:'margin:12px 0 0;max-width:86ch'},'Las sugerencias salen de lo que ya se contestó antes para ese proveedor. Si falta una factura que todavía no llega del SAT, agrégala en Facturas ▸ Agregar factura.'));
   if(PM.vista==='no_pago' && L.no_pago.some(r=>r.motivo==='caja_chica')) cont.append(h('p',{class:'small muted',style:'margin:12px 0 0;max-width:86ch'},`Caja chica: ${L.no_pago.filter(r=>r.motivo==='caja_chica').length} facturas por ${fmtMXN(L.no_pago.filter(r=>r.motivo==='caja_chica').reduce((s,r)=>s+Number(r.total),0))}. Deben decir que se pagaron en efectivo y no pasar de ${fmtMXN(PM_CAJA_TOPE).replace(/\.00$/,'')}.`));
