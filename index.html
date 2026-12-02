@@ -260,6 +260,43 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-nota .ic{flex:none;line-height:0;margin-top:2px}
 .lu-nota.aviso{color:var(--warn)}
 .lu-hist summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
+/* Expediente armado por la IA (2-dic-2026): un solo lugar para subir, de dónde salió cada dato, documentos y visor al lado. */
+.lu-suelta{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 18px}
+.lu-suelta .ic{width:52px;height:52px}
+.lu-suelta b{font-size:18px;font-weight:600}
+.lu-suelta small{font-size:14px;color:var(--muted);max-width:56ch}
+.lu-suelta .cta{margin-top:6px;border:2px solid var(--borde-btn);font-weight:700;font-size:15px;padding:11px 18px;border-radius:var(--r)}
+.lu-suelta.sobre{border-style:solid}
+.lu-suelta[disabled]{opacity:.6;cursor:default}
+.lu-fila{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.lu-fila .ic{flex:none;line-height:0}
+.lu-fila .tx{display:flex;flex-direction:column;min-width:0}
+.lu-fila .tx b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lu-fila .tx small{font-size:13px;color:var(--muted)}
+.lu-fila.lista .ic{color:var(--ok)}
+.lu-fila.aviso .ic,.lu-fila.aviso .tx small{color:var(--warn)}
+.lu-src{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.lu-src.falta{color:var(--warn);font-weight:500}
+.lu-leido{display:flex;flex-direction:column;gap:8px}
+.lu-leido .lu-nota.bien{color:var(--ok);background:var(--ok-soft);padding:12px 14px;border-radius:var(--r)}
+.lu-doc{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lu-doc:last-child{border-bottom:0}
+.lu-doc .cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.lu-doc .q{display:flex;flex-direction:column;min-width:0}
+.lu-doc .q small{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.lu-doc .acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lu-pide{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px}
+.lu-pide div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
+.lu-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.grid2.lu-g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+#lu-cola{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px}
+#lu-cola:empty{display:none}
+#lu-visor{display:none}
+@media (min-width:1180px){ .lu-cols.visor{grid-template-columns:minmax(0,1fr) 320px} .lu-cols.visor .lu-prev{display:none} .lu-cols.visor .lu-pol{grid-template-columns:minmax(0,1fr)}
+  .lu-cols.visor #lu-visor{display:flex;flex-direction:column;gap:8px;position:sticky;top:16px;align-self:start;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px} }
+#lu-visor small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lu-visor-caja img,.lu-visor-caja iframe{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2)}
+.lu-visor-caja img{object-fit:contain}
 .lu-hist .r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 #om-push{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 10px;pointer-events:none}
 #om-push .f{pointer-events:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:560px;box-sizing:border-box;padding:12px 14px;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--brand);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:om-push-in .25s ease-out}
@@ -1525,7 +1562,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.31.0';
+const OM_VERSION='2.32.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3586,7 +3623,8 @@ async function logCargar(){ const [cfg, unidades, operadores, clientes] = await 
     sel(sb.from('log_operadores').select('*').order('nombre')), sel(sb.from('log_clientes').select('*').order('nombre')) ]);
   let lineas=[]; try{ lineas=await sel(sb.from('log_lineas').select('*').order('nombre')); }catch(e){}
   let polizas=[]; try{ polizas=await sel(sb.from('log_polizas').select('*').order('creado_en',{ascending:false})); }catch(e){}
-  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas }; }
+  let documentos=[], tipos=[]; try{ tipos=await sel(sb.from('log_tipos_documento').select('*').order('orden')); documentos=await sel(sb.from('log_documentos').select('*').eq('actual',true).order('creado_en',{ascending:false})); }catch(e){}
+  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas, documentos, tipos }; }
 // Lee el XML de la carta porte (CFDI). Lo cobrado es el subtotal menos el descuento, sin IVA.
 function leerCartaPorteXml(txt){ const doc=new DOMParser().parseFromString(txt,'application/xml'); const c=doc.documentElement;
   if(!c || c.localName!=='Comprobante') throw new Error('Ese archivo no es el XML de un CFDI.');
@@ -3739,7 +3777,8 @@ async function logSubir(file, clase, referencia, etiqueta, placas){
   if(f.size>8*1024*1024) throw new Error('El archivo pesa más de 8 MB. Súbelo más ligero.');
   const j=await fnOficina({ accion:'subir', clase, referencia:referencia||'', etiqueta:etiqueta||'', nombre:file.name, mime, base64:await archivoABase64(f), placas:placas||'' }, FN_LOG);
   if(!j.ok) throw new Error(j.error||'No se pudo subir el archivo.');
-  const a={ drive_id:j.drive_id, nombre:j.nombre }; if(/_poliza$/.test(clase)){ a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
+  const a={ drive_id:j.drive_id, nombre:j.nombre }; if(/_poliza$/.test(clase)){ a._lectura=j.lectura||null; a._aviso=j.aviso||null; }
+  if(clase==='unidad_documento'){ a.clase=j.clase||clase; a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
 }
 const logVer = a => verArchivo(a.drive_id, {fn:FN_LOG, nombre:a.nombre});
 // Unidades: expediente completo. Tipos y lo que lleva cada uno (decisión de Mauricio, 16-nov-2026):
@@ -3751,9 +3790,9 @@ const LADOS_FOTO=[['frente','Frente','de frente'],['trasera','Parte trasera','de
 const logPartesPoliza = tipo => tipo==='full'? ['tracto','tanque1','tanque2'] : tipo==='corto'? ['tracto'] : ['tracto','tanque1'];
 const logFechaOk = x => { const t=String(x==null?'':x); if(!/^\d{4}-\d{2}-\d{2}$/.test(t)) return false; const d=new Date(t+'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0,10)===t; };
 const logFechaCorta = f => { if(!logFechaOk(f)) return '—'; const [y,m,d]=f.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}); };
-const logPolizaDe = r => ({ drive_id:r.drive_id, nombre:r.nombre, aseguradora:r.aseguradora||'', numero:r.numero||'', inicio:r.inicio||'', vence:r.vence||'', costo:r.costo==null?'':String(Number(r.costo)) });
+const logPolizaDe = r => ({ drive_id:r.drive_id, nombre:r.nombre, aseguradora:r.aseguradora||'', numero:r.numero||'', inicio:r.inicio||'', vence:r.vence||'', costo:r.costo==null?'':String(Number(r.costo)), fecha_pago:r.fecha_pago||'' });
 // Lo que leyó la IA se pone en los campos; la persona lo confirma contra el documento.
-function logPolizaLeida(a){ const L=a._lectura||{}; a.aseguradora=L.aseguradora||''; a.numero=L.numero||''; a.inicio=logFechaOk(L.inicio)?L.inicio:''; a.vence=logFechaOk(L.vence)?L.vence:''; a.costo=L.costo>0? String(L.costo):''; return a; }
+function logPolizaLeida(a){ const L=a._lectura||{}; a.aseguradora=L.aseguradora||''; a.numero=L.numero||''; a.inicio=logFechaOk(L.inicio)?L.inicio:''; a.vence=logFechaOk(L.vence)?L.vence:''; a.costo=L.costo>0? String(L.costo):''; a.fecha_pago=logFechaOk(L.fecha_pago)? L.fecha_pago:''; return a; }
 function logPolizasDe(d){ const r=[['del tractocamión', d.poliza]]; if(d.tipo!=='corto') d.tanques.forEach((t,i)=>r.push([d.tanques.length===2? 'del tanque '+(i+1):'del tanque', t.poliza])); return r; }
 // Lo que queda por completar y NO impide guardar: las cuatro fotos y las pólizas.
 function logPendienteUnidad(d){ const p=[]; const sin=LADOS_FOTO.filter(([k])=>!d.fotos.some(f=>f.lado===k));
@@ -3764,9 +3803,17 @@ function logPendienteUnidad(d){ const p=[]; const sin=LADOS_FOTO.filter(([k])=>!
 function logUnidadPendiente(u, polizas){ const fotos=LADOS_FOTO.some(([k])=>!(u.fotos||[]).some(f=>f.lado===k));
   const pol=logPartesPoliza(u.tipo).some(pa=>!(polizas||[]).some(r=>r.unidad_id===u.id && r.actual && r.parte===pa));
   return fotos&&pol? 'faltan fotos y pólizas' : fotos? 'faltan fotos' : pol? 'faltan pólizas' : null; }
-const logTanqueVacio = () => ({matricula:'', numero_economico:'', capacidad:'', color:'', anio:'', tarjeta:null, poliza:null});
+// Expediente armado por la IA (decisiones de Mauricio, 2-dic-2026): los documentos se suben en un solo lugar, la IA dice cuál es cada uno y llena
+// lo que sabe; la persona confirma. El número de serie (NIV) es la llave para cruzar documentos. En Unidades solo se muestra lo general
+// (sin costos ni fechas de pago), pero se guarda todo lo leído. Todo esto se enciende cuando la base ya tiene el catálogo de tipos (migración 077).
+const logLimpia = s => String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const logDocDe = r => ({ drive_id:r.drive_id, nombre:r.nombre, tipo:r.tipo, parte:r.parte==='unidad'?'':r.parte, numero:r.numero||'', fecha:r.fecha||'', vence:r.vence||'' });
+const logSumaAnios = (f,n) => { if(!logFechaOk(f) || !(Number(n)>0)) return ''; const [y,m,dd]=f.split('-').map(Number); const ult=new Date(Date.UTC(y+Number(n),m,0)).getUTCDate(); return new Date(Date.UTC(y+Number(n),m-1,Math.min(dd,ult))).toISOString().slice(0,10); };
+function logEstadoDoc(x, tipo){ if(tipo.vencimiento==='no_vence') return 'no vence'; if(tipo.vencimiento==='fecha_escrita') return logFechaOk(x.vence)? 'vence el '+logFechaCorta(x.vence):'sin vencimiento';
+  if(tipo.vencimiento==='desde_emision'){ const v=logSumaAnios(x.fecha, tipo.anios); return v? 'vence el '+logFechaCorta(v):'falta su fecha'; } return 'guardada'; }
+const logTanqueVacio = () => ({matricula:'', numero_economico:'', capacidad:'', color:'', anio:'', niv:'', tarjeta:null, poliza:null});
 const logAnioOk = x => /^\d{4}$/.test(String(x==null?'':x).trim()) && Number(x)>=1950 && Number(x)<=Number(nowMX().fecha.slice(0,4))+1; // año de fabricación
-function logTanques(tipo, antes){ const a=(antes&&antes[0])||{}; const comun={matricula:a.matricula||'', color:a.color||'', anio:a.anio||'', tarjeta:a.tarjeta||null, poliza:a.poliza||null};
+function logTanques(tipo, antes){ const a=(antes&&antes[0])||{}; const comun={matricula:a.matricula||'', color:a.color||'', anio:a.anio||'', niv:a.niv||'', tarjeta:a.tarjeta||null, poliza:a.poliza||null};
   if(tipo==='corto') return [{capacidad:''}];
   if(tipo==='compartido') return [Object.assign({},comun,{compartimientos:[{numero_economico:'',capacidad:''},{numero_economico:'',capacidad:''}]})];
   const uno=Object.assign(logTanqueVacio(),comun,{numero_economico:a.numero_economico||'', capacidad:a.capacidad||''});
@@ -3811,11 +3858,18 @@ async function logUnidadForma(){
         tanques:(ed.tanques&&ed.tanques.length===(tipo0==='full'?2:1))? clone(ed.tanques) : logTanques(tipo0) }
     : { linea_id:lineas.length===1?lineas[0].id:'', nombre:'', placas:'', color:'', marca:'', modelo:'', anio:'', tipo:'full', tarjeta:null, fotos:[], poliza:null, tanques:logTanques('full') };
   if(ed && tipo0!=='corto') d.tanques.forEach((t,i)=>{ t.poliza=polActual('tanque'+(i+1)); });
+  // Pantalla nueva (NV): solo cuando la base ya trae el catálogo de tipos de documento. Sin él, todo queda como estaba.
+  const NV=(cat.tipos||[]).length>0; const tipoDe=c=>(cat.tipos||[]).find(x=>x.clave===c); const tiposDoc=(cat.tipos||[]).filter(x=>x.activo!==false && x.clave!=='tarjeta' && x.clave!=='poliza');
+  d.niv= ed? (ed.niv||''):''; d.docs= ed? (cat.documentos||[]).filter(r=>r.unidad_id===ed.id).map(logDocDe):[]; d.tanques.forEach(t=>{ if(t.niv===undefined) t.niv=''; });
+  const origen={}, fuente={}, srcs={}, avisos=[]; let visto=!!ed, leidos=0, zTarjeta=null, zPoliza=null;
   const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el);
   const falta=h('p',{class:'small',id:'lu-falta',style:'margin:0'}); const pend=h('p',{class:'small muted',id:'lu-pend',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lu-guardar'}, ed?'Guardar cambios':'Guardar unidad');
   // Lo obligatorio que falta (impide guardar) y, aparte, lo que queda por completar (fotos y pólizas: no impide guardar).
-  const revisa=()=>{ const f=logFaltaUnidad(d), p=logPendienteUnidad(d); falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : (p.length? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
-    pend.textContent=p.length? 'Por completar: '+p.join(', ')+'.':''; pend.hidden=!p.length; };
+  const revisa=()=>{ const f=logFaltaUnidad(d), p=logPendienteUnidad(d); let fd=[];
+    if(NV){ if(d.docs.some(x=>!x.tipo)) f.push('elegir qué documento es cada archivo sin reconocer, o quitarlo'); if(!logLimpia(d.niv)) p.unshift('el número de serie'); fd=tiposDoc.filter(t=>!d.docs.some(x=>x.tipo===t.clave)).map(t=>t.nombre); }
+    falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : ((p.length||fd.length)? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
+    pend.textContent=p.length? 'Por completar: '+p.join(', ')+'.':''; pend.hidden=!p.length;
+    if(NV){ faltanDocs.textContent=fd.length? 'Documentos por subir: '+fd.join(', ')+'.':''; faltanDocs.hidden=!fd.length; pintaOrigen(); } };
   const pideNumero=()=>{ if(d.nombre.trim()) return false; toast('Escribe primero el número económico.'); const n=cont.querySelector('#lu-nombre'); if(n) n.focus(); return true; };
   const ent=(obj,k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:obj[k]==null?'':String(obj[k]),placeholder:ph||'',autocomplete:'off'}, o||{})); e.addEventListener('input',()=>{ obj[k]=e.value; revisa(); }); return e; };
   const litros=(obj,k,id)=>logCampoLitros(id, obj[k], x=>{ obj[k]=x; revisa(); });
@@ -3832,7 +3886,7 @@ async function logUnidadForma(){
       const viejas=(o.parte && pols.filter(r=>r.parte===o.parte && r.drive_id!==a.drive_id))||[];
       const hist=viejas.length? h('details',{class:'lu-hist',id:id+'-hist'}, h('summary',{},viejas.length===1?'1 póliza anterior':viejas.length+' pólizas anteriores'),
         ...viejas.map(r=>h('div',{class:'r'}, h('span',{},[r.aseguradora, r.numero, logFechaCorta(r.inicio)+' a '+logFechaCorta(r.vence), r.costo!=null? fmtMXN(Number(r.costo)):null].filter(Boolean).join(' · ')), h('button',{class:'btn sm ghost',onclick:()=>logVer(r)},'Ver')))) : null;
-      return h('div',{class:'stack',style:'gap:10px'}, n, h('div',{class:'grid2'}, cmp('Aseguradora','aseguradora','text',''), cmp('Número de póliza','numero','text','')), h('div',{class:'grid2'}, cmp('Vigencia desde','inicio','date',''), cmp('Vence','vence','date',''), cmp('Costo de la póliza','costo','text','0.00',{inputmode:'decimal'})), hist); };
+      return h('div',{class:'stack',style:'gap:10px'}, n, h('div',{class:'grid2'}, cmp('Aseguradora','aseguradora','text',''), cmp('Número de póliza','numero','text','')), h('div',{class:'grid2'}, cmp('Vigencia desde','inicio','date',''), cmp('Vence','vence','date',''), NV? null : cmp('Costo de la póliza','costo','text','0.00',{inputmode:'decimal'})), hist); };
     // Vista previa: la foto o la primera página del PDF. El archivo recién subido se muestra del que se eligió; uno ya guardado se trae de Drive.
     const previa=async(a, caja)=>{ let url=a._url;
       if(!url){ caja.append(h('span',{class:'small muted'},'Cargando la vista previa…')); try{ const r=await traerArchivo(a.drive_id,false,FN_LOG); url=a._url=URL.createObjectURL(r.blob); a._mime=r.mime||''; }catch(e){ caja.innerHTML=''; caja.append(h('span',{class:'small muted'},'No se pudo cargar la vista previa; usa "Ver".')); return; } }
@@ -3851,7 +3905,118 @@ async function logUnidadForma(){
     inp.addEventListener('change', async()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; box.innerHTML=''; box.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},titulo), h('small',{},o.poliza?'Guardando en Drive y leyendo la póliza…':'Guardando en Drive…'))));
       try{ const a=await logSubir(f, clase, d.nombre.trim().toUpperCase(), etiqueta, o.placas? o.placas():''); a._url=URL.createObjectURL(f); a._mime=f.type||''; if(o.poliza) logPolizaLeida(a); set(a); }catch(e){ toast('No se guardó: '+(e.message||e.code),7000); }
       pinta(); revisa(); });
-    pinta(); return box; };
+    pinta(); box._pinta=pinta; return box; };
+  // --- expediente armado por la IA (solo en la pantalla nueva)
+  const DE_T='De la tarjeta de circulación', DE_P='De la póliza de seguro', DE_C='Del certificado de calibración';
+  const bonita=x=> x? String(x).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()) : x;
+  // Debajo de cada dato: de qué documento salió, o que no viene en ninguno. Si la persona lo cambia, deja de decirlo.
+  const sinDoc={};
+  const campoO=(l,el,key,vacio)=>{ const sp=h('span',{class:'lu-src',hidden:true}); srcs[key]=sp; if(vacio) sinDoc[key]=vacio; else delete sinDoc[key];
+    el.addEventListener('input',()=>{ if(origen[key]){ delete origen[key]; delete fuente[key]; } pintaOrigen(); }); el.addEventListener('focusin',()=>{ if(fuente[key]) verEnVisor(fuente[key], origen[key]); });
+    return h('label',{class:'f'},h('span',{class:'l'},l),el,sp); };
+  const C= NV? campoO : (l,el)=>campo(l,el);
+  const pintaOrigen=()=>{ for(const k in srcs){ const sp=srcs[k]; const o=origen[k]; const vacio=!o && leidos>0 && sinDoc[k] && sinDoc[k](); sp.textContent= o || (vacio? 'No viene en ningún documento. Escríbelo.':''); sp.hidden=!sp.textContent; sp.classList.toggle('falta', !!vacio); } };
+  // Un dato leído entra si el campo está vacío, o si lo había llenado la IA con el mismo documento (o con uno que manda menos).
+  // Lo que escribió la persona no se pisa. La capacidad del certificado de calibración manda sobre la de la tarjeta.
+  const llena=(obj,k,val,key,de,a,fuerte)=>{ if(val==null || val==='') return; const v=String(val), act=String(obj[k]==null?'':obj[k]).trim(); const ia=!!origen[key];
+    if(act && ia && origen[key]!==de && k==='capacidad' && logNum(act)!==logNum(v)){ const tj=fuerte?act:v, ce=fuerte?v:act; const m=`La tarjeta de circulación dice ${fmtInt(logNum(tj))} L y el certificado de calibración dice ${fmtInt(logNum(ce))} L. Se usa la del certificado.`; if(!avisos.includes(m)) avisos.push(m); }
+    if(!act || (ia && (fuerte || origen[key]===de))){ obj[k]=v; origen[key]=de; fuente[key]=a; } };
+  const simple=a=>({drive_id:a.drive_id, nombre:a.nombre, _url:a._url, _mime:a._mime, _lectura:a._lectura});
+  const avisa=m=>{ if(!avisos.includes(m)) avisos.push(m); };
+  const idxTanque=v=>{ const n=logLimpia(v.niv), pl=logLimpia(v.placas); let i=d.tanques.findIndex(t=>(n && logLimpia(t.niv)===n) || (pl && logLimpia(t.matricula)===pl));
+    if(i<0) i=d.tanques.findIndex(t=>!t.tarjeta && !logLimpia(t.niv) && !logLimpia(t.matricula)); if(i<0) i=d.tanques.findIndex(t=>!t.tarjeta); return i; };
+  // Certificado de calibración: trae el tractocamión y cada tanque en su orden (tanque 1, tanque 2) con su capacidad autorizada.
+  const calibra=(L,x)=>{ const vs=L.vehiculos||[]; const u=vs.find(v=>v.rol!=='tanque'); const vt=vs.filter(v=>v.rol==='tanque').sort((p,q)=>(p.orden||9)-(q.orden||9));
+    if(u){ llena(d,'placas',u.placas,'u.placas',DE_C,x); llena(d,'niv',u.niv,'u.niv',DE_C,x); llena(d,'marca',bonita(u.marca),'u.marca',DE_C,x); llena(d,'anio',u.anio,'u.anio',DE_C,x); if(d.tipo==='corto') llena(d.tanques[0],'capacidad',u.capacidad,'t0.capacidad',DE_C,x,true); }
+    if(d.tipo==='corto') return;
+    if(d.tipo==='full' && vt.length===2){ const n0=logLimpia(d.tanques[0].niv), n1=logLimpia(d.tanques[1].niv);
+      if(n0 && n0===logLimpia(vt[1].niv) && (!n1 || n1===logLimpia(vt[0].niv))){ d.tanques.reverse(); for(const m of [origen,fuente]){ const t={}; for(const k of Object.keys(m)){ if(/^t[01]\./.test(k)){ t[(k[1]==='0'?'t1':'t0')+k.slice(2)]=m[k]; delete m[k]; } } Object.assign(m,t); } } }
+    vt.slice(0,d.tanques.length).forEach((v,i)=>{ const t=d.tanques[i], k='t'+i+'.'; llena(t,'matricula',v.placas,k+'matricula',DE_C,x); llena(t,'niv',v.niv,k+'niv',DE_C,x); llena(t,'anio',v.anio,k+'anio',DE_C,x); if(d.tipo!=='compartido') llena(t,'capacidad',v.capacidad,k+'capacidad',DE_C,x,true); }); };
+  // Pone cada documento leído en su lugar y llena lo que se pueda.
+  const ligar=a=>{ const L=a._lectura; const tp=L&&tipoDe(L.tipo);
+    if(!L || !tp || tp.activo===false){ d.docs.push({drive_id:a.drive_id, nombre:a.nombre, tipo:'', parte:'', numero:'', fecha:'', vence:'', _nuevo:true, _edita:true, _url:a._url, _mime:a._mime}); return; }
+    const vs=L.vehiculos||[], v0=vs[0]||{};
+    if(L.tipo==='tarjeta'){
+      if(a.clase==='tanque_tarjeta'){ if(d.tipo==='corto'){ avisa('Subiste la tarjeta de un tanque de arrastre y el tipo elegido es Corto. Revisa el tipo de unidad.'); return; }
+        const i=idxTanque(v0); if(i<0){ avisa('Subiste más tarjetas de tanque de las que lleva este tipo de unidad. Revisa el tipo.'); return; } const t=d.tanques[i], k='t'+i+'.'; t.tarjeta=simple(a);
+        llena(t,'matricula',v0.placas,k+'matricula',DE_T,t.tarjeta); llena(t,'niv',v0.niv,k+'niv',DE_T,t.tarjeta); llena(t,'anio',v0.anio,k+'anio',DE_T,t.tarjeta); if(d.tipo!=='compartido') llena(t,'capacidad',v0.capacidad,k+'capacidad',DE_T,t.tarjeta); return; }
+      if(v0.rol==='unitario' && d.tipo!=='corto') avisa(`La tarjeta es de un camión de una pieza${v0.clase?' (clase '+v0.clase+')':''} y el tipo elegido es ${TIPOS_UNIDAD[d.tipo]}. Revisa el tipo de unidad.`);
+      if(v0.rol==='tractor' && d.tipo==='corto') avisa(`La tarjeta es de un tractocamión${v0.clase?' (clase '+v0.clase+')':''} y el tipo elegido es Corto. Revisa el tipo de unidad.`);
+      d.tarjeta=simple(a); llena(d,'placas',v0.placas,'u.placas',DE_T,d.tarjeta); llena(d,'niv',v0.niv,'u.niv',DE_T,d.tarjeta); llena(d,'marca',bonita(v0.marca),'u.marca',DE_T,d.tarjeta); llena(d,'anio',v0.anio,'u.anio',DE_T,d.tarjeta);
+      if(d.tipo==='corto') llena(d.tanques[0],'capacidad',v0.capacidad,'t0.capacidad',DE_T,d.tarjeta);
+      const tit=logLimpia(L.titular); const lin= tit? lineas.find(l=>{ const n=logLimpia(l.nombre); return n && (tit.includes(n) || n.includes(tit)); }) : null;
+      if(lin && (!d.linea_id || origen['u.linea'])){ d.linea_id=lin.id; origen['u.linea']='Por la razón social de la tarjeta'; fuente['u.linea']=d.tarjeta; }
+      return; }
+    if(L.tipo==='poliza'){ const n=logLimpia(L.serie); const i= n && d.tipo!=='corto'? d.tanques.findIndex(t=>logLimpia(t.niv)===n) : -1; const p=logPolizaLeida(simple(a));
+      if(i>=0){ d.tanques[i].poliza=p; return; } d.poliza=p; llena(d,'niv',v0.niv,'u.niv',DE_P,p); llena(d,'modelo',v0.modelo,'u.modelo',DE_P,p); return; }
+    let parte=''; if(tp.aplica==='vehiculo'){ parte='tracto'; if(d.tipo!=='corto'){ const mio=logLimpia(d.niv); const esTracto=vs.some(v=>logLimpia(v.niv) && logLimpia(v.niv)===mio);
+        const i=d.tanques.findIndex(t=>logLimpia(t.niv) && vs.some(v=>logLimpia(v.niv)===logLimpia(t.niv))); if(i>=0 && !esTracto) parte='tanque'+(i+1); } }
+    const x={drive_id:a.drive_id, nombre:a.nombre, tipo:L.tipo, parte, numero:L.numero||'', fecha:L.fecha||'', vence:L.vence||'', _lectura:L, _nuevo:true, _url:a._url, _mime:a._mime};
+    if(L.tipo==='calibracion') calibra(L,x);
+    d.docs=d.docs.filter(y=>!(y.tipo===x.tipo && (y.parte||'')===parte)); d.docs.push(x); };
+  // Visor: el documento del que salió el dato que se está revisando (en pantallas anchas va al lado).
+  const visor=h('aside',{id:'lu-visor'}); const cols=h('div',{class:'lu-cols'}); let enVisor=null;
+  const verEnVisor=async(a,titulo)=>{ if(!NV || !a || !a.drive_id || enVisor===a) return; enVisor=a; cols.classList.add('visor'); const caja=h('div',{class:'lu-visor-caja'}); visor.innerHTML='';
+    visor.append(h('b',{},String(titulo||'Documento').replace(/^(De la|Del|De|Por la razón social de la) /,'').replace(/^./,c=>c.toUpperCase())), h('small',{class:'muted',title:a.nombre},a.nombre), caja, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver completo'));
+    let url=a._url; if(!url){ caja.append(h('span',{class:'small muted'},'Cargando la vista previa…')); try{ const r=await traerArchivo(a.drive_id,false,FN_LOG); url=a._url=URL.createObjectURL(r.blob); a._mime=r.mime||''; }catch(e){ if(enVisor===a){ caja.innerHTML=''; caja.append(h('span',{class:'small muted'},'No se pudo cargar la vista previa; usa "Ver completo".')); } return; } }
+    if(enVisor!==a) return; caja.innerHTML=''; const esFoto=/^image\//.test(a._mime||'') || (!a._mime && /\.(jpe?g|png|webp)$/i.test(a.nombre||''));
+    if(esFoto) caja.append(h('img',{src:url,alt:'Vista previa del documento'})); else if(navigator.pdfViewerEnabled!==false && !esApk()) caja.append(h('iframe',{src:url+'#toolbar=0&navpanes=0&view=FitH',title:'Vista previa del documento'}));
+    else caja.append(h('span',{class:'small muted'},'En este dispositivo el PDF no se puede mostrar aquí; usa "Ver completo".')); };
+  // Lo que se reconoció y los avisos (ninguno impide guardar).
+  const leidoBox=h('div',{class:'lu-leido',id:'lu-leido',style:'margin-top:12px'});
+  const pintaLeido=()=>{ leidoBox.innerHTML=''; if(!leidos) return; const todos=[d.tarjeta, d.poliza, ...d.tanques.flatMap(t=>[t.tarjeta,t.poliza]), ...d.docs].filter(x=>x&&x._lectura);
+    const mios=[logLimpia(d.niv), ...d.tanques.map(t=>logLimpia(t.niv))].filter(Boolean); const malos=[]; let con=0;
+    for(const x of todos){ const L=x._lectura; const ns=(L.vehiculos||[]).map(v=>logLimpia(v.niv)).filter(Boolean); if(!ns.length) continue; con++; const tp=tipoDe(L.tipo);
+      const ok= ns.length>1? ns.some(n=>mios.includes(n)) : mios.includes(ns[0]); if(mios.length && !ok) malos.push((tp?tp.nombre:'Un documento')+' ('+ns[0]+')'); }
+    const nota=(cls,icono,t)=>h('p',{class:'lu-nota'+(cls?' '+cls:'')}, h('span',{class:'ic'},ico(icono,18)), h('span',{},t)); const sin=d.docs.filter(x=>!x.tipo).length; const n=todos.length;
+    if(n) leidoBox.append(nota(malos.length?'':'bien','palomita', (n===1? 'Se reconoció 1 documento.':`Se reconocieron ${n} documentos.`)+(con>1 && !malos.length? ` El número de serie coincide en los ${con} que lo traen.`:'')+' Revisa cada dato contra su documento y confirma.'));
+    if(malos.length) leidoBox.append(nota('aviso','alerta',`El número de serie no coincide con el de esta unidad en: ${malos.join('; ')}. Revisa que sea el documento correcto.`));
+    if(sin) leidoBox.append(nota('aviso','alerta',(sin===1? 'Un documento no se pudo reconocer.':`${sin} documentos no se pudieron reconocer.`)+' Elige cuál es en la lista de documentos, o quítalo.'));
+    for(const m of avisos) leidoBox.append(nota('aviso','alerta',m)); };
+  // Documentos del expediente que no son tarjeta ni póliza: calibración, permisos, verificaciones y los que agregue el dueño.
+  const docsBox=h('div',{id:'lu-docs-lista'});
+  const pintaDocs=()=>{ docsBox.innerHTML=''; if(!d.docs.length){ docsBox.append(h('p',{class:'small muted',style:'margin:0'},'Aquí quedan la calibración, los permisos y las verificaciones que subas.')); return; }
+    const partes=logPartesPoliza(d.tipo); const nomParte=pa=> pa==='tracto'?'Tractocamión' : partes.length===2?'Tanque' : 'Tanque '+pa.slice(-1);
+    d.docs.forEach((x,i)=>{ const tp=tipoDe(x.tipo); const id='lu-doc'+i; const info=[tp&&tp.aplica==='vehiculo'&&partes.length>1? nomParte(x.parte||'tracto'):null, x.numero||null, logFechaOk(x.fecha)? logFechaCorta(x.fecha):null].filter(Boolean).join(' · ');
+      const fila=h('div',{class:'lu-doc',id}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{}, tp? tp.nombre:'Documento sin reconocer'), h('small',{title:x.nombre}, info||x.nombre)),
+        h('div',{class:'acc'}, tp? h('span',{class:'chip'},logEstadoDoc(x,tp)) : h('span',{class:'chip warn'},'elige cuál es'), h('button',{class:'btn sm ghost',onclick:()=>logVer(x)},'Ver'),
+          h('button',{class:'btn sm ghost',id:id+'-corregir',onclick:()=>{ x._edita=!x._edita; pintaDocs(); }}, x._edita?'Listo':'Corregir'),
+          x._nuevo? h('button',{class:'btn sm ghost',id:id+'-quitar',onclick:()=>{ d.docs=d.docs.filter(y=>y!==x); pintaDocs(); pintaLeido(); revisa(); }},'Quitar'):null)));
+      if(x._edita){ const fT=h('select',{id:id+'-tipo'}, h('option',{value:''},'Elige qué documento es'), ...tiposDoc.map(t=>h('option',{value:t.clave,selected:t.clave===x.tipo},t.nombre)));
+        fT.addEventListener('change',()=>{ x.tipo=fT.value; const t2=tipoDe(x.tipo); x.parte= t2&&t2.aplica==='vehiculo'? (x.parte||'tracto'):''; pintaDocs(); pintaLeido(); revisa(); });
+        const cs=[campo('Documento',fT)];
+        if(tp&&tp.aplica==='vehiculo'&&partes.length>1){ const fP=h('select',{id:id+'-parte'}, ...partes.map(pa=>h('option',{value:pa,selected:pa===(x.parte||'tracto')},nomParte(pa)))); fP.addEventListener('change',()=>{ x.parte=fP.value; }); cs.push(campo('Es de',fP)); }
+        const en=(k,tipo,l)=>{ const e=h('input',{type:tipo,id:id+'-'+k,value:x[k]||'',autocomplete:'off'}); e.addEventListener('input',()=>{ x[k]=e.value; }); return campo(l,e); };
+        cs.push(en('numero','text','Número'), en('fecha','date','Fecha')); if(tp&&tp.vencimiento==='fecha_escrita') cs.push(en('vence','date','Vence'));
+        fila.append(h('div',{class:'grid2'},...cs)); }
+      docsBox.append(fila); }); };
+  // Antes de subir nada: lo que se pide para este tipo de unidad.
+  const pideBox=h('div',{class:'card stack',id:'lu-pide',style:'margin-top:12px'});
+  const pintaPide=()=>{ pideBox.innerHTML=''; const n=logPartesPoliza(d.tipo).length; const fila=(t,obl)=>h('div',{}, h('span',{},t), h('span',{class:'chip'+(obl?' warn':'')}, obl?'falta, obligatoria':'falta'));
+    pideBox.append(h('h3',{style:'margin:0'},'Documentos de un '+String(TIPOS_UNIDAD[d.tipo]||'').replace(/ \(.*/,'')), h('div',{class:'lu-pide'}, fila(n>1? `Tarjetas de circulación (${n})`:'Tarjeta de circulación',true), fila(n>1? `Pólizas de seguro (${n})`:'Póliza de seguro'), ...tiposDoc.map(t=>fila(t.nombre)), fila('Fotos de la unidad (4)')),
+      h('p',{class:'small muted',style:'margin:0'},'De los documentos, solo la tarjeta de circulación es obligatoria. Lo demás se puede subir después.')); };
+  // Un solo lugar para subir: todos juntos o de uno en uno. Se leen hasta tres a la vez y al final se acomodan (primero las tarjetas, luego la calibración).
+  const faltanDocs=h('p',{class:'small muted',id:'lu-faltan-docs',style:'margin:0',hidden:true}); const colaBox=h('div',{id:'lu-cola',style:'margin-top:10px'});
+  const detalle=h('div',{id:'lu-detalle',style:'margin-top:12px'}); const pie=h('div',{class:'stack',style:'margin-top:14px;gap:10px'});
+  const pintaVisible=()=>{ detalle.hidden=!visto; pie.hidden=!visto; pideBox.hidden=visto; };
+  const ponU=()=>{ for(const [id,k] of [['lu-placas','placas'],['lu-niv','niv'],['lu-marca','marca'],['lu-modelo','modelo'],['lu-anio','anio']]){ const e=cont.querySelector('#'+id); const v=String(d[k]==null?'':d[k]); if(e && e.value!==v) e.value=v; } if(fLinea.value!==String(d.linea_id||'')) fLinea.value=d.linea_id||''; };
+  const pintaTodo=()=>{ ponU(); if(zTarjeta) zTarjeta._pinta(); if(zPoliza) zPoliza._pinta(); pintaTanques(); pintaDocs(); pintaLeido(); pintaVisible(); revisa(); };
+  const prioridad=a=>{ const L=a._lectura; if(!L) return 9; if(L.tipo==='tarjeta') return a.clase==='tanque_tarjeta'?1:0; if(L.tipo==='calibracion') return 2; if(L.tipo==='poliza') return 3; return 4; };
+  const inDocs=h('input',{type:'file',accept:'application/pdf,image/*',multiple:true,hidden:true,id:'lu-docs-in'});
+  const suelta=h('button',{class:'lu-zona lu-suelta',id:'lu-suelta',type:'button'}, h('span',{class:'ic'},ico('subir',26)), h('b',{},'Suelta aquí los documentos de la unidad'), h('small',{},'PDF o foto, todos juntos o de uno en uno. La app reconoce cuál es cada uno.'), h('span',{class:'cta'},'Elegir archivos'));
+  const subeDocs=async files=>{ const fs=[...(files||[])].slice(0,12); if(!fs.length || pideNumero()) return; const ref=d.nombre.trim().toUpperCase(); const res=[]; suelta.disabled=true; colaBox.innerHTML='';
+    const filas=fs.map(f=>{ const r=h('div',{class:'lu-fila espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},f.name), h('small',{},'Guardando y leyendo…'))); colaBox.append(r); return r; });
+    const marca=(i,cls,icono,t)=>{ filas[i].className='lu-fila '+cls; filas[i].querySelector('small').textContent=t; filas[i].firstChild.replaceWith(ico(icono,18)); };
+    let k=0; const uno=async()=>{ while(k<fs.length){ const i=k++; const f=fs[i];
+      try{ const a=await logSubir(f,'unidad_documento',ref); a._url=URL.createObjectURL(f); a._mime=f.type||''; res[i]=a; const tp=a._lectura&&tipoDe(a._lectura.tipo); if(tp) marca(i,'lista','palomita',tp.nombre); else marca(i,'aviso','alerta','No se pudo reconocer: elige cuál es más abajo'); }
+      catch(e){ marca(i,'aviso','alerta','No se guardó: '+omSinPistas(String(e.message||e.code||'intenta otra vez'))); } } };
+    await Promise.all([uno(),uno(),uno()]);
+    const buenos=res.filter(Boolean).sort((x,y)=>prioridad(x)-prioridad(y)); for(const a of buenos){ leidos++; ligar(a); }
+    visto=true; suelta.disabled=false; pintaTodo(); if(d.tarjeta) verEnVisor(d.tarjeta, DE_T); };
+  suelta.addEventListener('click',()=>{ if(pideNumero()) return; inDocs.click(); });
+  suelta.addEventListener('dragover',ev=>{ ev.preventDefault(); suelta.classList.add('sobre'); }); suelta.addEventListener('dragleave',()=>suelta.classList.remove('sobre'));
+  suelta.addEventListener('drop',ev=>{ ev.preventDefault(); suelta.classList.remove('sobre'); if(ev.dataTransfer && ev.dataTransfer.files) subeDocs(ev.dataTransfer.files); });
+  inDocs.addEventListener('change',()=>{ const fs=[...(inDocs.files||[])]; inDocs.value=''; subeDocs(fs); });
   // --- datos de la unidad
   const fLinea=h('select',{id:'lu-linea'}, lineas.length>1? h('option',{value:''},'Elige la línea'):null, ...lineas.map(l=>h('option',{value:l.id,selected:l.id===d.linea_id},l.nombre))); fLinea.addEventListener('change',()=>{ d.linea_id=fLinea.value; revisa(); });
   const fTipo=h('select',{id:'lu-tipo'},...Object.entries(TIPOS_UNIDAD).map(([k,l])=>h('option',{value:k,selected:k===d.tipo},l)));
@@ -3859,15 +4024,15 @@ async function logUnidadForma(){
   const pintaTanques=()=>{ tanquesBox.innerHTML='';
     d.tanques.forEach((t,i)=>{ const n=d.tanques.length===2? ' '+(i+1):''; const p='lu-t'+(i+1)+'-';
       if(d.tipo==='corto'){ tanquesBox.append(h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'},'Tanque'), h('p',{class:'small muted',style:'margin:0'},'En el corto, tracto y tanque son un solo conjunto con la misma placa.'),
-          h('div',{class:'grid2'}, campo('Capacidad', litros(t,'capacidad',p+'capacidad'))))); return; }
-      const anio=()=>campo('Año', ent(t,'anio',p+'anio','Por ejemplo 2020',{inputmode:'numeric',maxlength:'4'}));
-      const datos=[campo('Matrícula', ent(t,'matricula',p+'matricula','Placa del tanque')), campo('Color', ent(t,'color',p+'color',''))]; let filas;
+          h('div',{class:'grid2'}, C('Capacidad', litros(t,'capacidad',p+'capacidad'),'t'+i+'.capacidad')))); return; }
+      const anio=()=>C('Año', ent(t,'anio',p+'anio','Por ejemplo 2020',{inputmode:'numeric',maxlength:'4'}),'t'+i+'.anio');
+      const datos=[C('Matrícula', ent(t,'matricula',p+'matricula','Placa del tanque'),'t'+i+'.matricula'), C('Color', ent(t,'color',p+'color',''),'t'+i+'.color',()=>!String(t.color||'').trim())]; if(NV) datos.splice(1,0, C('Número de serie (NIV)', ent(t,'niv',p+'niv',''),'t'+i+'.niv')); let filas;
       if(d.tipo==='compartido') filas=[h('div',{class:'grid2'},...datos, anio()), ...t.compartimientos.map((c,j)=>h('div',{class:'grid2'}, campo('Compartimiento '+(j+1)+' · número económico', ent(c,'numero_economico',p+'c'+(j+1)+'-numero','')), campo('Compartimiento '+(j+1)+' · capacidad', litros(c,'capacidad',p+'c'+(j+1)+'-capacidad'))))];
-      else { datos.splice(1,0, campo('Número económico', ent(t,'numero_economico',p+'numero','')), campo('Capacidad', litros(t,'capacidad',p+'capacidad'))); datos.push(anio()); filas=[h('div',{class:'grid2 lu-g5'},...datos)]; }
+      else { datos.splice(1,0, C('Número económico', ent(t,'numero_economico',p+'numero',''),'t'+i+'.numero',()=>!String(t.numero_economico||'').trim()), C('Capacidad', litros(t,'capacidad',p+'capacidad'),'t'+i+'.capacidad')); datos.push(anio()); filas=[h('div',{class:NV?'grid2 lu-g3':'grid2 lu-g5'},...datos)]; }
       tanquesBox.append(h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'}, d.tipo==='compartido'?'Tanque compartido':'Tanque'+n), ...filas,
         archivo(p+'tarjeta', 'Tarjeta de circulación del tanque'+n, ()=>t.tarjeta, a=>{ t.tarjeta=a; }, 'tanque_tarjeta', 'tanque '+(i+1)),
         archivo(p+'poliza', 'Póliza de seguro del tanque'+n, ()=>t.poliza, a=>{ t.poliza=a; }, 'tanque_poliza', 'tanque '+(i+1), {poliza:true, parte:'tanque'+(i+1), placas:()=>t.matricula}))); }); };
-  fTipo.addEventListener('change',()=>{ d.tanques=logTanques(fTipo.value, d.tanques); d.tipo=fTipo.value; pintaTanques(); revisa(); });
+  fTipo.addEventListener('change',()=>{ d.tanques=logTanques(fTipo.value, d.tanques); d.tipo=fTipo.value; pintaTanques(); if(NV){ pintaPide(); pintaDocs(); } revisa(); });
   // --- fotos de la unidad
   // Cuatro lugares fijos, en orden: frente, parte trasera, costado izquierdo y costado derecho. Las fotos sin lado (las de antes, o las que se quieran agregar) van aparte.
   const fotosBox=h('div',{class:'lu-fotos lados',id:'lu-fotos-lados'}); const otrasBox=h('div',{class:'lu-fotos',id:'lu-fotos-otras'}); const inFotos=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,id:'lu-fotos-in'});
@@ -3893,12 +4058,15 @@ async function logUnidadForma(){
   btn.addEventListener('click', async()=>{ const f=logFaltaUnidad(d); if(f.length){ toast('Falta '+f[0]+(f.length>1?` y ${f.length-1} dato${f.length>2?'s':''} más`:'')+'.',5000); falta.scrollIntoView&&falta.scrollIntoView({block:'center'}); return; }
     btn.dataset.ocupado='Guardando…'; btn.disabled=true; const limpio=a=>a? {drive_id:a.drive_id, nombre:a.nombre}:null;
     const foto=a=>a.lado? {drive_id:a.drive_id, nombre:a.nombre, lado:a.lado} : limpio(a); const enOrden=[...LADOS_FOTO.map(([k])=>d.fotos.find(x=>x.lado===k)).filter(Boolean), ...d.fotos.filter(x=>!x.lado)];
-    const pol=a=>a? {drive_id:a.drive_id, nombre:a.nombre, aseguradora:String(a.aseguradora||'').trim(), numero:String(a.numero||'').trim(), inicio:a.inicio||'', vence:a.vence||'', costo:String(a.costo==null?'':a.costo).trim()===''? null:logNum(a.costo)} : null;
+    const pol=a=>a? {drive_id:a.drive_id, nombre:a.nombre, aseguradora:String(a.aseguradora||'').trim(), numero:String(a.numero||'').trim(), inicio:a.inicio||'', vence:a.vence||'', costo:String(a.costo==null?'':a.costo).trim()===''? null:logNum(a.costo), ...(NV? {fecha_pago:a.fecha_pago||''}:{})} : null;
     const conPol=(o,a)=>{ const x=pol(a); if(x) o.poliza=x; return o; };
     const p=conPol({ linea_id:d.linea_id, nombre:d.nombre.trim(), placas:d.placas.trim(), color:d.color.trim(), marca:d.marca.trim(), modelo:d.modelo.trim(), anio:String(d.anio).trim(), tipo:d.tipo, tarjeta:limpio(d.tarjeta), fotos:enOrden.map(foto),
       tanques:d.tanques.map(t=> d.tipo==='corto'? {capacidad:logNum(t.capacidad)} : conPol(d.tipo==='compartido'? {matricula:t.matricula.trim().toUpperCase(), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta), compartimientos:t.compartimientos.map(c=>({numero_economico:c.numero_economico.trim().toUpperCase(), capacidad:logNum(c.capacidad)}))}
         : {matricula:t.matricula.trim().toUpperCase(), numero_economico:t.numero_economico.trim().toUpperCase(), capacidad:logNum(t.capacidad), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta)}, t.poliza)) }, d.poliza);
+    if(NV){ p.niv=logLimpia(d.niv); if(d.tipo!=='corto') p.tanques.forEach((t,i)=>{ const n=logLimpia(d.tanques[i].niv); if(n) t.niv=n; });
+      p.documentos=d.docs.map(x=>({drive_id:x.drive_id, nombre:x.nombre, tipo:x.tipo, parte:x.parte||'', numero:String(x.numero||'').trim(), fecha:x.fecha||'', vence:x.vence||''})); }
     try{ await rpc('log_guardar_unidad',{p_id:ed?ed.id:null, p_d:p}); toast(ed?'Cambios guardados.':'Unidad guardada.'); volver(); }catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; } });
+  if(!NV){
   cont.append(h('h2',{style:'margin:6px 0 0'}, ed?`Unidad ${ed.nombre}`:'Nueva unidad'),
     h('div',{class:'card stack',id:'lu-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'La unidad'),
       h('div',{class:'grid2'}, campo('Línea de transporte',fLinea), campo('Número económico', ent(d,'nombre','lu-nombre','Por ejemplo LP01')), campo('Matrícula', ent(d,'placas','lu-placas','Placa del vehículo')), campo('Color', ent(d,'color','lu-color',''))),
@@ -3908,6 +4076,23 @@ async function logUnidadForma(){
     h('div',{style:'margin-top:12px'}, tanquesBox),
     h('div',{class:'card stack',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), h('div',{class:'stack',id:'lu-fotos',style:'gap:10px'}, fotosBox, h('p',{class:'lu-otras'},'Otras fotos'), otrasBox)),
     h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, pend, btn));
+  } else {
+    // Pantalla nueva: número económico y tipo, un solo lugar para subir y, ya con algo leído, el expediente para confirmar.
+    zTarjeta=archivo('lu-tarjeta', 'Tarjeta de circulación del tractocamión', ()=>d.tarjeta, a=>{ d.tarjeta=a; }, 'unidad_tarjeta');
+    zPoliza=archivo('lu-poliza', 'Póliza de seguro del tractocamión', ()=>d.poliza, a=>{ d.poliza=a; }, 'unidad_poliza', '', {poliza:true, parte:'tracto', placas:()=>d.placas});
+    const inicio=h('div',{class:'card stack',id:'lu-inicio',style:'margin-top:12px'}, h('div',{class:'grid2',style:'max-width:520px'}, campo('Número económico', ent(d,'nombre','lu-nombre','Por ejemplo LP01')), campo('Tipo',fTipo)),
+      h('p',{class:'small muted',style:'margin:0'},'Estos dos datos no vienen en ningún documento. Lo demás lo llena la app al leer lo que subas.'));
+    const datos=h('div',{class:'card stack',id:'lu-datos'}, h('p',{class:'eyebrow',style:'margin:0'},'La unidad'),
+      h('div',{class:'grid2 lu-g3'}, C('Línea de transporte',fLinea,'u.linea'), C('Matrícula', ent(d,'placas','lu-placas','Placa del vehículo'),'u.placas'), C('Número de serie (NIV)', ent(d,'niv','lu-niv',''),'u.niv')),
+      h('div',{class:'grid2'}, C('Marca', ent(d,'marca','lu-marca',''),'u.marca'), C('Modelo', ent(d,'modelo','lu-modelo',''),'u.modelo'), C('Año', ent(d,'anio','lu-anio','Por ejemplo 2020',{inputmode:'numeric',maxlength:'4'}),'u.anio'), C('Color', ent(d,'color','lu-color',''),'u.color',()=>!String(d.color||'').trim())),
+      zTarjeta, zPoliza);
+    cols.append(h('div',{class:'stack',style:'gap:12px;min-width:0'}, datos, tanquesBox,
+        h('div',{class:'card stack',id:'lu-docs'}, h('p',{class:'eyebrow',style:'margin:0'},'Calibración, permisos y verificaciones'), docsBox),
+        h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), h('div',{class:'stack',id:'lu-fotos',style:'gap:10px'}, fotosBox, h('p',{class:'lu-otras'},'Otras fotos'), otrasBox))), visor);
+    detalle.append(cols); pie.append(falta, pend, faltanDocs, btn);
+    cont.append(h('h2',{style:'margin:6px 0 0'}, ed?`Unidad ${ed.nombre}`:'Nueva unidad'), inicio, h('div',{class:'lu-archivo',style:'margin-top:12px'}, suelta, inDocs), colaBox, leidoBox, pideBox, detalle, pie);
+    pintaPide(); pintaDocs(); pintaVisible(); if(d.tarjeta) verEnVisor(d.tarjeta, DE_T);
+  }
   pintaTanques(); pintaFotos(); revisa();
 }
 // Catálogos sencillos de Logística: operadores y clientes. Se agregan, se corrigen y se pausan; no se borran.
@@ -3954,6 +4139,21 @@ async function logAjustes(){
   const ll=h('div',{class:'list',id:'la-lineas'}); for(const l of cat.lineas) ll.append(h('div',{class:'item',style:'cursor:default'}, h('div',{class:'l'}, h('b',{},l.nombre), l.activa?null:h('span',{class:'small muted'},'en pausa')),
     h('button',{class:'btn sm ghost',onclick:async()=>{ try{ await rpc('log_guardar_linea',{p_id:l.id, p_nombre:l.nombre, p_activa:!l.activa}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, l.activa?'Pausar':'Reactivar')));
   app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Líneas de transporte'), ll, h('div',{class:'card stack',style:'margin-top:10px'}, h('div',{class:'row',style:'gap:10px;align-items:center;flex-wrap:wrap'}, h('div',{style:'flex:1;min-width:200px'},fLinea), bLinea)));
+  // Tipos de documento de las unidades: se agregan y se corrigen aquí, sin tocar la app. No se borran: se pausan.
+  if((cat.tipos||[]).length){ const VENC={no_vence:'No vence', fecha_escrita:'Trae escrita su fecha de vencimiento', desde_emision:'Vence a los años que se indiquen', solo_fecha:'Solo se guarda su fecha'}, APL={unidad:'La unidad completa', vehiculo:'Tractocamión y cada tanque', varias:'Varias unidades en un mismo documento'};
+    const tabla=h('div',{class:'list',id:'la-tipos'}); let edT=null; const forma=h('div',{class:'card stack',id:'la-tipo-forma',style:'margin-top:10px'});
+    const pintaForma=()=>{ forma.innerHTML=''; const t=edT||{}; const fijo=t.clave==='tarjeta'||t.clave==='poliza';
+      const fN=h('input',{type:'text',id:'la-tipo-nombre',value:t.nombre||'',placeholder:'Nombre del documento',autocomplete:'off'});
+      const fA=h('select',{id:'la-tipo-aplica',disabled:fijo}, ...Object.entries(APL).map(([k,l])=>h('option',{value:k,selected:k===(t.aplica||'unidad')},l)));
+      const fV=h('select',{id:'la-tipo-vence',disabled:fijo}, ...Object.entries(VENC).map(([k,l])=>h('option',{value:k,selected:k===(t.vencimiento||'solo_fecha')},l)));
+      const fY=h('input',{type:'text',inputmode:'numeric',id:'la-tipo-anios',value:t.anios||'',placeholder:'Por ejemplo 3',maxlength:'2',autocomplete:'off'}); const cY=campo('Cuántos años',fY); const ve=()=>{ cY.hidden=fV.value!=='desde_emision'; }; fV.addEventListener('change',ve); ve();
+      const b=h('button',{class:'btn',id:'la-tipo-guardar'}, edT?'Guardar cambios':'Agregar tipo');
+      b.addEventListener('click', async()=>{ if(fN.value.trim().length<3){ toast('Escribe el nombre del documento.'); fN.focus(); return; } if(fV.value==='desde_emision' && !(logNum(fY.value)>=1)){ toast('Escribe cuántos años dura.'); fY.focus(); return; } b.dataset.ocupado='Guardando…'; b.disabled=true;
+        try{ await rpc('log_guardar_tipo_documento',{p_id:edT?edT.id:null, p_d:{nombre:fN.value, aplica:fA.value, vencimiento:fV.value, anios:fY.value, activo:edT?edT.activo!==false:true}}); toast(edT?'Cambios guardados.':'Tipo agregado.'); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } });
+      forma.append(h('p',{class:'small muted',style:'margin:0'}, edT? 'Corrigiendo: '+edT.nombre : 'Agregar un documento nuevo'), h('div',{class:'grid2'}, campo('Documento',fN), campo('Se pide a',fA), campo('Vencimiento',fV), cY), h('div',{class:'row',style:'gap:8px'}, b, edT? h('button',{class:'btn ghost',onclick:()=>{ edT=null; pintaForma(); }},'Cancelar'):null)); };
+    for(const t of cat.tipos) tabla.append(h('div',{class:'item',onclick:()=>{ edT=t; pintaForma(); if(forma.scrollIntoView) forma.scrollIntoView({block:'center'}); }}, h('div',{class:'l'}, h('b',{},t.nombre), h('span',{class:'small muted'},[APL[t.aplica], t.vencimiento==='desde_emision'? `Vence a los ${t.anios} años de su fecha`:VENC[t.vencimiento], t.activo===false?'en pausa':null].filter(Boolean).join(' · '))),
+      (t.clave==='tarjeta'||t.clave==='poliza')? null : h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_guardar_tipo_documento',{p_id:t.id, p_d:{nombre:t.nombre, aplica:t.aplica, vencimiento:t.vencimiento, anios:t.anios, activo:t.activo===false}}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, t.activo===false?'Reactivar':'Pausar')));
+    app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Tipos de documento de las unidades'), tabla, forma); pintaForma(); }
 }
 const LOG_PANTALLAS={ lviajes:logViajes, lunidades:logUnidades, loperadores:()=>logCatalogo('operadores'), lclientes:()=>logCatalogo('clientes'), lajustes:logAjustes };
 const LOG_TITULOS={ lviajes:'Viajes', lunidades:'Unidades', loperadores:'Operadores', lclientes:'Clientes', lajustes:'Ajustes de Logística' };
