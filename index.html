@@ -261,23 +261,11 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-nota.aviso{color:var(--warn)}
 .lu-hist summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 /* Expediente armado por la IA (2-dic-2026): un solo lugar para subir, de dónde salió cada dato, documentos y visor al lado. */
-.lu-suelta{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 18px}
-.lu-suelta .ic{width:52px;height:52px}
-.lu-suelta b{font-size:18px;font-weight:600}
-.lu-suelta small{font-size:14px;color:var(--muted);max-width:56ch}
-.lu-suelta .cta{margin-top:6px;border:2px solid var(--borde-btn);font-weight:700;font-size:15px;padding:11px 18px;border-radius:var(--r)}
-.lu-suelta.sobre{border-style:solid}
-.lu-suelta[disabled]{opacity:.6;cursor:default}
-.lu-fila{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
-.lu-fila .ic{flex:none;line-height:0}
-.lu-fila .tx{display:flex;flex-direction:column;min-width:0}
-.lu-fila .tx b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lu-fila .tx small{font-size:13px;color:var(--muted)}
-.lu-fila.lista .ic{color:var(--ok)}
-.lu-fila.aviso .ic,.lu-fila.aviso .tx small{color:var(--warn)}
 .lu-src{display:block;font-size:13px;color:var(--muted);margin-top:4px}
 .lu-src.falta{color:var(--warn);font-weight:500}
 .lu-leido{display:flex;flex-direction:column;gap:8px}
+.lu-leido:empty{display:none}
+.lu-g3 input[id$="niv"]{font-size:14.5px;padding-left:10px;padding-right:10px}
 .lu-leido .lu-nota.bien{color:var(--ok);background:var(--ok-soft);padding:12px 14px;border-radius:var(--r)}
 .lu-doc{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .lu-doc:last-child{border-bottom:0}
@@ -285,15 +273,28 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-doc .q{display:flex;flex-direction:column;min-width:0}
 .lu-doc .q small{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .lu-doc .acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lu-pide{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px}
-.lu-pide div{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
 .lu-cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .grid2.lu-g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-#lu-cola{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px}
-#lu-cola:empty{display:none}
-#lu-visor{display:none}
-@media (min-width:1180px){ .lu-cols.visor{grid-template-columns:minmax(0,1fr) 320px} .lu-cols.visor .lu-prev{display:none} .lu-cols.visor .lu-pol{grid-template-columns:minmax(0,1fr)}
-  .lu-cols.visor #lu-visor{display:flex;flex-direction:column;gap:8px;position:sticky;top:16px;align-self:start;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px} }
+#lu-lado{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:1180px){ .lu-cols.dos{grid-template-columns:minmax(0,1fr) 380px} .lu-cols.dos.junta{grid-template-columns:minmax(0,2fr) minmax(0,3fr)} .lu-cols.dos .lu-prev{display:none} .lu-cols.dos .lu-pol{grid-template-columns:minmax(0,1fr)}
+  #lu-visor{position:sticky;top:16px} }
+@media (max-width:1179px){ #lu-lado{order:-1} #lu-visor{display:none} }
+.lu-lista-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lu-grupo{margin:12px 0 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.lu-renglon{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lu-renglon:last-child{border-bottom:0}
+.lu-renglon>.ic,.lu-renglon>.spin{flex:none;line-height:0;color:var(--muted)}
+.lu-renglon .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.lu-renglon .tx b{font-weight:600;font-size:14.5px}
+.lu-renglon .tx small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lu-renglon .acc{flex:none;display:flex;gap:6px}
+.lu-renglon.ok>.ic{color:var(--ok)}
+.lu-renglon.elegido>.ic{color:var(--fg)}
+.lu-renglon.falta.obl .tx small{color:var(--warn);font-weight:500}
+.lu-renglon.mal>.ic,.lu-renglon.mal .tx small{color:var(--err)}
+.lu-renglon.mal .tx small{white-space:normal;font-weight:500;overflow-wrap:anywhere}
+@media (max-width:600px){ .lu-renglon.mal{flex-wrap:wrap} .lu-renglon.mal .tx{flex-basis:calc(100% - 40px)} .lu-renglon.mal .acc{padding-left:28px} }
+#lu-visor b,#lu-visor small{display:block}
 #lu-visor small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lu-visor-caja img,.lu-visor-caja iframe{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2)}
 .lu-visor-caja img{object-fit:contain}
@@ -1562,7 +1563,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.32.0';
+const OM_VERSION='2.33.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3830,6 +3831,10 @@ function logFaltaUnidad(d){ const f=[]; const v=x=>String(x==null?'':x).trim(); 
   // Una póliza ya subida necesita su fecha de vencimiento; la vigencia no puede terminar antes de empezar.
   for(const [de,a] of logPolizasDe(d)){ if(!a) continue; if(!logFechaOk(a.vence)) f.push('la fecha de vencimiento de la póliza '+de); else if(a.inicio && (!logFechaOk(a.inicio) || a.inicio>a.vence)) f.push('corregir la vigencia de la póliza '+de); }
   return f; }
+// Con el catálogo de documentos (migración 077): ¿le falta algo al expediente? Fotos, pólizas, número de serie o algún documento del catálogo.
+function logExpedienteIncompleto(u, cat){ const partes=logPartesPoliza(u.tipo); if(!u.niv || logUnidadPendiente(u, cat.polizas)) return true;
+  const docs=(cat.documentos||[]).filter(r=>r.unidad_id===u.id); const hay=(c,pa)=>docs.some(r=>r.tipo===c && r.parte===pa);
+  return (cat.tipos||[]).filter(t=>t.activo!==false && t.clave!=='tarjeta' && t.clave!=='poliza').some(t=> t.aplica==='vehiculo'? partes.some(pa=>!hay(t.clave,pa)) : !hay(t.clave,'unidad')); }
 const logUnidadIncompleta = u => !u.linea_id || !u.anio || !u.tarjeta || !(u.tanques||[]).length || (u.tipo!=='corto' && (u.tanques||[]).some(t=>!t.anio));
 async function logUnidades(){
   if(LOG.edita && LOG.edita.tipo==='unidades') return logUnidadForma();
@@ -3841,7 +3846,7 @@ async function logUnidades(){
   for(const u of cat.unidades){ const linea=(cat.lineas.find(l=>l.id===u.linea_id)||{}).nombre;
     const sub=[TIPOS_UNIDAD[u.tipo]||u.tipo, u.capacidad_litros? fmtInt(u.capacidad_litros)+' L':null, u.placas, [u.marca,u.modelo,u.anio].filter(Boolean).join(' ')||null, u.color, linea, u.activa?null:'en pausa'].filter(Boolean).join(' · ');
     list.append(h('div',{class:'item',onclick:()=>{ LOG.edita={tipo:'unidades', id:u.id}; render(); }}, h('div',{class:'l'}, h('b',{},u.nombre), h('span',{class:'small muted'},sub)),
-      h('div',{class:'row',style:'gap:8px;align-items:center;flex:none'}, logUnidadIncompleta(u)? h('span',{class:'chip warn'},'faltan datos'): (logUnidadPendiente(u,cat.polizas)? h('span',{class:'chip'},logUnidadPendiente(u,cat.polizas)):null),
+      h('div',{class:'row',style:'gap:8px;align-items:center;flex:none'}, logUnidadIncompleta(u)? h('span',{class:'chip warn'},'faltan datos'): ((cat.tipos||[]).length? (logExpedienteIncompleto(u,cat)? h('span',{class:'chip'},'expediente incompleto'):null) : (logUnidadPendiente(u,cat.polizas)? h('span',{class:'chip'},logUnidadPendiente(u,cat.polizas)):null)),
         h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_pausar_unidad',{p_id:u.id,p_activa:!u.activa}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, u.activa?'Pausar':'Reactivar')))); }
   cont.append(list);
 }
@@ -3865,11 +3870,11 @@ async function logUnidadForma(){
   const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el);
   const falta=h('p',{class:'small',id:'lu-falta',style:'margin:0'}); const pend=h('p',{class:'small muted',id:'lu-pend',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lu-guardar'}, ed?'Guardar cambios':'Guardar unidad');
   // Lo obligatorio que falta (impide guardar) y, aparte, lo que queda por completar (fotos y pólizas: no impide guardar).
-  const revisa=()=>{ const f=logFaltaUnidad(d), p=logPendienteUnidad(d); let fd=[];
-    if(NV){ if(d.docs.some(x=>!x.tipo)) f.push('elegir qué documento es cada archivo sin reconocer, o quitarlo'); if(!logLimpia(d.niv)) p.unshift('el número de serie'); fd=tiposDoc.filter(t=>!d.docs.some(x=>x.tipo===t.clave)).map(t=>t.nombre); }
-    falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : ((p.length||fd.length)? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
-    pend.textContent=p.length? 'Por completar: '+p.join(', ')+'.':''; pend.hidden=!p.length;
-    if(NV){ faltanDocs.textContent=fd.length? 'Documentos por subir: '+fd.join(', ')+'.':''; faltanDocs.hidden=!fd.length; pintaOrigen(); } };
+  const revisa=()=>{ const f=logFaltaUnidad(d); let p=logPendienteUnidad(d);
+    if(NV) p=p.filter(x=>!/^la póliza/.test(x)).concat(slots.filter(x=>!x.obl && !docDe(x)).map(etiqueta));
+    falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : (p.length? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
+    pend.textContent=p.length? (NV? 'Expediente incompleto. Falta: ':'Por completar: ')+p.join(', ')+'.':''; pend.hidden=!p.length;
+    if(NV) pintaOrigen(); };
   const pideNumero=()=>{ if(d.nombre.trim()) return false; toast('Escribe primero el número económico.'); const n=cont.querySelector('#lu-nombre'); if(n) n.focus(); return true; };
   const ent=(obj,k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:obj[k]==null?'':String(obj[k]),placeholder:ph||'',autocomplete:'off'}, o||{})); e.addEventListener('input',()=>{ obj[k]=e.value; revisa(); }); return e; };
   const litros=(obj,k,id)=>logCampoLitros(id, obj[k], x=>{ obj[k]=x; revisa(); });
@@ -3895,11 +3900,11 @@ async function logUnidadForma(){
       if(esFoto) caja.append(h('img',{src:url,alt:'Vista previa del documento'}));
       else if(navigator.pdfViewerEnabled!==false && !esApk()) caja.append(h('iframe',{src:url+'#toolbar=0&navpanes=0&view=FitH',title:'Vista previa del documento'}));
       else caja.append(h('span',{class:'small muted'},'En este dispositivo el PDF no se puede mostrar aquí; usa "Ver".')); };
-    const pinta=()=>{ box.innerHTML=''; const a=get();
+    const pinta=()=>{ box.innerHTML=''; const a=get(); if(NV) box.hidden=!a;
       if(a){ const caja=h('div',{class:'lu-prev'});
         box.append(h('div',{class:'lu-zona lista'}, h('span',{class:'ic'},ico('palomita',22)), h('span',{class:'tx'}, h('b',{},titulo), h('small',{class:'n',title:a.nombre},a.nombre)),
-          h('span',{class:'acc'}, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver'), h('button',{class:'btn sm ghost',onclick:()=>inp.click()},'Cambiar'))), o.poliza? h('div',{class:'lu-pol'}, polCampos(a), caja) : caja); previa(a, caja); }
-      else box.append(h('button',{class:'lu-zona',type:'button',onclick:()=>{ if(pideNumero()) return; inp.click(); }},
+          h('span',{class:'acc'}, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver'), NV? null : h('button',{class:'btn sm ghost',onclick:()=>inp.click()},'Cambiar'))), o.poliza? h('div',{class:'lu-pol'}, polCampos(a), caja) : caja); previa(a, caja); }
+      else if(!NV) box.append(h('button',{class:'lu-zona',type:'button',onclick:()=>{ if(pideNumero()) return; inp.click(); }},
           h('span',{class:'ic'},ico('subir',22)), h('span',{class:'tx'}, h('b',{},'Sube la '+titulo[0].toLowerCase()+titulo.slice(1)), h('small',{},o.poliza?'PDF o foto':'PDF o foto · obligatorio')), h('span',{class:'cta'},'Elegir archivo')));
       box.append(inp); };
     inp.addEventListener('change', async()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; box.innerHTML=''; box.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},titulo), h('small',{},o.poliza?'Guardando en Drive y leyendo la póliza…':'Guardando en Drive…'))));
@@ -3907,116 +3912,148 @@ async function logUnidadForma(){
       pinta(); revisa(); });
     pinta(); box._pinta=pinta; return box; };
   // --- expediente armado por la IA (solo en la pantalla nueva)
+  // Flujo (decisión de Mauricio, 2-dic-2026): 1) reunir: cada documento se sube en su renglón de la lista, sin leer nada todavía;
+  // 2) "Continuar" los guarda y la IA los lee todos; 3) revisar, solo si hace falta: el archivo que no es el de su renglón, no se pudo leer o trae
+  // otro número de serie se sube otra vez (la tarjeta de circulación manda; el número de serie no puede diferir); 4) resumen para confirmar.
+  // Se puede continuar sin tenerlos todos: el expediente queda marcado como incompleto.
   const DE_T='De la tarjeta de circulación', DE_P='De la póliza de seguro', DE_C='Del certificado de calibración';
   const bonita=x=> x? String(x).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()) : x;
-  // Debajo de cada dato: de qué documento salió, o que no viene en ninguno. Si la persona lo cambia, deja de decirlo.
-  const sinDoc={};
-  const campoO=(l,el,key,vacio)=>{ const sp=h('span',{class:'lu-src',hidden:true}); srcs[key]=sp; if(vacio) sinDoc[key]=vacio; else delete sinDoc[key];
+  // Debajo de cada dato: de qué documento salió, o que no viene en ninguno. El número de serie que salió de la tarjeta no se cambia a mano.
+  const sinDoc={}, campos={};
+  const campoO=(l,el,key,vacio)=>{ const sp=h('span',{class:'lu-src',hidden:true}); srcs[key]=sp; campos[key]= el.matches && el.matches('input,select')? el : (el.querySelector? el.querySelector('input') : null); if(vacio) sinDoc[key]=vacio; else delete sinDoc[key];
     el.addEventListener('input',()=>{ if(origen[key]){ delete origen[key]; delete fuente[key]; } pintaOrigen(); }); el.addEventListener('focusin',()=>{ if(fuente[key]) verEnVisor(fuente[key], origen[key]); });
     return h('label',{class:'f'},h('span',{class:'l'},l),el,sp); };
   const C= NV? campoO : (l,el)=>campo(l,el);
-  const pintaOrigen=()=>{ for(const k in srcs){ const sp=srcs[k]; const o=origen[k]; const vacio=!o && leidos>0 && sinDoc[k] && sinDoc[k](); sp.textContent= o || (vacio? 'No viene en ningún documento. Escríbelo.':''); sp.hidden=!sp.textContent; sp.classList.toggle('falta', !!vacio); } };
+  const pintaOrigen=()=>{ for(const k in srcs){ const sp=srcs[k]; const o=origen[k]; const g0= ed && /\.niv$/.test(k)? logLimpia(k==='u.niv'? ed.niv : ((ed.tanques||[])[Number(k.slice(1))]||{}).niv) : ''; const fijo=/\.niv$/.test(k) && (o===DE_T || !!g0); const vacio=!o && leidos>0 && sinDoc[k] && sinDoc[k]();
+      sp.textContent= o? (fijo? o+'. No se cambia a mano.' : o) : fijo? 'No se cambia.' : (vacio? 'No viene en ningún documento. Escríbelo.':''); sp.hidden=!sp.textContent; sp.classList.toggle('falta', !!vacio); if(campos[k] && /\.niv$/.test(k)) campos[k].readOnly=fijo; } };
   // Un dato leído entra si el campo está vacío, o si lo había llenado la IA con el mismo documento (o con uno que manda menos).
   // Lo que escribió la persona no se pisa. La capacidad del certificado de calibración manda sobre la de la tarjeta.
+  const avisa=m=>{ if(!avisos.includes(m)) avisos.push(m); };
   const llena=(obj,k,val,key,de,a,fuerte)=>{ if(val==null || val==='') return; const v=String(val), act=String(obj[k]==null?'':obj[k]).trim(); const ia=!!origen[key];
-    if(act && ia && origen[key]!==de && k==='capacidad' && logNum(act)!==logNum(v)){ const tj=fuerte?act:v, ce=fuerte?v:act; const m=`La tarjeta de circulación dice ${fmtInt(logNum(tj))} L y el certificado de calibración dice ${fmtInt(logNum(ce))} L. Se usa la del certificado.`; if(!avisos.includes(m)) avisos.push(m); }
+    if(act && ia && origen[key]!==de && k==='capacidad' && logNum(act)!==logNum(v)){ const tj=fuerte?act:v, ce=fuerte?v:act; avisa(`La tarjeta de circulación dice ${fmtInt(logNum(tj))} L y el certificado de calibración dice ${fmtInt(logNum(ce))} L. Se usa la del certificado.`); }
     if(!act || (ia && (fuerte || origen[key]===de))){ obj[k]=v; origen[key]=de; fuente[key]=a; } };
   const simple=a=>({drive_id:a.drive_id, nombre:a.nombre, _url:a._url, _mime:a._mime, _lectura:a._lectura});
-  const avisa=m=>{ if(!avisos.includes(m)) avisos.push(m); };
-  const idxTanque=v=>{ const n=logLimpia(v.niv), pl=logLimpia(v.placas); let i=d.tanques.findIndex(t=>(n && logLimpia(t.niv)===n) || (pl && logLimpia(t.matricula)===pl));
-    if(i<0) i=d.tanques.findIndex(t=>!t.tarjeta && !logLimpia(t.niv) && !logLimpia(t.matricula)); if(i<0) i=d.tanques.findIndex(t=>!t.tarjeta); return i; };
-  // Certificado de calibración: trae el tractocamión y cada tanque en su orden (tanque 1, tanque 2) con su capacidad autorizada.
-  const calibra=(L,x)=>{ const vs=L.vehiculos||[]; const u=vs.find(v=>v.rol!=='tanque'); const vt=vs.filter(v=>v.rol==='tanque').sort((p,q)=>(p.orden||9)-(q.orden||9));
-    if(u){ llena(d,'placas',u.placas,'u.placas',DE_C,x); llena(d,'niv',u.niv,'u.niv',DE_C,x); llena(d,'marca',bonita(u.marca),'u.marca',DE_C,x); llena(d,'anio',u.anio,'u.anio',DE_C,x); if(d.tipo==='corto') llena(d.tanques[0],'capacidad',u.capacidad,'t0.capacidad',DE_C,x,true); }
+  // Renglones de la lista: lo que lleva este tipo de unidad. Por vehículo (tractocamión y cada tanque) y de la unidad completa.
+  const partesU=()=>logPartesPoliza(d.tipo); const idxParte=pa=>Number(String(pa).slice(-1))-1;
+  const nomParte=pa=> pa==='tracto'? 'Tractocamión' : partesU().length===2? 'Tanque' : 'Tanque '+String(pa).slice(-1);
+  let slots=[], paso= ed? 'resumen':'reunir';
+  const armaSlots=()=>{ const antes=slots; slots=[]; const pon=(tipo,parte,nombre,obl)=>{ const key=tipo+'/'+parte; slots.push(antes.find(x=>x.key===key) || {key, tipo, parte, nombre, obl:!!obl, file:null, a:null, problema:''}); };
+    for(const pa of partesU()){ pon('tarjeta',pa,'Tarjeta de circulación',true); pon('poliza',pa,'Póliza de seguro'); for(const t of tiposDoc.filter(t=>t.aplica==='vehiculo')) pon(t.clave,pa,t.nombre); }
+    for(const t of tiposDoc.filter(t=>t.aplica!=='vehiculo')) pon(t.clave,'',t.nombre); };
+  // El documento que hoy tiene la unidad en ese renglón (ya leído y aceptado, o guardado de antes).
+  const docDe=x=>{ if(x.tipo==='tarjeta') return x.parte==='tracto'? d.tarjeta : (d.tanques[idxParte(x.parte)]||{}).tarjeta; if(x.tipo==='poliza') return x.parte==='tracto'? d.poliza : (d.tanques[idxParte(x.parte)]||{}).poliza;
+    return d.docs.find(y=>y.tipo===x.tipo && (y.parte||'')===x.parte); };
+  const etiqueta=x=> x.nombre+(x.parte && partesU().length>1? ' ('+nomParte(x.parte).toLowerCase()+')':'');
+  // Certificado de calibración: trae el tractocamión y cada tanque con su capacidad autorizada. Cada tanque se reconoce por su número de serie.
+  const calibra=(L,x)=>{ const vs=L.vehiculos||[]; const u=vs.find(v=>v.rol!=='tanque'); const vt=vs.filter(v=>v.rol==='tanque');
+    if(u){ llena(d,'placas',u.placas,'u.placas',DE_C,x); llena(d,'marca',bonita(u.marca),'u.marca',DE_C,x); llena(d,'anio',u.anio,'u.anio',DE_C,x); if(d.tipo==='corto') llena(d.tanques[0],'capacidad',u.capacidad,'t0.capacidad',DE_C,x,true); }
     if(d.tipo==='corto') return;
-    if(d.tipo==='full' && vt.length===2){ const n0=logLimpia(d.tanques[0].niv), n1=logLimpia(d.tanques[1].niv);
-      if(n0 && n0===logLimpia(vt[1].niv) && (!n1 || n1===logLimpia(vt[0].niv))){ d.tanques.reverse(); for(const m of [origen,fuente]){ const t={}; for(const k of Object.keys(m)){ if(/^t[01]\./.test(k)){ t[(k[1]==='0'?'t1':'t0')+k.slice(2)]=m[k]; delete m[k]; } } Object.assign(m,t); } } }
-    vt.slice(0,d.tanques.length).forEach((v,i)=>{ const t=d.tanques[i], k='t'+i+'.'; llena(t,'matricula',v.placas,k+'matricula',DE_C,x); llena(t,'niv',v.niv,k+'niv',DE_C,x); llena(t,'anio',v.anio,k+'anio',DE_C,x); if(d.tipo!=='compartido') llena(t,'capacidad',v.capacidad,k+'capacidad',DE_C,x,true); }); };
-  // Pone cada documento leído en su lugar y llena lo que se pueda.
-  const ligar=a=>{ const L=a._lectura; const tp=L&&tipoDe(L.tipo);
-    if(!L || !tp || tp.activo===false){ d.docs.push({drive_id:a.drive_id, nombre:a.nombre, tipo:'', parte:'', numero:'', fecha:'', vence:'', _nuevo:true, _edita:true, _url:a._url, _mime:a._mime}); return; }
-    const vs=L.vehiculos||[], v0=vs[0]||{};
-    if(L.tipo==='tarjeta'){
-      if(a.clase==='tanque_tarjeta'){ if(d.tipo==='corto'){ avisa('Subiste la tarjeta de un tanque de arrastre y el tipo elegido es Corto. Revisa el tipo de unidad.'); return; }
-        const i=idxTanque(v0); if(i<0){ avisa('Subiste más tarjetas de tanque de las que lleva este tipo de unidad. Revisa el tipo.'); return; } const t=d.tanques[i], k='t'+i+'.'; t.tarjeta=simple(a);
-        llena(t,'matricula',v0.placas,k+'matricula',DE_T,t.tarjeta); llena(t,'niv',v0.niv,k+'niv',DE_T,t.tarjeta); llena(t,'anio',v0.anio,k+'anio',DE_T,t.tarjeta); if(d.tipo!=='compartido') llena(t,'capacidad',v0.capacidad,k+'capacidad',DE_T,t.tarjeta); return; }
-      if(v0.rol==='unitario' && d.tipo!=='corto') avisa(`La tarjeta es de un camión de una pieza${v0.clase?' (clase '+v0.clase+')':''} y el tipo elegido es ${TIPOS_UNIDAD[d.tipo]}. Revisa el tipo de unidad.`);
-      if(v0.rol==='tractor' && d.tipo==='corto') avisa(`La tarjeta es de un tractocamión${v0.clase?' (clase '+v0.clase+')':''} y el tipo elegido es Corto. Revisa el tipo de unidad.`);
-      d.tarjeta=simple(a); llena(d,'placas',v0.placas,'u.placas',DE_T,d.tarjeta); llena(d,'niv',v0.niv,'u.niv',DE_T,d.tarjeta); llena(d,'marca',bonita(v0.marca),'u.marca',DE_T,d.tarjeta); llena(d,'anio',v0.anio,'u.anio',DE_T,d.tarjeta);
-      if(d.tipo==='corto') llena(d.tanques[0],'capacidad',v0.capacidad,'t0.capacidad',DE_T,d.tarjeta);
-      const tit=logLimpia(L.titular); const lin= tit? lineas.find(l=>{ const n=logLimpia(l.nombre); return n && (tit.includes(n) || n.includes(tit)); }) : null;
-      if(lin && (!d.linea_id || origen['u.linea'])){ d.linea_id=lin.id; origen['u.linea']='Por la razón social de la tarjeta'; fuente['u.linea']=d.tarjeta; }
+    for(const v of vt){ let i=d.tanques.findIndex(t=>logLimpia(t.niv) && logLimpia(t.niv)===logLimpia(v.niv)); if(i<0 && !logLimpia(v.niv)) i=(v.orden||0)-1; const t=d.tanques[i]; if(!t) continue; const k='t'+i+'.';
+      llena(t,'matricula',v.placas,k+'matricula',DE_C,x); llena(t,'anio',v.anio,k+'anio',DE_C,x); if(d.tipo!=='compartido') llena(t,'capacidad',v.capacidad,k+'capacidad',DE_C,x,true);
+      if(v.orden && v.orden!==i+1 && d.tanques.length>1) avisa(`El certificado de calibración llama tanque ${v.orden} al de placas ${v.placas||t.matricula}; aquí está como tanque ${i+1}.`); } };
+  // ¿El archivo leído sirve para su renglón? Devuelve el problema, o nada si está bien. La tarjeta de circulación manda.
+  const revisaSlot=x=>{ const L=x.a._lectura; if(!L) return 'No se pudo leer. Sube otra vez el archivo, más claro.';
+    if(L.tipo!==x.tipo){ const t2=tipoDe(L.tipo); return t2? `Este archivo parece ser «${t2.nombre}», no «${x.nombre}».` : `Este archivo no parece ser «${x.nombre}».`; }
+    const vs=L.vehiculos||[], v0=vs[0]||{}; const nivs=vs.map(v=>logLimpia(v.niv)).filter(Boolean);
+    if(x.tipo==='tarjeta'){ const esTanque=x.parte!=='tracto', i=idxParte(x.parte);
+      if(esTanque && v0.rol && v0.rol!=='tanque') return 'Esta tarjeta no es de un tanque de arrastre.';
+      if(!esTanque && v0.rol==='tanque') return 'Esta tarjeta es de un tanque, no del tractocamión.';
+      if(!esTanque && d.tipo==='corto' && v0.rol==='tractor') return 'Esta tarjeta es de un tractocamión y el tipo elegido es Corto. Revisa el tipo de unidad.';
+      if(!esTanque && d.tipo!=='corto' && v0.rol==='unitario') return `Esta tarjeta es de un camión de una pieza y el tipo elegido es ${TIPOS_UNIDAD[d.tipo]}. Revisa el tipo de unidad.`;
+      if(!nivs.length) return 'No se pudo leer el número de serie de la tarjeta. Súbela otra vez, más clara.';
+      const guardado= ed? logLimpia(esTanque? ((ed.tanques||[])[i]||{}).niv : ed.niv) : '';
+      if(guardado && nivs[0]!==guardado) return `Esta tarjeta trae otro número de serie (${nivs[0]}). El de esta unidad es ${guardado} y no se cambia.`;
+      if((esTanque && nivs[0]===logLimpia(d.niv)) || d.tanques.some((t,j)=>(!esTanque || j!==i) && logLimpia(t.niv)===nivs[0])) return 'Esta tarjeta tiene el mismo número de serie que otra de esta unidad.';
+      return ''; }
+    const ref= x.parte && x.parte!=='tracto'? logLimpia((d.tanques[idxParte(x.parte)]||{}).niv) : logLimpia(d.niv);
+    if(!ref) return x.parte && x.parte!=='tracto'? 'Primero hace falta la tarjeta de circulación de ese tanque.' : 'Primero hace falta la tarjeta de circulación.';
+    const propios= x.tipo==='poliza' && !nivs.length && logLimpia(L.serie)? [logLimpia(L.serie)] : nivs;
+    if(propios.length && !propios.includes(ref)) return `El número de serie de este documento (${propios[0]}) no coincide con el de la tarjeta de circulación (${ref}).`;
+    return ''; };
+  // Pone en la unidad lo que trae un documento ya aceptado.
+  const aplica=x=>{ const a=x.a, L=a._lectura, v0=(L.vehiculos||[])[0]||{};
+    if(x.tipo==='tarjeta'){
+      if(x.parte==='tracto'){ d.tarjeta=simple(a); llena(d,'placas',v0.placas,'u.placas',DE_T,d.tarjeta); llena(d,'niv',v0.niv,'u.niv',DE_T,d.tarjeta); llena(d,'marca',bonita(v0.marca),'u.marca',DE_T,d.tarjeta); llena(d,'anio',v0.anio,'u.anio',DE_T,d.tarjeta);
+        if(d.tipo==='corto') llena(d.tanques[0],'capacidad',v0.capacidad,'t0.capacidad',DE_T,d.tarjeta);
+        const tit=logLimpia(L.titular); const lin= tit? lineas.find(l=>{ const n=logLimpia(l.nombre); return n && (tit.includes(n) || n.includes(tit)); }) : null;
+        if(lin && (!d.linea_id || origen['u.linea'])){ d.linea_id=lin.id; origen['u.linea']='Por la razón social de la tarjeta'; fuente['u.linea']=d.tarjeta; } }
+      else { const i=idxParte(x.parte), t=d.tanques[i], k='t'+i+'.'; t.tarjeta=simple(a); llena(t,'matricula',v0.placas,k+'matricula',DE_T,t.tarjeta); llena(t,'niv',v0.niv,k+'niv',DE_T,t.tarjeta); llena(t,'anio',v0.anio,k+'anio',DE_T,t.tarjeta); if(d.tipo!=='compartido') llena(t,'capacidad',v0.capacidad,k+'capacidad',DE_T,t.tarjeta); }
       return; }
-    if(L.tipo==='poliza'){ const n=logLimpia(L.serie); const i= n && d.tipo!=='corto'? d.tanques.findIndex(t=>logLimpia(t.niv)===n) : -1; const p=logPolizaLeida(simple(a));
-      if(i>=0){ d.tanques[i].poliza=p; return; } d.poliza=p; llena(d,'niv',v0.niv,'u.niv',DE_P,p); llena(d,'modelo',v0.modelo,'u.modelo',DE_P,p); return; }
-    let parte=''; if(tp.aplica==='vehiculo'){ parte='tracto'; if(d.tipo!=='corto'){ const mio=logLimpia(d.niv); const esTracto=vs.some(v=>logLimpia(v.niv) && logLimpia(v.niv)===mio);
-        const i=d.tanques.findIndex(t=>logLimpia(t.niv) && vs.some(v=>logLimpia(v.niv)===logLimpia(t.niv))); if(i>=0 && !esTracto) parte='tanque'+(i+1); } }
-    const x={drive_id:a.drive_id, nombre:a.nombre, tipo:L.tipo, parte, numero:L.numero||'', fecha:L.fecha||'', vence:L.vence||'', _lectura:L, _nuevo:true, _url:a._url, _mime:a._mime};
-    if(L.tipo==='calibracion') calibra(L,x);
-    d.docs=d.docs.filter(y=>!(y.tipo===x.tipo && (y.parte||'')===parte)); d.docs.push(x); };
-  // Visor: el documento del que salió el dato que se está revisando (en pantallas anchas va al lado).
-  const visor=h('aside',{id:'lu-visor'}); const cols=h('div',{class:'lu-cols'}); let enVisor=null;
-  const verEnVisor=async(a,titulo)=>{ if(!NV || !a || !a.drive_id || enVisor===a) return; enVisor=a; cols.classList.add('visor'); const caja=h('div',{class:'lu-visor-caja'}); visor.innerHTML='';
+    if(x.tipo==='poliza'){ if(!x.p || x.p.drive_id!==a.drive_id) x.p=logPolizaLeida(simple(a)); if(x.parte==='tracto'){ d.poliza=x.p; llena(d,'modelo',v0.modelo,'u.modelo',DE_P,x.p); } else d.tanques[idxParte(x.parte)].poliza=x.p; return; }
+    if(!x.x || x.x.drive_id!==a.drive_id) x.x={drive_id:a.drive_id, nombre:a.nombre, tipo:x.tipo, parte:x.parte, numero:L.numero||'', fecha:L.fecha||'', vence:L.vence||'', _lectura:L, _url:a._url, _mime:a._mime};
+    if(x.tipo==='calibracion') calibra(L,x.x);
+    d.docs=d.docs.filter(y=>!(y.tipo===x.tipo && (y.parte||'')===x.parte)); d.docs.push(x.x); };
+  // Revisa y aplica. En una unidad nueva el expediente se rearma desde cero con todo lo leído (lo que escribió la persona se conserva);
+  // en una ya guardada solo entra el documento recién subido.
+  const prio=x=> x.tipo==='tarjeta'? (x.parte==='tracto'?0:1) : x.tipo==='calibracion'? 2 : x.tipo==='poliza'? 3 : 4;
+  const evalua=solo=>{ let lista;
+    if(!ed){ avisos.length=0; for(const k of Object.keys(origen)){ const [g,c]=k.split('.'); if(c==='linea') d.linea_id= lineas.length===1? lineas[0].id:''; else { const obj= g==='u'? d : d.tanques[Number(g.slice(1))]; if(obj) obj[c]=''; } delete origen[k]; delete fuente[k]; }
+      d.tarjeta=null; d.poliza=null; d.tanques.forEach(t=>{ t.tarjeta=null; t.poliza=null; }); d.docs=[]; lista=slots.filter(x=>x.a); leidos=0; }
+    else lista=(solo||[]).filter(x=>x.a);
+    lista.sort((p,q)=>prio(p)-prio(q)); for(const x of lista){ x.problema=revisaSlot(x); if(!x.problema){ aplica(x); leidos++; } } };
+  // En qué paso queda una unidad nueva: sin todas las tarjetas se regresa a reunir; con algo por corregir o por leer, a revisar; si no, al resumen.
+  const ubica=()=>{ if(ed) return; paso= slots.some(x=>x.obl && !x.file && !x.a)? 'reunir' : paso==='reunir'? 'reunir' : slots.some(x=>x.problema || x.file)? 'revisar':'resumen'; };
+  // Guarda en Drive y lee (hasta tres a la vez). Nada de esto pasa antes de "Continuar".
+  const procesa=async lista=>{ const ref=d.nombre.trim().toUpperCase(); let k=0; lista.forEach(x=>{ x.leyendo=true; x.problema=''; }); pintaLista();
+    const uno=async()=>{ while(k<lista.length){ const x=lista[k++]; const f=x.file;
+      try{ const a=await logSubir(f,'unidad_documento',ref); a._url=URL.createObjectURL(f); a._mime=f.type||''; x.a=a; x.file=null; }
+      catch(e){ x.problema='No se guardó: '+omSinPistas(String(e.message||e.code||'intenta otra vez')); }
+      x.leyendo=false; pintaLista(); } };
+    await Promise.all([uno(),uno(),uno()]); };
+  const elige=async(x,f)=>{ x.file=f; x.a=null; x.problema=''; if(paso!=='resumen'){ pintaLista(); pintaPaso(); return; }
+    await procesa([x]); evalua(ed? [x]:undefined); ubica(); pintaTodo(); if(x.problema) toast(x.problema,8000); };
+  const quita=x=>{ x.file=null; x.a=null; x.problema=''; if(!ed && paso!=='reunir'){ if(!slots.some(y=>y.problema || y.file)) evalua(); ubica(); } pintaTodo(); };
+  const continuar=async()=>{ if(pideNumero()) return; paso='leyendo'; pintaLista(); pintaPaso(); await procesa(slots.filter(x=>x.file)); evalua(); paso='resumen'; ubica(); pintaTodo(); if(paso==='resumen' && d.tarjeta) verEnVisor(d.tarjeta, DE_T); };
+  // Lista de documentos (a la derecha en pantallas anchas): un renglón por documento, con su estado y dónde subirlo.
+  const lado=h('aside',{id:'lu-lado'}); const listaBox=h('div',{class:'card stack',id:'lu-lista',style:'gap:0'}); const visor=h('div',{class:'card stack',id:'lu-visor',hidden:true}); const cols=h('div',{class:'lu-cols dos',style:'margin-top:12px'}); let enVisor=null;
+  const pintaLista=()=>{ listaBox.innerHTML=''; const con=slots.filter(x=>docDe(x) || x.file).length;
+    listaBox.append(h('div',{class:'lu-lista-cab'}, h('h3',{style:'margin:0'},'Documentos'), h('span',{class:'small muted',id:'lu-lista-cuenta'},`${con} de ${slots.length}`)));
+    const grupos= partesU().length>1? [...partesU().map(pa=>[nomParte(pa), slots.filter(x=>x.parte===pa)]), ['Toda la unidad', slots.filter(x=>!x.parte)]] : [[null, slots]];
+    for(const [tit,ss] of grupos){ if(!ss.length) continue; if(tit) listaBox.append(h('p',{class:'lu-grupo'},tit));
+      for(const x of ss){ const g=docDe(x); const est= x.leyendo? 'leyendo' : x.problema? 'mal' : x.file? 'elegido' : g? 'ok' : 'falta';
+        const inp=h('input',{type:'file',accept:'application/pdf,image/*',hidden:true}); inp.addEventListener('change',()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(f) elige(x,f); });
+        const sub= est==='mal'? x.problema : est==='leyendo'? 'Guardando y leyendo…' : est==='elegido'? x.file.name : est==='ok'? (g.nombre||'Guardado') : (x.obl? 'Falta, obligatoria':'Falta');
+        listaBox.append(h('div',{class:'lu-renglon '+est+(x.obl?' obl':''),id:'lu-r-'+x.key.replace(/[^a-z0-9]+/gi,'-').replace(/-$/,'')}, est==='leyendo'? h('span',{class:'spin'}) : ico(est==='ok'?'palomita' : est==='mal'?'alerta' : est==='elegido'?'archivo':'subir',18),
+          h('div',{class:'tx'}, h('b',{},x.nombre), h('small',{title:sub},sub)),
+          paso==='leyendo'? null : h('div',{class:'acc'}, est==='ok'? h('button',{class:'btn sm ghost',onclick:()=>logVer(g)},'Ver'):null,
+            est==='leyendo'? null : h('button',{class:'btn sm'+(est==='falta'||est==='mal'?'':' ghost'),onclick:()=>{ if(pideNumero()) return; inp.click(); }}, est==='falta'?'Subir' : est==='mal'?'Subir otro':'Cambiar'),
+            (est==='mal' && !x.obl) || est==='elegido' || (est==='mal' && ed)? h('button',{class:'btn sm ghost',onclick:()=>quita(x)},'Quitar'):null), inp)); } } };
+  // Visor: el documento del que salió el dato que se está revisando (debajo de la lista, en pantallas anchas).
+  const verEnVisor=async(a,titulo)=>{ if(!NV || !a || !a.drive_id || enVisor===a) return; enVisor=a; visor.hidden=false; const caja=h('div',{class:'lu-visor-caja'}); visor.innerHTML='';
     visor.append(h('b',{},String(titulo||'Documento').replace(/^(De la|Del|De|Por la razón social de la) /,'').replace(/^./,c=>c.toUpperCase())), h('small',{class:'muted',title:a.nombre},a.nombre), caja, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver completo'));
     let url=a._url; if(!url){ caja.append(h('span',{class:'small muted'},'Cargando la vista previa…')); try{ const r=await traerArchivo(a.drive_id,false,FN_LOG); url=a._url=URL.createObjectURL(r.blob); a._mime=r.mime||''; }catch(e){ if(enVisor===a){ caja.innerHTML=''; caja.append(h('span',{class:'small muted'},'No se pudo cargar la vista previa; usa "Ver completo".')); } return; } }
     if(enVisor!==a) return; caja.innerHTML=''; const esFoto=/^image\//.test(a._mime||'') || (!a._mime && /\.(jpe?g|png|webp)$/i.test(a.nombre||''));
     if(esFoto) caja.append(h('img',{src:url,alt:'Vista previa del documento'})); else if(navigator.pdfViewerEnabled!==false && !esApk()) caja.append(h('iframe',{src:url+'#toolbar=0&navpanes=0&view=FitH',title:'Vista previa del documento'}));
     else caja.append(h('span',{class:'small muted'},'En este dispositivo el PDF no se puede mostrar aquí; usa "Ver completo".')); };
-  // Lo que se reconoció y los avisos (ninguno impide guardar).
-  const leidoBox=h('div',{class:'lu-leido',id:'lu-leido',style:'margin-top:12px'});
-  const pintaLeido=()=>{ leidoBox.innerHTML=''; if(!leidos) return; const todos=[d.tarjeta, d.poliza, ...d.tanques.flatMap(t=>[t.tarjeta,t.poliza]), ...d.docs].filter(x=>x&&x._lectura);
-    const mios=[logLimpia(d.niv), ...d.tanques.map(t=>logLimpia(t.niv))].filter(Boolean); const malos=[]; let con=0;
-    for(const x of todos){ const L=x._lectura; const ns=(L.vehiculos||[]).map(v=>logLimpia(v.niv)).filter(Boolean); if(!ns.length) continue; con++; const tp=tipoDe(L.tipo);
-      const ok= ns.length>1? ns.some(n=>mios.includes(n)) : mios.includes(ns[0]); if(mios.length && !ok) malos.push((tp?tp.nombre:'Un documento')+' ('+ns[0]+')'); }
-    const nota=(cls,icono,t)=>h('p',{class:'lu-nota'+(cls?' '+cls:'')}, h('span',{class:'ic'},ico(icono,18)), h('span',{},t)); const sin=d.docs.filter(x=>!x.tipo).length; const n=todos.length;
-    if(n) leidoBox.append(nota(malos.length?'':'bien','palomita', (n===1? 'Se reconoció 1 documento.':`Se reconocieron ${n} documentos.`)+(con>1 && !malos.length? ` El número de serie coincide en los ${con} que lo traen.`:'')+' Revisa cada dato contra su documento y confirma.'));
-    if(malos.length) leidoBox.append(nota('aviso','alerta',`El número de serie no coincide con el de esta unidad en: ${malos.join('; ')}. Revisa que sea el documento correcto.`));
-    if(sin) leidoBox.append(nota('aviso','alerta',(sin===1? 'Un documento no se pudo reconocer.':`${sin} documentos no se pudieron reconocer.`)+' Elige cuál es en la lista de documentos, o quítalo.'));
+  // Arriba del resumen: lo que se leyó y los avisos (ninguno impide guardar).
+  const leidoBox=h('div',{class:'lu-leido',id:'lu-leido'});
+  const pintaLeido=()=>{ leidoBox.innerHTML=''; if(paso!=='resumen' || !leidos) return; const nota=(cls,icono,t)=>h('p',{class:'lu-nota'+(cls?' '+cls:'')}, h('span',{class:'ic'},ico(icono,18)), h('span',{},t));
+    leidoBox.append(nota('bien','palomita',(leidos===1? 'Se leyó 1 documento y coincide':`Se leyeron ${leidos} documentos y coinciden`)+' con la tarjeta de circulación. Revisa los datos y confirma.'));
     for(const m of avisos) leidoBox.append(nota('aviso','alerta',m)); };
-  // Documentos del expediente que no son tarjeta ni póliza: calibración, permisos, verificaciones y los que agregue el dueño.
+  // Documentos del expediente que no son tarjeta ni póliza, con su número y su fecha (se pueden corregir).
   const docsBox=h('div',{id:'lu-docs-lista'});
   const pintaDocs=()=>{ docsBox.innerHTML=''; if(!d.docs.length){ docsBox.append(h('p',{class:'small muted',style:'margin:0'},'Aquí quedan la calibración, los permisos y las verificaciones que subas.')); return; }
-    const partes=logPartesPoliza(d.tipo); const nomParte=pa=> pa==='tracto'?'Tractocamión' : partes.length===2?'Tanque' : 'Tanque '+pa.slice(-1);
-    d.docs.forEach((x,i)=>{ const tp=tipoDe(x.tipo); const id='lu-doc'+i; const info=[tp&&tp.aplica==='vehiculo'&&partes.length>1? nomParte(x.parte||'tracto'):null, x.numero||null, logFechaOk(x.fecha)? logFechaCorta(x.fecha):null].filter(Boolean).join(' · ');
-      const fila=h('div',{class:'lu-doc',id}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{}, tp? tp.nombre:'Documento sin reconocer'), h('small',{title:x.nombre}, info||x.nombre)),
-        h('div',{class:'acc'}, tp? h('span',{class:'chip'},logEstadoDoc(x,tp)) : h('span',{class:'chip warn'},'elige cuál es'), h('button',{class:'btn sm ghost',onclick:()=>logVer(x)},'Ver'),
-          h('button',{class:'btn sm ghost',id:id+'-corregir',onclick:()=>{ x._edita=!x._edita; pintaDocs(); }}, x._edita?'Listo':'Corregir'),
-          x._nuevo? h('button',{class:'btn sm ghost',id:id+'-quitar',onclick:()=>{ d.docs=d.docs.filter(y=>y!==x); pintaDocs(); pintaLeido(); revisa(); }},'Quitar'):null)));
-      if(x._edita){ const fT=h('select',{id:id+'-tipo'}, h('option',{value:''},'Elige qué documento es'), ...tiposDoc.map(t=>h('option',{value:t.clave,selected:t.clave===x.tipo},t.nombre)));
-        fT.addEventListener('change',()=>{ x.tipo=fT.value; const t2=tipoDe(x.tipo); x.parte= t2&&t2.aplica==='vehiculo'? (x.parte||'tracto'):''; pintaDocs(); pintaLeido(); revisa(); });
-        const cs=[campo('Documento',fT)];
-        if(tp&&tp.aplica==='vehiculo'&&partes.length>1){ const fP=h('select',{id:id+'-parte'}, ...partes.map(pa=>h('option',{value:pa,selected:pa===(x.parte||'tracto')},nomParte(pa)))); fP.addEventListener('change',()=>{ x.parte=fP.value; }); cs.push(campo('Es de',fP)); }
-        const en=(k,tipo,l)=>{ const e=h('input',{type:tipo,id:id+'-'+k,value:x[k]||'',autocomplete:'off'}); e.addEventListener('input',()=>{ x[k]=e.value; }); return campo(l,e); };
-        cs.push(en('numero','text','Número'), en('fecha','date','Fecha')); if(tp&&tp.vencimiento==='fecha_escrita') cs.push(en('vence','date','Vence'));
-        fila.append(h('div',{class:'grid2'},...cs)); }
+    d.docs.forEach((x,i)=>{ const tp=tipoDe(x.tipo); const id='lu-doc'+i; const info=[tp&&tp.aplica==='vehiculo'&&partesU().length>1? nomParte(x.parte||'tracto'):null, x.numero||null, logFechaOk(x.fecha)? logFechaCorta(x.fecha):null].filter(Boolean).join(' · ');
+      const fila=h('div',{class:'lu-doc',id}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{}, tp? tp.nombre:x.tipo), h('small',{title:x.nombre}, info||x.nombre)),
+        h('div',{class:'acc'}, tp? h('span',{class:'chip'},logEstadoDoc(x,tp)):null, h('button',{class:'btn sm ghost',onclick:()=>logVer(x)},'Ver'), h('button',{class:'btn sm ghost',id:id+'-corregir',onclick:()=>{ x._edita=!x._edita; pintaDocs(); }}, x._edita?'Listo':'Corregir'))));
+      if(x._edita){ const en=(k,tipo,l)=>{ const e=h('input',{type:tipo,id:id+'-'+k,value:x[k]||'',autocomplete:'off'}); e.addEventListener('input',()=>{ x[k]=e.value; }); return campo(l,e); };
+        const cs=[en('numero','text','Número'), en('fecha','date','Fecha')]; if(tp&&tp.vencimiento==='fecha_escrita') cs.push(en('vence','date','Vence')); fila.append(h('div',{class:'grid2'},...cs)); }
       docsBox.append(fila); }); };
-  // Antes de subir nada: lo que se pide para este tipo de unidad.
-  const pideBox=h('div',{class:'card stack',id:'lu-pide',style:'margin-top:12px'});
-  const pintaPide=()=>{ pideBox.innerHTML=''; const n=logPartesPoliza(d.tipo).length; const fila=(t,obl)=>h('div',{}, h('span',{},t), h('span',{class:'chip'+(obl?' warn':'')}, obl?'falta, obligatoria':'falta'));
-    pideBox.append(h('h3',{style:'margin:0'},'Documentos de un '+String(TIPOS_UNIDAD[d.tipo]||'').replace(/ \(.*/,'')), h('div',{class:'lu-pide'}, fila(n>1? `Tarjetas de circulación (${n})`:'Tarjeta de circulación',true), fila(n>1? `Pólizas de seguro (${n})`:'Póliza de seguro'), ...tiposDoc.map(t=>fila(t.nombre)), fila('Fotos de la unidad (4)')),
-      h('p',{class:'small muted',style:'margin:0'},'De los documentos, solo la tarjeta de circulación es obligatoria. Lo demás se puede subir después.')); };
-  // Un solo lugar para subir: todos juntos o de uno en uno. Se leen hasta tres a la vez y al final se acomodan (primero las tarjetas, luego la calibración).
-  const faltanDocs=h('p',{class:'small muted',id:'lu-faltan-docs',style:'margin:0',hidden:true}); const colaBox=h('div',{id:'lu-cola',style:'margin-top:10px'});
-  const detalle=h('div',{id:'lu-detalle',style:'margin-top:12px'}); const pie=h('div',{class:'stack',style:'margin-top:14px;gap:10px'});
-  const pintaVisible=()=>{ detalle.hidden=!visto; pie.hidden=!visto; pideBox.hidden=visto; };
+  // Lo que se ve a la izquierda según el paso.
+  const pasoBox=h('div',{id:'lu-paso'}); const detalle=h('div',{id:'lu-detalle',class:'stack',style:'gap:12px'}); const pie=h('div',{class:'stack',style:'margin-top:14px;gap:10px'});
+  const btnCont=h('button',{class:'btn primary big block',id:'lu-continuar'},'Continuar'); btnCont.addEventListener('click',continuar);
+  const pintaPaso=()=>{ pasoBox.innerHTML=''; const res=paso==='resumen'; detalle.hidden=!res; pie.hidden=!res; pasoBox.hidden=res; cols.classList.toggle('junta',!res);
+    if(paso==='reunir'){ const fo=slots.filter(x=>x.obl && !x.file && !x.a); const n=slots.filter(x=>x.file || x.a).length; btnCont.disabled=!!fo.length || !d.nombre.trim();
+      pasoBox.append(h('div',{class:'card stack'}, h('h3',{style:'margin:0'},'Sube cada documento en su renglón'), h('p',{class:'muted',style:'margin:0'},'Están en la lista de documentos. Todavía no se lee nada: cuando termines, da clic en Continuar y la app los lee todos.'),
+        h('p',{class:'small',id:'lu-paso-falta',style:'margin:0;color:var(--warn)',hidden:!(fo.length || !d.nombre.trim())}, !d.nombre.trim()? 'Falta el número económico.' : fo.length===1? 'Falta la tarjeta de circulación, que es obligatoria.' : 'Faltan las tarjetas de circulación, que son obligatorias.'),
+        h('p',{class:'small muted',id:'lu-paso-cuenta',style:'margin:0'}, `${n} de ${slots.length} documentos elegidos.`+(n<slots.length? ' Lo que falte se puede subir después; el expediente queda marcado como incompleto.':'')), btnCont)); }
+    else if(paso==='leyendo') pasoBox.append(h('div',{class:'card stack'}, omEsperando(['Guardando y leyendo los documentos…','Comparando con la tarjeta de circulación…'])));
+    else if(paso==='revisar'){ const ms=slots.filter(x=>x.problema); btnCont.disabled=ms.some(x=>!x.file);
+      pasoBox.append(h('div',{class:'card stack',id:'lu-revisar'}, h('h3',{style:'margin:0'}, !ms.length? 'Listo para leer otra vez' : ms.length===1? 'Hay un documento por corregir':`Hay ${ms.length} documentos por corregir`),
+        ms.length? h('p',{id:'lu-revisar-cuales',style:'margin:0;font-weight:600'}, ms.map(etiqueta).join(', ')+'.') : null,
+        h('p',{class:'muted',style:'margin:0'}, !ms.length? 'Da clic en Continuar para leer lo que cambiaste.' : 'En la lista, cada uno dice qué tiene. Súbelo otra vez en su renglón: la tarjeta de circulación es la que manda. Los que no son obligatorios también se pueden quitar; el expediente queda incompleto.'), btnCont)); } };
   const ponU=()=>{ for(const [id,k] of [['lu-placas','placas'],['lu-niv','niv'],['lu-marca','marca'],['lu-modelo','modelo'],['lu-anio','anio']]){ const e=cont.querySelector('#'+id); const v=String(d[k]==null?'':d[k]); if(e && e.value!==v) e.value=v; } if(fLinea.value!==String(d.linea_id||'')) fLinea.value=d.linea_id||''; };
-  const pintaTodo=()=>{ ponU(); if(zTarjeta) zTarjeta._pinta(); if(zPoliza) zPoliza._pinta(); pintaTanques(); pintaDocs(); pintaLeido(); pintaVisible(); revisa(); };
-  const prioridad=a=>{ const L=a._lectura; if(!L) return 9; if(L.tipo==='tarjeta') return a.clase==='tanque_tarjeta'?1:0; if(L.tipo==='calibracion') return 2; if(L.tipo==='poliza') return 3; return 4; };
-  const inDocs=h('input',{type:'file',accept:'application/pdf,image/*',multiple:true,hidden:true,id:'lu-docs-in'});
-  const suelta=h('button',{class:'lu-zona lu-suelta',id:'lu-suelta',type:'button'}, h('span',{class:'ic'},ico('subir',26)), h('b',{},'Suelta aquí los documentos de la unidad'), h('small',{},'PDF o foto, todos juntos o de uno en uno. La app reconoce cuál es cada uno.'), h('span',{class:'cta'},'Elegir archivos'));
-  const subeDocs=async files=>{ const fs=[...(files||[])].slice(0,12); if(!fs.length || pideNumero()) return; const ref=d.nombre.trim().toUpperCase(); const res=[]; suelta.disabled=true; colaBox.innerHTML='';
-    const filas=fs.map(f=>{ const r=h('div',{class:'lu-fila espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},f.name), h('small',{},'Guardando y leyendo…'))); colaBox.append(r); return r; });
-    const marca=(i,cls,icono,t)=>{ filas[i].className='lu-fila '+cls; filas[i].querySelector('small').textContent=t; filas[i].firstChild.replaceWith(ico(icono,18)); };
-    let k=0; const uno=async()=>{ while(k<fs.length){ const i=k++; const f=fs[i];
-      try{ const a=await logSubir(f,'unidad_documento',ref); a._url=URL.createObjectURL(f); a._mime=f.type||''; res[i]=a; const tp=a._lectura&&tipoDe(a._lectura.tipo); if(tp) marca(i,'lista','palomita',tp.nombre); else marca(i,'aviso','alerta','No se pudo reconocer: elige cuál es más abajo'); }
-      catch(e){ marca(i,'aviso','alerta','No se guardó: '+omSinPistas(String(e.message||e.code||'intenta otra vez'))); } } };
-    await Promise.all([uno(),uno(),uno()]);
-    const buenos=res.filter(Boolean).sort((x,y)=>prioridad(x)-prioridad(y)); for(const a of buenos){ leidos++; ligar(a); }
-    visto=true; suelta.disabled=false; pintaTodo(); if(d.tarjeta) verEnVisor(d.tarjeta, DE_T); };
-  suelta.addEventListener('click',()=>{ if(pideNumero()) return; inDocs.click(); });
-  suelta.addEventListener('dragover',ev=>{ ev.preventDefault(); suelta.classList.add('sobre'); }); suelta.addEventListener('dragleave',()=>suelta.classList.remove('sobre'));
-  suelta.addEventListener('drop',ev=>{ ev.preventDefault(); suelta.classList.remove('sobre'); if(ev.dataTransfer && ev.dataTransfer.files) subeDocs(ev.dataTransfer.files); });
-  inDocs.addEventListener('change',()=>{ const fs=[...(inDocs.files||[])]; inDocs.value=''; subeDocs(fs); });
+  const pintaTodo=()=>{ ponU(); if(zTarjeta) zTarjeta._pinta(); if(zPoliza) zPoliza._pinta(); pintaTanques(); pintaDocs(); pintaLeido(); pintaLista(); pintaPaso(); revisa(); };
   // --- datos de la unidad
   const fLinea=h('select',{id:'lu-linea'}, lineas.length>1? h('option',{value:''},'Elige la línea'):null, ...lineas.map(l=>h('option',{value:l.id,selected:l.id===d.linea_id},l.nombre))); fLinea.addEventListener('change',()=>{ d.linea_id=fLinea.value; revisa(); });
   const fTipo=h('select',{id:'lu-tipo'},...Object.entries(TIPOS_UNIDAD).map(([k,l])=>h('option',{value:k,selected:k===d.tipo},l)));
@@ -4032,7 +4069,7 @@ async function logUnidadForma(){
       tanquesBox.append(h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'}, d.tipo==='compartido'?'Tanque compartido':'Tanque'+n), ...filas,
         archivo(p+'tarjeta', 'Tarjeta de circulación del tanque'+n, ()=>t.tarjeta, a=>{ t.tarjeta=a; }, 'tanque_tarjeta', 'tanque '+(i+1)),
         archivo(p+'poliza', 'Póliza de seguro del tanque'+n, ()=>t.poliza, a=>{ t.poliza=a; }, 'tanque_poliza', 'tanque '+(i+1), {poliza:true, parte:'tanque'+(i+1), placas:()=>t.matricula}))); }); };
-  fTipo.addEventListener('change',()=>{ d.tanques=logTanques(fTipo.value, d.tanques); d.tipo=fTipo.value; pintaTanques(); if(NV){ pintaPide(); pintaDocs(); } revisa(); });
+  fTipo.addEventListener('change',()=>{ d.tanques=logTanques(fTipo.value, d.tanques); d.tipo=fTipo.value; pintaTanques(); if(NV){ armaSlots(); if(!ed && paso!=='reunir'){ evalua(); ubica(); } pintaTodo(); } revisa(); });
   // --- fotos de la unidad
   // Cuatro lugares fijos, en orden: frente, parte trasera, costado izquierdo y costado derecho. Las fotos sin lado (las de antes, o las que se quieran agregar) van aparte.
   const fotosBox=h('div',{class:'lu-fotos lados',id:'lu-fotos-lados'}); const otrasBox=h('div',{class:'lu-fotos',id:'lu-fotos-otras'}); const inFotos=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,id:'lu-fotos-in'});
@@ -4064,7 +4101,7 @@ async function logUnidadForma(){
       tanques:d.tanques.map(t=> d.tipo==='corto'? {capacidad:logNum(t.capacidad)} : conPol(d.tipo==='compartido'? {matricula:t.matricula.trim().toUpperCase(), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta), compartimientos:t.compartimientos.map(c=>({numero_economico:c.numero_economico.trim().toUpperCase(), capacidad:logNum(c.capacidad)}))}
         : {matricula:t.matricula.trim().toUpperCase(), numero_economico:t.numero_economico.trim().toUpperCase(), capacidad:logNum(t.capacidad), color:t.color.trim(), anio:String(t.anio).trim(), tarjeta:limpio(t.tarjeta)}, t.poliza)) }, d.poliza);
     if(NV){ p.niv=logLimpia(d.niv); if(d.tipo!=='corto') p.tanques.forEach((t,i)=>{ const n=logLimpia(d.tanques[i].niv); if(n) t.niv=n; });
-      p.documentos=d.docs.map(x=>({drive_id:x.drive_id, nombre:x.nombre, tipo:x.tipo, parte:x.parte||'', numero:String(x.numero||'').trim(), fecha:x.fecha||'', vence:x.vence||''})); }
+      p.documentos=d.docs.filter(x=>!x.parte || partesU().includes(x.parte)).map(x=>({drive_id:x.drive_id, nombre:x.nombre, tipo:x.tipo, parte:x.parte||'', numero:String(x.numero||'').trim(), fecha:x.fecha||'', vence:x.vence||''})); }
     try{ await rpc('log_guardar_unidad',{p_id:ed?ed.id:null, p_d:p}); toast(ed?'Cambios guardados.':'Unidad guardada.'); volver(); }catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; } });
   if(!NV){
   cont.append(h('h2',{style:'margin:6px 0 0'}, ed?`Unidad ${ed.nombre}`:'Nueva unidad'),
@@ -4077,21 +4114,21 @@ async function logUnidadForma(){
     h('div',{class:'card stack',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), h('div',{class:'stack',id:'lu-fotos',style:'gap:10px'}, fotosBox, h('p',{class:'lu-otras'},'Otras fotos'), otrasBox)),
     h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, pend, btn));
   } else {
-    // Pantalla nueva: número económico y tipo, un solo lugar para subir y, ya con algo leído, el expediente para confirmar.
+    // Pantalla nueva: a la izquierda el paso en curso (reunir, leer, revisar o el resumen); a la derecha, la lista de documentos.
     zTarjeta=archivo('lu-tarjeta', 'Tarjeta de circulación del tractocamión', ()=>d.tarjeta, a=>{ d.tarjeta=a; }, 'unidad_tarjeta');
     zPoliza=archivo('lu-poliza', 'Póliza de seguro del tractocamión', ()=>d.poliza, a=>{ d.poliza=a; }, 'unidad_poliza', '', {poliza:true, parte:'tracto', placas:()=>d.placas});
-    const inicio=h('div',{class:'card stack',id:'lu-inicio',style:'margin-top:12px'}, h('div',{class:'grid2',style:'max-width:520px'}, campo('Número económico', ent(d,'nombre','lu-nombre','Por ejemplo LP01')), campo('Tipo',fTipo)),
-      h('p',{class:'small muted',style:'margin:0'},'Estos dos datos no vienen en ningún documento. Lo demás lo llena la app al leer lo que subas.'));
+    const eNom=ent(d,'nombre','lu-nombre','Por ejemplo LP01'); eNom.addEventListener('input',()=>{ if(paso==='reunir') pintaPaso(); });
+    const inicio=h('div',{class:'card stack',id:'lu-inicio'}, h('div',{class:'grid2',style:'max-width:520px'}, campo('Número económico', eNom), campo('Tipo',fTipo)),
+      ed? null : h('p',{class:'small muted',style:'margin:0'},'Estos dos datos no vienen en ningún documento. Lo demás lo llena la app al leer lo que subas.'));
     const datos=h('div',{class:'card stack',id:'lu-datos'}, h('p',{class:'eyebrow',style:'margin:0'},'La unidad'),
       h('div',{class:'grid2 lu-g3'}, C('Línea de transporte',fLinea,'u.linea'), C('Matrícula', ent(d,'placas','lu-placas','Placa del vehículo'),'u.placas'), C('Número de serie (NIV)', ent(d,'niv','lu-niv',''),'u.niv')),
       h('div',{class:'grid2'}, C('Marca', ent(d,'marca','lu-marca',''),'u.marca'), C('Modelo', ent(d,'modelo','lu-modelo',''),'u.modelo'), C('Año', ent(d,'anio','lu-anio','Por ejemplo 2020',{inputmode:'numeric',maxlength:'4'}),'u.anio'), C('Color', ent(d,'color','lu-color',''),'u.color',()=>!String(d.color||'').trim())),
       zTarjeta, zPoliza);
-    cols.append(h('div',{class:'stack',style:'gap:12px;min-width:0'}, datos, tanquesBox,
-        h('div',{class:'card stack',id:'lu-docs'}, h('p',{class:'eyebrow',style:'margin:0'},'Calibración, permisos y verificaciones'), docsBox),
-        h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), h('div',{class:'stack',id:'lu-fotos',style:'gap:10px'}, fotosBox, h('p',{class:'lu-otras'},'Otras fotos'), otrasBox))), visor);
-    detalle.append(cols); pie.append(falta, pend, faltanDocs, btn);
-    cont.append(h('h2',{style:'margin:6px 0 0'}, ed?`Unidad ${ed.nombre}`:'Nueva unidad'), inicio, h('div',{class:'lu-archivo',style:'margin-top:12px'}, suelta, inDocs), colaBox, leidoBox, pideBox, detalle, pie);
-    pintaPide(); pintaDocs(); pintaVisible(); if(d.tarjeta) verEnVisor(d.tarjeta, DE_T);
+    detalle.append(datos, tanquesBox, h('div',{class:'card stack',id:'lu-docs'}, h('p',{class:'eyebrow',style:'margin:0'},'Calibración, permisos y verificaciones'), docsBox),
+      h('div',{class:'card stack'}, h('p',{class:'eyebrow',style:'margin:0'},'Fotos de la unidad'), h('div',{class:'stack',id:'lu-fotos',style:'gap:10px'}, fotosBox, h('p',{class:'lu-otras'},'Otras fotos'), otrasBox)));
+    lado.append(listaBox, visor); cols.append(h('div',{class:'stack',style:'gap:12px;min-width:0'}, pasoBox, leidoBox, detalle, pie), lado); pie.append(falta, pend, btn); inicio.style.marginTop='12px';
+    cont.append(h('h2',{style:'margin:6px 0 0'}, ed?`Unidad ${ed.nombre}`:'Nueva unidad'), inicio, cols);
+    armaSlots(); pintaLista(); pintaDocs(); pintaPaso(); if(d.tarjeta) verEnVisor(d.tarjeta, DE_T);
   }
   pintaTanques(); pintaFotos(); revisa();
 }
