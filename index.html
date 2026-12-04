@@ -419,6 +419,19 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .tot div{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px}
 .tot b{display:block;font:600 24px var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .sheet{position:fixed;inset:0;background:rgba(11,15,20,.6);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.sheet.ventana{align-items:center;padding:16px}
+.sheet.ventana .in{max-width:400px;border-radius:20px;border:1px solid var(--line);padding:22px}
+.clave-in{font-size:30px!important;letter-spacing:.3em!important;text-align:center;padding:14px 8px}
+.clave-err{margin:0;padding:8px 12px;border-radius:var(--r-xs);background:var(--err-soft);color:var(--err);font-size:14px}
+.clave-err[hidden]{display:none}
+input.bloq{background:var(--surface2);color:var(--muted);pointer-events:none}
+.f .l .ic{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--muted)}
+.ini-libres{display:flex;align-items:center;gap:8px;margin:4px 0 0;padding:10px 12px;border-radius:var(--r-sm);background:var(--warn-soft);color:var(--warn);font-size:14px;font-weight:600}
+.clv-clave{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:18px 12px;border:1.5px dashed var(--line2);border-radius:var(--r);background:var(--surface2);cursor:pointer;color:var(--fg)}
+.clv-clave b{font:700 44px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.clv-clave span{font-size:13px;color:var(--muted)}
+.item.clv-it{cursor:default} .item.clv-it:hover{box-shadow:none;border-color:var(--line)}
+.item.clv-it .l span{display:block;font-size:13px;color:var(--muted)}
 .sheet .in{background:var(--surface);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;box-shadow:var(--shadow-lg);border-top:1px solid var(--line)}
 .lightbox{position:fixed;inset:0;background:#000;z-index:60;display:flex;align-items:center;justify-content:center}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain}
@@ -1565,7 +1578,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.34.0';
+const OM_VERSION='2.35.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -1720,7 +1733,7 @@ function corteDesdeServidor(j){
   return { id:c.id, estacionId:c.estacion_id, islaId:c.isla_id, isla: isla?isla.id:null, islaNombre: unido? nombreIslas(islasC) : (isla?isla.nombre:'Isla'), islasUnidas: unido? islasC.map(i=>i.id) : null, unidaA: c._unidaA||null, unidaCorte: c._unidaCorte||null, fecha:c.fecha, turno:c.turno, turnoNombre:turnoNombre(c.turno),
     despachadorId:c.despachador_id, despachadorNombre:despNombre, estado:c.estado, paso:c.paso||'lecturas', abiertoEn:c.abierto_en, evidenciaEn:c.evidencia_en, enviadoEn:c.enviado_en, horaEnvio:c.enviado_en?fmtHora(c.enviado_en):null,
     totales:c.totales||null, venta:c.venta||null, dinero, aceites, calidad:c.calidad||null, hash:c.hash||null, islaOmitida:c.estado==='omitida', motivoOmision:c.motivo_omision||null,
-    revisadoEn:c.revisado_en||null, observacion:c.observacion||null, anuladoEn:c.anulado_en||null, motivoAnulacion:c.motivo_anulacion||null, lecturas, fotos };
+    revisadoEn:c.revisado_en||null, observacion:c.observacion||null, inicialesClave:c.iniciales_clave_id||null, inicialesAutorizo:c.iniciales_autorizo||null, anuladoEn:c.anulado_en||null, motivoAnulacion:c.motivo_anulacion||null, lecturas, fotos };
 }
 function lecturasParaServidor(c){ return c.lecturas.map(l=>({ manguera_id:l.mangueraId, inicial:l.inicial, final:l.final, origen:l.origen==='ia'?'ia':(l.final!=null?'manual':null), lectura_ia:l.lecturaIA, legible_ia:l.legibleIA, motivo_cero:l.omitida?'Bomba cerrada en este turno (sin venta)':(l.motivoCero||null), motivo_correccion:l.inicialCorregida?(l.motivo||null):null })); }
 function aceitesParaServidor(c){ const v=(c.aceites&&c.aceites.vendidas)||{}; return catAceites().filter(a=>Number(v[a.id])>0).map(a=>({aceite_id:a.uuid, piezas:Number(v[a.id])})); }
@@ -2734,8 +2747,32 @@ function renderLecturas(){
   const totBox=h('div',{class:'tot',id:'tot'});
   const btn=h('button',{class:'btn primary big block',onclick:async()=>{ if(!recalcular()){ const f=c.lecturas.filter(l=>l.inicial==null||l.final==null||l.litros<0||(l.inicialCorregida&&!l.motivo)).map(l=>l.manguera); toast('Revisa '+f.join(', ')+': falta una lectura, hay litros negativos o una inicial corregida sin motivo.',5000); return; } c.paso='dinero'; c.dinero=c.dinero||{ tarjetas:[], efectivo:{billetes:{},monedas:{}}, clientes:[], comentario:'' }; c.dinero.seccion='tarjetas'; await guardarAvance(); render(); }},'Continuar con el dinero del turno');
   card.append(list, h('div',{}, h('p',{class:'eyebrow',style:'margin-bottom:8px'},'Litros vendidos en el turno'), totBox), btn, ...(c.islasUnidas? [] : [h('button',{class:'btn ghost block',onclick:()=>{ if(window.__confirmRepetir){ c.lecturas.forEach(l=>{l.fotoId=null;l.final=null;l.lecturaIA=null;l.origen=null;}); S.frames=[]; render(); } else { window.__confirmRepetir=true; toast('Toca otra vez para repetir las fotos (se descartan las actuales).'); setTimeout(()=>window.__confirmRepetir=false,4000); } }},'Repetir fotos')]));
+  // Cambiar lecturas iniciales: pide la clave dinámica del encargado o del dueño. Solo aparece si hay una inicial que venga de un corte anterior.
+  if(c.lecturas.some(l=>!l.omitida && l.inicialPrevia!=null)) card.append(c.inicialesClave
+    ? h('p',{class:'ini-libres',id:'ini-libres'}, ico('candado',15), h('span',{},'Lecturas iniciales desbloqueadas'+(c.inicialesAutorizo? ' · autorizó '+c.inicialesAutorizo : '')+'. Cada cambio pide su motivo.'))
+    : h('button',{class:'btn ghost block',id:'ini-cambiar',onclick:()=>pedirClaveIniciales()},'Cambiar lecturas iniciales'));
   app.append(card); recalcular();
   if(c.lecturas.some(l=>l.fotoId && l.final==null && l.lecturaIA==null && l.legibleIA==null)) leerConIA(c, true);
+}
+// Ventana de la clave dinámica: la generan el encargado o el dueño, sirve una sola vez y solo desbloquea este corte.
+function pedirClaveIniciales(){
+  const c=S.corte; if(!c || c.estado!=='abierto' || document.querySelector('.sheet.ventana')) return;
+  const inp=h('input',{type:'text',inputmode:'numeric',pattern:'[0-9]*',maxlength:'6',autocomplete:'off',class:'num clave-in',id:'clave-din','aria-label':'Clave de 6 dígitos',placeholder:'000000'});
+  const err=h('p',{class:'clave-err',id:'clave-err',role:'alert',hidden:true});
+  const btn=h('button',{class:'btn primary',id:'clave-ok',style:'flex:1',disabled:true},'Desbloquear');
+  const v=h('div',{class:'sheet ventana',role:'dialog','aria-modal':'true','aria-labelledby':'clave-t'}); const cerrar=()=>v.remove();
+  v.addEventListener('click',e=>{ if(e.target===v) cerrar(); });
+  v.append(h('div',{class:'in stack'}, h('h3',{id:'clave-t'},'Cambiar lecturas iniciales'), h('p',{class:'muted',style:'margin:0'},'Pide la clave a tu encargado. Sirve una sola vez.'), inp, err,
+    h('div',{class:'row',style:'flex-wrap:nowrap'}, h('button',{class:'btn ghost',id:'clave-no',style:'flex:1',onclick:cerrar},'Cancelar'), btn)));
+  inp.addEventListener('input',()=>{ inp.value=inp.value.replace(/\D/g,'').slice(0,6); btn.disabled=inp.value.length!==6; err.hidden=true; });
+  const enviar=async()=>{ if(inp.value.length!==6 || btn.dataset.ocupado) return; btn.dataset.ocupado='1'; btn.disabled=true; btn.textContent='Revisando…';
+    try{ const r=await rpc('usar_clave_dinamica',{p_token:S.token, p_corte:c.id, p_clave:inp.value});
+      if(r && r.ok){ c.inicialesClave=c.inicialesClave||true; c.inicialesAutorizo=r.autorizo||null; cerrar(); toast('Lecturas iniciales desbloqueadas.'); render(); return; }
+      err.textContent=(r&&r.mensaje)||'Esa clave no sirve. Pide una nueva a tu encargado.'; }
+    catch(e){ err.textContent='No se pudo revisar la clave: '+(e.message||e.code); }
+    err.hidden=false; inp.value=''; delete btn.dataset.ocupado; btn.textContent='Desbloquear'; btn.disabled=true; inp.focus(); };
+  btn.addEventListener('click',enviar); inp.addEventListener('keydown',e=>{ if(e.key==='Enter') enviar(); else if(e.key==='Escape') cerrar(); });
+  document.body.append(v); inp.focus();
 }
 function filaLectura(l){
   const row=h('div',{class:'lect',id:'lect-'+l.manguera});
@@ -2756,6 +2793,10 @@ function pintar(row,l){
   }
   const src=fotoSrc(l.fotoId);
   const ini=h('input',{type:'number',inputmode:'decimal',step:'0.001',class:'num',id:'ini-'+l.manguera,value:l.inicial??'',placeholder:'Inicial'});
+  // La inicial viene del corte anterior y queda bloqueada (3-dic-2026): solo se cambia con una clave dinámica usada en este corte.
+  // Sin corte anterior (primer corte de la manguera) se teclea como siempre.
+  const iniBloq = l.inicialPrevia!=null && !S.corte.inicialesClave;
+  if(iniBloq){ ini.readOnly=true; ini.tabIndex=-1; ini.classList.add('bloq'); ini.title='Viene del corte anterior'; }
   const fin=h('input',{type:'number',inputmode:'decimal',step:'0.001',class:'num',id:'fin-'+l.manguera,value:l.final??'',placeholder:'Final'});
   const motivo=h('input',{type:'text',id:'mot-'+l.manguera,value:l.motivo||'',placeholder:'¿Por qué cambia la inicial?',hidden:!l.inicialCorregida});
   const MOTIVOS_CERO=['En mantenimiento / descompuesta','Sin producto en el tanque','Sin clientes en el turno','Otro'];
@@ -2768,7 +2809,7 @@ function pintar(row,l){
   row.append(src? h('img',{class:'thumb',src,onclick:()=>lightbox(src)}) : h('div',{class:'thumb empty'},'📷'),
     h('div',{class:'fields'},
       h('div',{style:'grid-column:1/-1',class:'row between'}, h('b',{style:'font-family:var(--font-display);font-size:16px'},`${l.manguera} · ${l.producto}`), iaChip),
-      h('label',{class:'f'},h('span',{class:'l'},'Inicial (corte anterior)'),ini),
+      h('label',{class:'f'},h('span',{class:'l'},'Inicial (corte anterior)', iniBloq? ico('candado',13):null),ini),
       h('label',{class:'f'},h('span',{class:'l'},'Final (esta foto)'),fin),
       h('div',{style:'grid-column:1/-1'},motivo),
       h('div',{style:'grid-column:1/-1'},mz),
@@ -2783,7 +2824,7 @@ function recalcular(){
     if(l.omitida){ l.final=l.inicial; l.litros=0; tot[l.producto]=(tot[l.producto]||0); continue; }
     if(l.inicial==null||l.final==null){ l.litros=null; lit.textContent='—'; lit.className=''; ok=false; continue; }
     l.litros=Math.round((l.final-l.inicial)*1000)/1000; lit.textContent=fmtL(l.litros); lit.className=l.litros<0?'neg':'';
-    if(l.litros<0){ al.hidden=false; al.classList.add('err'); al.textContent='La final es menor que la inicial. Revisa la foto o corrige la inicial (con motivo).'; ok=false; }
+    if(l.litros<0){ al.hidden=false; al.classList.add('err'); al.textContent= (l.inicialPrevia==null || c.inicialesClave)? 'La final es menor que la inicial. Revisa la foto o corrige la inicial (con motivo).' : 'La final es menor que la inicial. Revisa la foto. Si la inicial está mal, usa «Cambiar lecturas iniciales».'; ok=false; }
     else if(l.litros>max){ al.hidden=false; al.classList.add('warn'); al.textContent=`Más de ${fmtInt(max)} L en un turno. Confirma que la lectura sea correcta.`; }
     const mzEl=$('#mz-'+l.manguera); if(mzEl) mzEl.hidden=l.litros!==0;
     if(l.litros===0){ al.hidden=false; al.classList.add('warn'); al.textContent=l.motivoCero?`Cero litros: ${l.motivoCero}. No afecta la calificación.`:'Cero litros: elige abajo por qué no vendió (mantenimiento, sin producto…). Puedes continuar de todos modos.'; }
@@ -3088,7 +3129,7 @@ async function generarPDF(c, en){
   const estadoLect=l=>l.litros===0&&l.motivoCero?l.motivoCero:(l.lecturaIA!=null&&l.final===l.lecturaIA?'IA':(l.lecturaIA!=null?'Corregida':'Manual'));
   tabla([{t:'Manguera',w:34},{t:'Producto',w:30},{t:'Inicial',w:36,a:'right'},{t:'Final',w:36,a:'right'},{t:'Litros',w:26,a:'right'},{t:'Lectura',w:20}],
     recorta(c.lecturas.map(l=>[l.manguera+(l.inicialCorregida?' *':''),l.producto,l.inicial!=null?fmtL(l.inicial):'—',l.final!=null?fmtL(l.final):'—',l.litros!=null?fmtL(l.litros):'—',estadoLect(l)]),12,6));
-  const corr=c.lecturas.filter(l=>l.inicialCorregida); if(corr.length){ txt(M,y,'* Inicial corregida: '+corr.map(l=>`${l.manguera} ${fmtL(l.inicialPrevia)} → ${fmtL(l.inicial)}`).join('; '),{s:7.5,c:GRIS,mw:W-2*M}); y+=7; }
+  const corr=c.lecturas.filter(l=>l.inicialCorregida); if(corr.length){ txt(M,y,'* Inicial corregida: '+corr.map(l=>`${l.manguera} ${fmtL(l.inicialPrevia)} → ${fmtL(l.inicial)}`).join('; ')+(c.inicialesAutorizo? ' · Autorizó: '+c.inicialesAutorizo : ''),{s:7.5,c:GRIS,mw:W-2*M}); y+=7; }
   // c.aceites viene como {vendidas} (app) o como {piezas,importe,lineas:[{aceite_id,...}]} (servidor): se normaliza a líneas con nombre.
   const _ac=(()=>{ const a=c.aceites||{}; if(a.vendidas) return calcAceites(c); if(Array.isArray(a.lineas)){ const cat=catAceites(); return {lineas:a.lineas.map(l=>({nombre:l.nombre||(cat.find(x=>x.uuid===l.aceite_id)||{}).nombre||'Aceite',piezas:Number(l.piezas)||0,precio:Number(l.precio)||0,importe:Number(l.importe)||0})),piezas:Number(a.piezas)||0,importe:Number(a.importe)||0}; } return {lineas:[],piezas:0,importe:0}; })();
   titulo('Venta de combustible');
@@ -3259,7 +3300,7 @@ async function renderAdmin(){
   const dueno=S.rol==='dueno';
   const items=[['chat','chat','Asistente'],
     ...(dueno?[['gconc','concilia','Conciliación',[['cdia','hoy','Diaria'],['cacum','acumulado','Acumulado'],['chist','historico','Histórico']]]]:[]),   // 25-nov-2026: la herramienta principal del dueño
-    ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['cortes','cortes','Lista de cortes']]],
+    ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['cortes','cortes','Lista de cortes'],...(dueno?[['claves','candado','Clave dinámica']]:[])]],
     ['descargas','descarga','Descargas'],
     navTareas(),
     ['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],...(dueno?[['lajustes','config','Ajustes']]:[])]],
@@ -3271,7 +3312,7 @@ async function renderAdmin(){
     ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['clientes','clientes','Clientes marcados'],...(dueno?[['aceites','aceites','Aceites'],['desp','desp','Despachadores']]:[]),['terminales','pagos','Terminales bancarias'],['ajustes','config','Ajustes avanzados'],...(dueno&&S.config.escanerTickets?[['escaner','camara','Prueba del escáner']]:[])]],
     ['eliminados','anulados','Eliminados y cancelados']]; // 20-nov-2026: todo lo eliminado, cancelado o anulado vive aquí (dueño y Contabilidad), no en las listas de trabajo
   const titulos={chat:'Asistente', hoy:'Hoy', descargas:'Descargas', tareas:'Mis tareas', elaborar:'Elaborar tarea', avisos:'Avisos al kiosko', cortes:'Lista de cortes', depositos:'Depósitos', eliminados:'Eliminados y cancelados', facturas:'Agregar factura', apago:'Agregar pago', aestado:'Agregar estado de cuenta', cfacturas:'Consultar facturas', pagos:'Pagos', comprobantes:'Comprobantes de pago', pclientes:'Pagos de clientes', pmes:'Pagos del mes', estados:'Consultar estados de cuenta', bsubir:'Subir movimientos', befectivo:'Efectivo por día', bmovs:'Movimientos del banco', bdeposito:'Depósito manual', proveedores:'Lista de proveedores', precios:'Precio de combustibles', clientes:'Clientes marcados', satcert:'SAT · Agregar certificado', satconsulta:'SAT · Consulta de facturas', satnuevas:'SAT · Facturas nuevas', sathist:'SAT · Historial de solicitudes', aceites:'Aceites', desp:'Despachadores', terminales:'Terminales bancarias', ajustes:'Ajustes avanzados'};
-  if(dueno) Object.assign(titulos,{ cdia:'Conciliación · Diaria', cacum:'Conciliación · Acumulado', chist:'Conciliación · Histórico', lpagos:'Ligar pagos' });
+  if(dueno) Object.assign(titulos,{ claves:'Clave dinámica', cdia:'Conciliación · Diaria', cacum:'Conciliación · Acumulado', chist:'Conciliación · Histórico', lpagos:'Ligar pagos' });
   if(dueno && S.config.escanerTickets) titulos.escaner='Prueba del escáner'; // escáner de tickets, etapa 1: con el interruptor apagado esta pantalla no existe
   if(S.rol==='dueno' && adminTab==='tareas') adminTab='elaborar'; // al dueño nadie le manda tareas
   Object.assign(titulos, LOG_TITULOS); if(!dueno) delete titulos.lajustes;
@@ -3284,7 +3325,7 @@ async function renderAdmin(){
     const selEst=h('div',{class:'tabs est-filtro',role:'group','aria-label':'Gasolinera'},...S.estaciones.map(e=>h('button',{class:e.id===S.config.estacionId?'on':'','aria-pressed':e.id===S.config.estacionId?'true':'false',onclick:ev=>cambiarGasolinera(e, ev.currentTarget, selEst, head, main)},e.nombre))); head.append(selEst); }
   main.append(head);
   const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await (Object.assign({},LOG_PANTALLAS,{hoy:adminHoy, descargas:adminDescargas, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, cortes:adminCortes, depositos:adminDepositos, aceites:adminAceites, desp:adminDesp, terminales:()=>adminConfig('terminales'), ajustes:()=>adminConfig('ajustes'), eliminados:adminEliminados, escaner:adminEscaner, pagos:consultaPagos, pclientes:pagosClientes, lpagos:ligarPagos, pmes:pagosDelMes, apago:agregarPago, aestado:agregarEstado, precios:adminPrecios, clientes:adminClientes, satcert:satCertificados, satconsulta:satConsulta, satnuevas:satNuevas, sathist:satHistorial, proveedores:adminProveedores, facturas:agregarFactura, cfacturas:consultaFacturas, chat:oficinaChat, comprobantes:consultaComprobantes, estados:consultaEstados, bsubir:bancoSubir, befectivo:bancoEfectivo, bmovs:bancoMovs, bdeposito:bancoDeposito, cdia:concDiaria, cacum:concAcumulado, chist:concHistorico}))[adminTab](); }
+  try{ await (Object.assign({},LOG_PANTALLAS,{hoy:adminHoy, claves:pantallaClaves, descargas:adminDescargas, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, cortes:adminCortes, depositos:adminDepositos, aceites:adminAceites, desp:adminDesp, terminales:()=>adminConfig('terminales'), ajustes:()=>adminConfig('ajustes'), eliminados:adminEliminados, escaner:adminEscaner, pagos:consultaPagos, pclientes:pagosClientes, lpagos:ligarPagos, pmes:pagosDelMes, apago:agregarPago, aestado:agregarEstado, precios:adminPrecios, clientes:adminClientes, satcert:satCertificados, satconsulta:satConsulta, satnuevas:satNuevas, sathist:satHistorial, proveedores:adminProveedores, facturas:agregarFactura, cfacturas:consultaFacturas, chat:oficinaChat, comprobantes:consultaComprobantes, estados:consultaEstados, bsubir:bancoSubir, befectivo:bancoEfectivo, bmovs:bancoMovs, bdeposito:bancoDeposito, cdia:concDiaria, cacum:concAcumulado, chist:concHistorico}))[adminTab](); }
   finally{ app=prev; finEspera(); }
 }
 
@@ -3336,17 +3377,46 @@ function esEncargado(){ return S.rol==='encargado'; }
 const fechaMX = iso => new Date(iso).toLocaleDateString('en-CA',{timeZone:TZ});
 const fmtDif = n => (Number(n)>0?'+':'')+fmtInt(Number(n));
 const fmtPct = n => n==null?'—':(Number(n)>0?'+':'')+Number(n).toFixed(2)+' %';
+// ---- Clave dinámica (3-dic-2026). La generan el dueño y el encargado; el despachador la usa una sola vez en el Kiosko para cambiar
+// sus lecturas iniciales, y vence al terminar el turno. La clave solo vive en esta pantalla: el servidor guarda su huella, no la clave.
+const CLV={ ultima:null };
+async function pantallaClaves(){
+  const est=S.config.estacionId; const box=h('div',{class:'stack',id:'clv'}); app.append(box);
+  const zona=h('div',{class:'card stack',id:'clv-nueva'}); const lista=h('div',{class:'list',id:'clv-lista'});
+  const vigente=()=> CLV.ultima && CLV.ultima.est===est && new Date(CLV.ultima.vence_en)>new Date() ? CLV.ultima : null;
+  const cuando=iso=>{ const f=fechaMX(iso); return (f===nowMX().fecha? '' : fmtFecha(f)+' ')+fmtHora(iso); };
+  function pintaNueva(){ zona.innerHTML=''; const u=vigente();
+    zona.append(h('p',{class:'muted',style:'margin:0'},'Para que un despachador cambie sus lecturas iniciales. Sirve una sola vez y vence al terminar el turno.'));
+    if(u) zona.append(h('button',{class:'clv-clave',id:'clv-clave',title:'Copiar la clave',onclick:()=>copiar(u.clave)}, h('b',{},u.clave.slice(0,3)+' '+u.clave.slice(3)), h('span',{},'Vence a las '+fmtHora(u.vence_en)+' · toca para copiar')),
+      h('p',{class:'small muted',style:'margin:0'},'Díctala solo a quien te la pidió.'));
+    const b=h('button',{class:'btn primary big block',id:'clv-generar',onclick:async()=>{ b.disabled=true;
+      try{ const r=await rpc('generar_clave_dinamica',{p_estacion:est}); CLV.ultima={ id:r.id, clave:r.clave, vence_en:r.vence_en, est }; pintaNueva(); await cargar(); }
+      catch(e){ aviso('No se pudo generar la clave: '+(e.message||e.code),'err'); b.disabled=false; } }}, u? 'Generar otra clave' : 'Generar clave dinámica');
+    zona.append(b); }
+  function fila(k){ const usada=k.estado==='usada'; const chip={vigente:['acc','Sin usar'], usada:['ok','Usada'], vencida:['','Vencida'], cancelada:['','Cancelada']}[k.estado]||['',k.estado];
+    const principal= usada? `La usó ${(k.uso||'un despachador').split(' ')[0]}`+(k.isla? ' · '+k.isla : '')+(k.turno? ' · '+k.turno : '')
+                   : k.estado==='vigente'? 'Vence a las '+fmtHora(k.vence_en) : k.estado==='vencida'? 'Venció sin usarse' : 'Cancelada sin usarse';
+    const detalle=(usada? (Number(k.cambios)>0? `Cambió ${k.cambios} ${Number(k.cambios)===1?'inicial':'iniciales'}` : 'No cambió ninguna inicial')+' · ' : '')+`La generó ${k.genero} · ${cuando(k.generada_en)}`;
+    const puedeCancelar=k.estado==='vigente' && (k.mia || S.rol==='dueno');
+    return h('div',{class:'item clv-it','data-estado':k.estado}, h('div',{class:'l'}, h('b',{},principal), h('span',{},detalle)),
+      puedeCancelar? h('button',{class:'btn sm ghost',onclick:async(ev)=>{ ev.currentTarget.disabled=true; try{ await rpc('cancelar_clave_dinamica',{p_clave:k.id}); if(CLV.ultima && CLV.ultima.id===k.id){ CLV.ultima=null; pintaNueva(); } await cargar(); }catch(e){ aviso('No se pudo cancelar: '+(e.message||e.code),'err'); } }},'Cancelar') : null,
+      h('span',{class:'chip '+chip[0]},chip[1])); }
+  async function cargar(){ let rows=[]; try{ rows=await rpc('claves_dinamicas_recientes',{p_estacion:est})||[]; }catch(e){ lista.innerHTML=''; lista.append(h('div',{class:'card empty'},'No se pudieron cargar las claves: '+(e.message||e.code))); return; }
+    if(CLV.ultima && rows.some(k=>k.id===CLV.ultima.id && k.estado!=='vigente')){ CLV.ultima=null; pintaNueva(); }   // ya se usó, venció o se canceló: se quita de la vista
+    lista.innerHTML=''; if(!rows.length) lista.append(h('div',{class:'card empty'},'Todavía no se ha generado ninguna clave.')); else rows.forEach(k=>lista.append(fila(k))); }
+  pintaNueva(); box.append(zona, h('section',{}, h('h3',{class:'sec-t'},'Claves recientes'), lista)); await cargar();
+}
 async function renderEncargado(){
   if(!esEncargado()){ go(S.rol==='oficina'?'oficina':esTablero()?'admin':'login'); return; }
-  const items=[['chat','chat','Asistente'],['descargas','descarga','Descargas'],navTareas()];
-  const titulos={chat:'Asistente', descargas:'Descargas', tareas:'Mis tareas', avisos:'Avisos al kiosko'};
+  const items=[['chat','chat','Asistente'],['descargas','descarga','Descargas'],['claves','candado','Clave dinámica'],navTareas()];
+  const titulos={chat:'Asistente', descargas:'Descargas', claves:'Clave dinámica', tareas:'Mis tareas', avisos:'Avisos al kiosko'};
   if(!titulos[encTab]) encTab='chat';
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
   // Tocar Descargas siempre lleva a la lista; una descarga a medias queda ahí como "por terminar".
   shell.append(navLateral(items, encTab, k=>{ encTab=k; if(k==='descargas'){ ENC.vista='lista'; ENC.detalle=null; } if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } render(); }, 'estacion'), main); app.append(shell);
   main.append(h('div',{}, window.innerWidth<=760? logoModulo('estacion','movil'):null, encTab!=='chat'? h('p',{class:'eyebrow'},ESTACION):null, h('h1',{},titulos[encTab])));
   const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await ({chat:oficinaChat, descargas:encDescargas, tareas:pantallaTareas, avisos:pantallaAvisos})[encTab](); } finally{ app=prev; finEspera(); }
+  try{ await ({chat:oficinaChat, descargas:encDescargas, claves:pantallaClaves, tareas:pantallaTareas, avisos:pantallaAvisos})[encTab](); } finally{ app=prev; finEspera(); }
 }
 function descargaResumen(d){
   const al=d.alertas||[]; const alertas=al.filter(a=>a.nivel==='alerta'), avisos=al.filter(a=>a.nivel!=='alerta');
@@ -3585,6 +3655,7 @@ function pushAbrir(d){ try{ const t=d&&d.tipo; if(!t || !S.usuario) return;
     else if(t==='tarea_hecha' && esTablero()){ adminTab='elaborar'; go('admin'); }
     else if(t==='descarga_enviada' && esTablero()){ DESC.detalle=null; adminTab='descargas'; go('admin'); }
     else if(t==='pago_devuelto' && esTablero()){ PC.datos=null; PC.abre=d.pago||null; PC.per='todo'; adminTab='pclientes'; go('admin'); }
+    else if(t==='clave_usada' && S.rol==='dueno'){ (async()=>{ try{ if(d.estacion && d.estacion!==S.config.estacionId && (S.estaciones||[]).some(e=>e.id===d.estacion)){ S.estacionElegida=d.estacion; await cargarConfig(); } }catch(e){} adminTab='claves'; go('admin'); })(); }
   }catch(e){ console.warn('notificaciones', e); } }
 // Celulares del Kiosko: 5 minutos antes de que termine cada turno. Se revisa cada 20 segundos con el reloj del teléfono.
 function avisoCorteLocal(){ try{ if(!esApk() || S.rol!=='kiosco' || !S.config || !Array.isArray(S.config.turnos) || S.corte) return; // con un corte ya abierto no hace falta recordarlo
@@ -4578,7 +4649,7 @@ async function verCorte(id){
   if(c.totales) card.append(h('div',{class:'tot'},...Object.entries(c.totales.porProducto||{}).map(([p,v])=>h('div',{},h('span',{class:'small muted'},p),h('b',{},fmtL(v)))), h('div',{},h('span',{class:'small muted'},'Total'),h('b',{},fmtL(c.totales.litros)))));
   if(c.lecturas.length) card.append(h('div',{class:'tscroll'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Manguera'),h('th',{class:'r'},'Inicial'),h('th',{class:'r'},'Final'),h('th',{class:'r'},'Litros'),h('th',{class:'r'},'IA'))),
     h('tbody',{},...c.lecturas.map(l=>h('tr',{},h('td',{},`${l.manguera} ${l.producto}`+(l.inicialCorregida?' ✎':'')),h('td',{class:'r'},l.inicial!=null?fmtL(l.inicial):'—'),h('td',{class:'r'},l.final!=null?fmtL(l.final):'—'),h('td',{class:'r'},h('b',{},l.litros!=null?fmtL(l.litros):'—')),h('td',{class:'r'},l.lecturaIA!=null?fmtL(l.lecturaIA):'—')))))));
-  const corr=c.lecturas.filter(l=>l.inicialCorregida); if(corr.length) card.append(h('div',{class:'small muted'},'Iniciales corregidas: '+corr.map(l=>`${l.manguera} (${fmtL(l.inicialPrevia)} → ${fmtL(l.inicial)}: ${l.motivo||'sin motivo'})`).join('; ')));
+  const corr=c.lecturas.filter(l=>l.inicialCorregida); if(corr.length) card.append(h('div',{class:'small muted'},'Iniciales corregidas: '+corr.map(l=>`${l.manguera} (${fmtL(l.inicialPrevia)} → ${fmtL(l.inicial)}: ${l.motivo||'sin motivo'})`).join('; ')+(c.inicialesAutorizo? ' · Autorizó: '+c.inicialesAutorizo+' (clave dinámica)' : '')));
   if(c.dinero && c.estado==='enviado'){ const dn=c.dinero; const tol=S.config.toleranciaPesos??50;
     const efRows=[...BILLETES.map(b=>[b,'billete',dn.efectivo?.billetes?.[b]]),...MONEDAS.map(m=>[m,'moneda',dn.efectivo?.monedas?.[m]])].filter(([,,n])=>Number(n)>0);
     card.append(h('div',{class:'stack'}, h('p',{class:'eyebrow'},'Dinero del turno'),
