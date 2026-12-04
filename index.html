@@ -887,10 +887,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .hoy-paneles .diff{margin:0;border-radius:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:14px 18px}
 .hoy-paneles .diff .lbl{font-size:14px}
 .hoy-paneles .diff b{font:700 26px/1.1 var(--font-mono);font-stretch:80%}
-.matrix{font-size:13.5px;gap:8px;grid-template-columns:92px repeat(3,1fr)}
+.matrix{font-size:13.5px;gap:8px;grid-template-columns:128px repeat(3,1fr)}
 .matrix .h{font:500 13.5px var(--font-body);text-align:left;color:var(--muted)}
 .matrix .h[style]{color:var(--fg);font-weight:600;font-size:15px}
 .matrix .h[style] .small{color:var(--muted);font-size:13px}
+.matrix .h[style] .horas{display:block;margin:2px 0 2px;font:600 14px var(--font-mono);font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}
 .matrix .c{min-height:68px;border-radius:var(--r-sm);padding:10px 14px}
 .matrix .c.sent{background:var(--surface);color:var(--fg);border-color:var(--line);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:2px;text-align:left}
 .matrix .c.sent>b{grid-area:1/1}
@@ -907,7 +908,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
   .hoy-litros .ren,.hoy-paneles .money,.hoy-paneles .diff{flex-direction:row;align-items:center;justify-content:space-between;min-height:54px;padding:8px 14px;border-right:0;border-bottom:1px solid var(--line)}
   .hoy-litros .ren:last-child,.hoy-paneles .card>.stack>:last-child{border-bottom:0}
   .hoy-litros .ren b,.hoy-paneles .money b,.hoy-paneles .diff b{font-size:21px}
-  .matrix{grid-template-columns:58px repeat(3,1fr);gap:5px;font-size:12.5px}
+  .matrix{grid-template-columns:66px repeat(3,1fr);gap:5px;font-size:12.5px}
+  .matrix .h[style] .horas{font-size:12px;white-space:normal}
   .matrix .c{padding:8px 6px;min-height:60px}
   .matrix .c.sent{grid-template-columns:1fr}
   .matrix .c.sent>span.num{grid-area:3/1;text-align:left}
@@ -1563,7 +1565,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.33.0';
+const OM_VERSION='2.34.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -4537,7 +4539,9 @@ async function adminHoy(){
         try{ const j=await fnOficina({accion:'pdf', estacion_id:S.config.estacionId, fecha, turno:tu.id},'reporte-turno'); if(!j.ok) throw new Error(j.error||'No se pudo');
           if(await entregarBlob(blobDeBase64(j.pdf_base64), j.nombre||'turno.pdf')) btnHecho(b,''); }
         catch(e){ aviso('No se pudo generar el PDF del turno: '+(e.message||e),'err'); } b.disabled=false; b.textContent=t0; }},'PDF'); };
-    for(const tu of S.config.turnos){ m.append(h('div',{class:'h',style:'text-align:left'},tu.nombre,h('br'),h('span',{class:'small',style:'font-weight:400'},tu.inicio),pdfTurnoBtn(tu)));
+    // El tablero va en el orden del reloj (el tramo de las 00:00 primero) y cada turno dice de qué hora a qué hora es. Solo cambia cómo se ve: nombres, datos y PDF son los mismos.
+    const turnosDia=S.config.turnos.slice().sort((a,b)=>String(a.inicio||'').localeCompare(String(b.inicio||'')) || (a.id-b.id));
+    for(const tu of turnosDia){ m.append(h('div',{class:'h',style:'text-align:left'},tu.nombre,h('span',{class:'horas'}, tu.fin? tu.inicio+' – '+tu.fin : tu.inicio),pdfTurnoBtn(tu)));
       for(const i of S.config.islas){ const c=cs.find(x=>x.turno===tu.id&&x.isla===i.id&&x.estado!=='abierto')||cs.find(x=>x.turno===tu.id&&x.isla===i.id);
         if(!c) m.append(h('div',{class:'c none'},'sin corte'));
         else if(c.estado==='omitida') m.append(h('div',{class:'c sent',onclick:()=>verCorte(c.unidaCorte||c.id)},h('b',{},c.unidaA? 'en '+c.unidaA : 'no se usó'),h('span',{},(c.despachadorNombre||'').split(' ')[0])));
@@ -6638,9 +6642,12 @@ function bancoLeer(texto){
   } else throw new Error(noEs);
   if(!filas.length) throw new Error('El archivo no trae movimientos.');
   // El saldo dice en qué orden van: Banorte los entrega del más antiguo al más nuevo y BBVA al revés.
-  const quiebre=l=>{ for(let i=1;i<l.length;i++) if(Math.abs(l[i-1].s+l[i].a-l[i].c-l[i].s)>0.005) return l[i]; return null; };
-  let q=quiebre(filas); if(q){ const alReves=filas.slice().reverse(); if(!quiebre(alReves)){ filas=alReves; q=null; } }
-  if(q) throw new Error(`El saldo no cuadra en el movimiento del ${bancoDia(q.f)} por ${fmtMXN(q.a||q.c)}. Baja el archivo otra vez del banco con todos los movimientos del periodo, sin filtros.`);
+  // Si en ningún orden cuadra, se toma el orden con menos saltos (en empate, el propio de cada banco) y se dice dónde está el primero y de cuánto es.
+  const saltos=l=>{ const r=[]; for(let i=1;i<l.length;i++){ const dif=Math.round((l[i].s-(l[i-1].s+l[i].a-l[i].c))*100)/100; if(Math.abs(dif)>0.005) r.push({ m:l[i], ant:l[i-1], dif }); } return r; };
+  let sal=saltos(filas);
+  if(sal.length){ const alReves=filas.slice().reverse(), sr=saltos(alReves); if(!sr.length){ filas=alReves; sal=sr; } else if(sr.length<sal.length || (sr.length===sal.length && formato==='bbva')) sal=sr; }
+  if(sal.length){ const {m,ant,dif}=sal[0]; const mas= sal.length>1 ? ` Hay ${sal.length-1} ${sal.length===2?'salto':'saltos'} más en el archivo.` : '';
+    throw new Error(`El saldo no cuadra en el movimiento del ${bancoDia(m.f)} por ${fmtMXN(m.a||m.c)}: entre ese y el anterior, del ${bancoDia(ant.f)}, hay ${fmtMXN(Math.abs(dif))} de diferencia.${mas} Baja el archivo otra vez del banco con todos los movimientos del periodo, sin filtros.`); }
   let dep=0, ret=0, nDep=0, nRet=0, desde=filas[0].f, hasta=filas[0].f;
   for(const m of filas){ if(m.a>0){ dep+=m.a; nDep++; } if(m.c>0){ ret+=m.c; nRet++; } if(m.f<desde) desde=m.f; if(m.f>hasta) hasta=m.f; }
   const r2=n=>Math.round(n*100)/100; const p=filas[0], u=filas[filas.length-1];
