@@ -1578,7 +1578,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.35.0';
+const OM_VERSION='2.35.1';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -1698,7 +1698,16 @@ function mostrarSplash(){ const sp=h('div',{class:'om-splash',id:'om-splash'});
 async function rpc(fn, args){ omCarga(1); try{ const {data,error}=await sb.rpc(fn,args||{}); if(error) throw errSrv(error); if(/^(log_)?(anular|cancelar|eliminar|retirar)_/.test(fn)){ try{ ELI.datos=null; }catch(e){} } return data; } finally{ omCarga(-1); } } // lo que se elimina, cancela o anula refresca Eliminados y cancelados
 async function sel(q){ omCarga(1); try{ const {data,error}=await q; if(error) throw errSrv(error); return data; } finally{ omCarga(-1); } }
 function tokenGuardado(){ try{ return sessionStorage.getItem('om_token')||null; }catch(e){ return null; } }
-function guardarToken(t, me){ try{ if(t){ sessionStorage.setItem('om_token',t); sessionStorage.setItem('om_me',JSON.stringify(me)); } else { sessionStorage.removeItem('om_token'); sessionStorage.removeItem('om_me'); } }catch(e){} }
+function guardarToken(t, me){ try{ if(t){ sessionStorage.setItem('om_token',t); sessionStorage.setItem('om_me',JSON.stringify(me)); sessionStorage.setItem('om_act',String(Date.now())); } else { sessionStorage.removeItem('om_token'); sessionStorage.removeItem('om_me'); sessionStorage.removeItem('om_act'); } }catch(e){} }
+// Salidas del Kiosko que no pasan por logout() ("Listo · siguiente despachador", "Listo", "Listo, gracias", "Salir"). 4-dic-2026: antes solo
+// regresaban a la entrada y la sesión se quedaba guardada en el equipo; si la página se recargaba (una versión nueva), la app volvía a meter
+// a esa persona sin PIN y el siguiente abría cortes a su nombre (Grupo Pizano, noches del 30-nov y del 3-dic). Ahora el equipo la olvida en
+// ese momento. En el servidor se cierra a los 3 minutos y no al instante, para no cortar lo que siga trabajando con esa sesión en segundo
+// plano (la IA leyendo las bombas de día, el PDF de la noche).
+const OLVIDO_MS=3*60*1000;
+function olvidarSesion(){ const t=S.token; guardarToken(null); if(!t) return; setTimeout(()=>{ if(S.token===t) S.token=null; cerrarCallado(t); }, OLVIDO_MS); }
+// Cierre en el servidor sin animación de carga ni aviso: nadie lo está esperando en pantalla.
+function cerrarCallado(t){ try{ sb.rpc('cerrar_sesion',{p_token:t}).then(()=>{},()=>{}); }catch(e){} }
 // Fotos: URL firmada por id de foto (cache por sesión)
 S.fotoURLs = {}; S.fotoRutas = {};
 function fotoSrc(fotoId){ return (fotoId && S.fotoURLs[fotoId]) || ''; }
@@ -1809,7 +1818,11 @@ async function entrarConCuenta(){
   }catch(e){ renderNoDb('No se pudo cargar la estación: '+(e.message||e.code)); return; }
   pushIniciar(); // notificaciones del teléfono (solo en la APK que las trae); no espera ni estorba la entrada
   // sesión de despachador pendiente (recarga de página)
-  const t=tokenGuardado(); if(t && S.rol==='kiosco'){ try{ const me=JSON.parse(sessionStorage.getItem('om_me')||'null'); await rpc('mis_cortes',{p_token:t}); S.token=t; S.me=me; }catch(e){ guardarToken(null); } }
+  // 4-dic-2026: solo se retoma si esa persona tocó el equipo hace menos de 5 minutos (la misma regla del cierre por inactividad) y, al
+  // retomarla, el reloj de inactividad sigue corriendo desde su último toque. Una sesión vieja se cierra y se pide PIN.
+  const t=tokenGuardado(); if(t && S.rol==='kiosco'){ const act=actividadGuardada();
+    if(!act){ guardarToken(null); cerrarCallado(t); }
+    else { try{ const me=JSON.parse(sessionStorage.getItem('om_me')||'null'); await rpc('mis_cortes',{p_token:t}); if(me){ S.token=t; S.me=me; retomarActividad(act); } else guardarToken(null); }catch(e){ guardarToken(null); } } }
   if(S.rol==='oficina'){ S.screen='oficina'; } else if(S.rol==='encargado'){ S.screen='encargado'; } else if(S.rol==='logistica'){ S.screen='logistica'; } else if(esTablero()){ S.adminOk=true; S.screen='admin'; } else S.screen = S.me ? 'home' : 'login';
   render();
 }
@@ -1973,7 +1986,7 @@ async function nocheAuto(){
   const fotosDe=await fotosDeAbiertos([...st.e1,...st.e2]);
   const conFotos=(x)=>{ if(!x) return false; if(hechoNoche(x)) return true; return !!fotosDe[x.id]; };
   guardarNoche({ fecha:st.d1, islaId:i1.id });
-  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; go('login'); };
+  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; olvidarSesion(); go('login'); };
   // 1) Medianoche pendiente (aunque sean las 3: se pide primero y queda con su hora real)
   if(!st.t1Listo){
     // 14-nov-2026: la medianoche sigue al velador, no a la Isla 1. Si él ya tiene abierta otra isla en 22–24 (p. ej. por
@@ -2043,7 +2056,7 @@ async function nocheUnida(){
   const fotosDe=await fotosDeAbiertos([...st.e1,...st.e2], true);
   const conFotos=(x)=>{ if(!x) return false; if(hechoNoche(x)) return true; return !!fotosDe[x.id]; };
   guardarNoche({ fecha:st.d1, islaId:i1.id });
-  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; go('login'); };
+  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; olvidarSesion(); go('login'); };
   const texto=(t)=>{ const el=cargando.querySelector('.txt'); if(el) el.textContent=t; };
   const tarjeta=(titulo, sub)=>{ cargando.remove(); wrap.append(h('div',{class:'card stack',style:'text-align:center'}, h('h2',{},titulo), h('p',{class:'muted'},sub), h('button',{class:'btn primary big block',onclick:salir},'Salir'))); };
   // Un tramo. Devuelve true si ya dejó una pantalla puesta; false si el tramo no tiene nada pendiente.
@@ -2113,7 +2126,7 @@ async function empezarTramo(st, tramo, isla){
 // Si algo falla en la noche automática, nunca se queda la animación girando: mensaje grande, "Salir" y "Reintentar".
 function fallaNoche(e){
   const msg=(e&&(e.hint||e.message||e.code))||'Sin conexión';
-  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; go('login'); };
+  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; olvidarSesion(); go('login'); };
   const wrap=document.querySelector('.stack.noche')||app; wrap.innerHTML='';
   wrap.append(h('div',{class:'card stack',style:'text-align:center'}, h('h2',{},'No se pudo abrir'), h('p',{class:'muted'},String(msg)),
     h('button',{class:'btn primary big block',onclick:()=>{ if(wrap!==app) wrap.remove(); else app.innerHTML=''; nocheAuto().catch(fallaNoche); }},'Reintentar'), h('button',{class:'btn big block',onclick:salir},'Salir')));
@@ -2131,7 +2144,7 @@ vidGlobal.addEventListener('change',()=>{ const f=vidGlobal.files&&vidGlobal.fil
 // que leyó bien; solo entonces "Ahora graba la Isla N". Si alguna bomba no se leyó, se vuelve a grabar ESA isla. Dinero: nunca aquí.
 function siguienteFotosNoche(c){
   const box=h('div',{class:'stack'}, h('div',{class:'card',style:'padding:10px'},omLoader({tam:'medio',texto:'La IA está leyendo las bombas… tarda máximo 1 minuto.'})));
-  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; go('login'); };
+  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; olvidarSesion(); go('login'); };
   (async()=>{
     try{ await leerConIA(c, true); }catch(_){}
     const ms=c.lecturas.filter(l=>!l.omitida); const mal=ms.filter(l=>l.final==null || l.legibleIA===false || l.origen!=='ia');
@@ -2160,7 +2173,7 @@ function siguienteFotosNoche(c){
 // Después de enviar un corte de noche desde la computadora.
 function siguienteNoche(c){
   const box=h('div',{class:'stack'}, h('button',{class:'btn primary big block',disabled:true},'Un momento…'));
-  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; go('login'); };
+  const salir=()=>{ S.corte=null; S.frames=[]; S.me=null; S.noche=null; olvidarSesion(); go('login'); };
   (async()=>{ const st=await estadoNoche(); box.innerHTML='';
     if(c.turno===st.t1.id){ // medianoche: nada se imprime; si ya es hora del cierre (00:30+) y falta, sigue de una vez con la noche
       if(cierrePermitido() && !st.t2Listo){ box.append(h('button',{class:'btn primary big block',onclick:()=>{ S.corte=null; S.frames=[]; app.innerHTML=''; nocheAuto().catch(fallaNoche); }},'Seguir con el cierre de la noche')); return; }
@@ -2356,7 +2369,7 @@ function renderCorte(){
   app.append(h('div',{class:'steps'}, ...orden.map((p,k)=>h('i',{class:k<idx?'done':(k===idx?'on':'')}))));
   if(paso==='evidencia' && S.adelanto && !esApk()){ renderDinero(true); return; }
   S.adelanto=false;
-  if(paso!=='evidencia' && esCorteNoche(c) && esTelefono()){ const sinLeer=c.lecturas.some(l=>!l.omitida && (l.final==null || l.legibleIA===false)); if(c._regrabar || sinLeer){ c._regrabar=false; renderEvidencia(); return; } app.append(pantallaFin({titulo:'Fotos listas', texto:`${c.islaNombre} ya tiene fotos. El dinero se captura en la computadora.`, boton:'Listo', onclick:()=>{ S.corte=null; S.frames=[]; S.me=null; go('login'); }})); return; }
+  if(paso!=='evidencia' && esCorteNoche(c) && esTelefono()){ const sinLeer=c.lecturas.some(l=>!l.omitida && (l.final==null || l.legibleIA===false)); if(c._regrabar || sinLeer){ c._regrabar=false; renderEvidencia(); return; } app.append(pantallaFin({titulo:'Fotos listas', texto:`${c.islaNombre} ya tiene fotos. El dinero se captura en la computadora.`, boton:'Listo', onclick:()=>{ S.corte=null; S.frames=[]; S.me=null; olvidarSesion(); go('login'); }})); return; }
   if(paso==='lecturas' && esCorteNoche(c) && !c._lecturasRevisar){ renderLecturasNoche(c); return; }
   ({evidencia:renderEvidencia, lecturas:renderLecturas, dinero:renderDinero})[paso]();
 }
@@ -2374,7 +2387,7 @@ function renderFotosListas(c){
   app.innerHTML='';
   // Palomita fija = ya quedó; el teléfono terminó su parte. La IA sigue leyendo en segundo plano y el resultado espera en la computadora.
   app.append(h('div',{class:'card stack fin',style:'text-align:center'}, omListo(), h('h1',{},...omPalabras('Fotos guardadas')), h('p',{class:'muted'},`${c.islaNombre} · ${turnoNombre(c.turno)} · ${c.despachadorNombre}`),
-    esCorteNoche(c)? siguienteFotosNoche(c) : h('button',{class:'btn primary big block',onclick:()=>{ S.corte=null; S.frames=[]; S.me=null; go('login'); }},'Listo · siguiente despachador')));
+    esCorteNoche(c)? siguienteFotosNoche(c) : h('button',{class:'btn primary big block',onclick:()=>{ S.corte=null; S.frames=[]; S.me=null; olvidarSesion(); go('login'); }},'Listo · siguiente despachador')));
   setWho();
 }
 function catAceites(){ return (S.config.aceites||[]).filter(a=>a.activo!==false); }
@@ -2425,7 +2438,7 @@ function moneyInput(id, value, onChange){
 function codigoBonito(c){ c=String(c||'').toUpperCase(); const m=c.match(/^([AB])N?(\d+)$/); return m? `Lado ${m[1]} · Nº ${Number(m[2])}` : (c||'—'); }
 function renderEvidencia(){
   const c=S.corte; const ms=c.lecturas; const noche=esCorteNoche(c);
-  if(c.islasUnidas){ app.append(h('div',{class:'card stack',style:'text-align:center'}, h('h2',{},'Este corte ya junta varias islas'), h('p',{class:'muted'},'Ya no se graba desde aquí. Si una lectura quedó mal, corrígela en la computadora, en Lecturas; si falta una foto, avisa a administración.'), h('button',{class:'btn primary big block',onclick:()=>{ S.corte=null; S.frames=[]; S.me=null; go('login'); }},'Salir'))); return; }
+  if(c.islasUnidas){ app.append(h('div',{class:'card stack',style:'text-align:center'}, h('h2',{},'Este corte ya junta varias islas'), h('p',{class:'muted'},'Ya no se graba desde aquí. Si una lectura quedó mal, corrígela en la computadora, en Lecturas; si falta una foto, avisa a administración.'), h('button',{class:'btn primary big block',onclick:()=>{ S.corte=null; S.frames=[]; S.me=null; olvidarSesion(); go('login'); }},'Salir'))); return; }
   const card=h('div',{class:'card stack'});
   if(noche) card.append(h('h2',{},`Graba la ${c.islaNombre}`), h('p',{class:'muted'},'Un solo video, pasando despacio por la pantalla de cada bomba.'));
   else card.append(h('h2',{},'1. Fotos del totalizador'), h('p',{class:'muted'},'Graba un solo video de máximo 40 segundos, de preferencia en horizontal, deteniéndote 2 o 3 segundos frente a la pantalla de cada bomba. La IA busca cada bomba por el código de la pantalla ("b n1") y lee el contador; tú solo confirmas.'));
@@ -7636,8 +7649,12 @@ document.addEventListener('wheel', e=>{ const a=document.activeElement; if(a && 
 document.addEventListener('keydown', e=>{ const a=e.target; if(a && a.tagName==='INPUT' && a.type==='number' && (e.key==='ArrowUp'||e.key==='ArrowDown')) e.preventDefault(); });
 document.addEventListener('keydown', e=>{ if(S.pinTeclado && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) S.pinTeclado(e); });
 // ---- Cierre automático por inactividad (5 min): guarda lo capturado y regresa a la pantalla de despachadores
-const INACTIVO_MS=5*60*1000; let ultimaActividad=Date.now(), inactT=null;
-function tocar(){ ultimaActividad=Date.now(); clearTimeout(inactT); if(S.me) inactT=setTimeout(revisarInactividad, INACTIVO_MS+500); }
+const INACTIVO_MS=5*60*1000; let ultimaActividad=Date.now(), inactT=null, actAnotada=0;
+function tocar(){ ultimaActividad=Date.now(); clearTimeout(inactT); if(S.me){ inactT=setTimeout(revisarInactividad, INACTIVO_MS+500);
+  if(ultimaActividad-actAnotada>10000 && tokenGuardado()){ actAnotada=ultimaActividad; try{ sessionStorage.setItem('om_act',String(ultimaActividad)); }catch(e){} } } }
+// Hora del último toque de la sesión guardada, o 0 si no hay o ya pasaron los 5 minutos (entonces no se retoma al recargar).
+function actividadGuardada(){ let a=0; try{ a=Number(sessionStorage.getItem('om_act'))||0; }catch(e){} return (a>0 && Date.now()-a<INACTIVO_MS && a<=Date.now()+1000)? a : 0; }
+function retomarActividad(a){ ultimaActividad=a; actAnotada=a; clearTimeout(inactT); inactT=setTimeout(revisarInactividad, Math.max(0, INACTIVO_MS-(Date.now()-a))+500); }
 function revisarInactividad(){
   if(!S.me) return;
   if(Date.now()-ultimaActividad<INACTIVO_MS || S.esperandoArchivo){ tocar(); return; }
@@ -7660,7 +7677,10 @@ window.addEventListener('focus',()=>{ if(S.esperandoArchivo){ S.esperandoArchivo
 // ---- Actualización automática: la APK y los navegadores guardan index.html en caché; version.json se pide sin caché
 // y, si hay una versión nueva, se recarga con ?v=<nueva> (la caché no la reconoce y baja la página fresca).
 function versionMayor(a,b){ const pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((pa[i]||0)>(pb[i]||0)) return true; if((pa[i]||0)<(pb[i]||0)) return false; } return false; }
-function aplicarVersion(v){ const base=location.href.split('?')[0].split('#')[0]; location.replace(base+'?v='+encodeURIComponent(v)); }
+async function aplicarVersion(v){
+  // 4-dic-2026: en el Kiosko una actualización nunca deja a nadie adentro; se cierra la sesión del despachador y al volver se pide PIN.
+  if(S.rol==='kiosco'){ const t=S.token; S.token=null; guardarToken(null); if(t){ try{ await Promise.race([rpc('cerrar_sesion',{p_token:t}), new Promise(r=>setTimeout(r,1500))]); }catch(e){} } }
+  const base=location.href.split('?')[0].split('#')[0]; location.replace(base+'?v='+encodeURIComponent(v)); }
 async function revisarVersion(){
   try{
     const r=await fetch('version.json?ts='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); const v=j&&j.version; if(!v || !versionMayor(v, OM_VERSION)) return;
