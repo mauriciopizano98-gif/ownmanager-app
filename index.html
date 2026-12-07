@@ -1578,7 +1578,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.35.1';
+const OM_VERSION='2.36.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -2351,8 +2351,27 @@ async function guardarAvance(extra){
   try{ await rpc('guardar_avance',{p_token:S.token, p_corte:c.id, p_lecturas:lecturasParaServidor(c), p_dinero:dineroParaServidor(c), p_aceites:aceitesParaServidor(c), p_paso:c.paso||'lecturas'}); }
   catch(e){ toast('No se guardó el avance: '+(e.message||e.code)); }
 }
+// 080 (6-dic-2026): si el corte anterior se envió con este ya abierto, el servidor puso al día las iniciales que nadie tocó.
+// El Kiosko las toma de ahí, calladito (sin animación de carga). Devuelve true si alguna cambió. No toca las que el despachador
+// corrigió ni un corte desbloqueado con clave dinámica.
+async function inicialesAlDia(c){
+  if(!c || c.estado!=='abierto' || c.inicialesClave || !S.token) return false;
+  let j=null; try{ const r=await sb.rpc('mi_corte',{p_token:S.token, p_corte:c.id}); j=r&&r.data; }catch(e){ return false; }
+  if(!j || !Array.isArray(j.lecturas)) return false; let cambio=false;
+  for(const s of j.lecturas){ const l=c.lecturas.find(x=>x.mangueraId===s.manguera_id); if(!l || l.inicialCorregida || l.inicial!==l.inicialPrevia || s.inicial_corregida) continue;
+    const ini=s.inicial==null?null:Number(s.inicial), prev=s.inicial_previa==null?null:Number(s.inicial_previa); if(ini==null || ini!==prev || ini===l.inicial) continue;
+    const cerrada=l.omitida && l.final===l.inicial; l.inicial=ini; l.inicialPrevia=ini;
+    if(cerrada){ l.final=ini; l.litros=0; } else if(l.final!=null) l.litros=Math.round((l.final-ini)*1000)/1000;
+    cambio=true; }
+  return cambio;
+}
+const AL_DIA_TXT='Las lecturas iniciales se actualizaron con el corte anterior.';
 function renderCorte(){
   const c=S.corte; const paso=pasoActual(c);
+  // Al entrar a un paso se revisa (a lo más cada 30 segundos) si las iniciales se pusieron al día; si cambiaron, se vuelve a pintar.
+  if(c.estado==='abierto' && c.despachadorId===S.me.id && Date.now()-(c._alDiaRev||0)>30000){ c._alDiaRev=Date.now();
+    inicialesAlDia(c).then(ch=>{ // en las fotos no se repinta (se perdería el video en curso); ahí la inicial ni se ve y ya quedó al día en memoria
+      if(ch && S.corte===c && S.screen==='corte' && pasoActual(c)!=='evidencia' && !$('#om-trabajando')){ toast(AL_DIA_TXT,6000); render(); } }); }
   if(c.estado==='abierto' && c.despachadorId && c.despachadorId!==S.me.id){
     app.append(h('div',{class:'card stack',style:'text-align:center'},
       h('div',{style:'font-size:40px'},'🔒'),
@@ -3259,6 +3278,9 @@ async function enviarCorte(tot,litros,sheet,venta,t,dif,btn){
   const c=S.corte; const d=c.dinero||{};
   const dinero={ tarjetas:{credito:t.credito, debito:t.debito, detalle:(Array.isArray(d.tarjetas)?d.tarjetas:[]).map(v=>({terminal:v.terminal,tipo:v.tipo,importe:Number(v.importe)||0}))}, efectivo:{billetes:d.efectivo?.billetes||{}, monedas:d.efectivo?.monedas||{}, extra:{billetes:d.efectivo?.extra?.billetes||{}, monedas:d.efectivo?.extra?.monedas||{}}, total:t.efectivo}, clientes:(d.clientes||[]).map(x=>({id:x.id,nombre:x.nombre,importe:Number(x.importe)||0,otro:!!x.otro})), depositos:(d.depositos||[]).map(x=>({id:x.id,hora:x.hora,total:x.total})), declarado:t.declarado, diferencia:dif, comentario:(d.comentario||'').trim(), analisis:d.analisis||null };
   clearTimeout(guardadoT);
+  // 080: los importes de esta pantalla se calcularon con las iniciales que el Kiosko tenía. Si el servidor las puso al día
+  // mientras tanto, no se envía: se vuelve a mostrar el resumen con los litros buenos.
+  if(await inicialesAlDia(c)){ toast(AL_DIA_TXT+' Revisa el resumen y envía otra vez.',8000); if(sheet) sheet.remove(); render(); return; }
   let r;
   try{
     c.dinero=Object.assign({},dinero,{seccion:'resumen'}); c.paso='enviado';
@@ -4647,6 +4669,11 @@ async function cargarCorteTablero(id){
   const row=await sel(sb.from('cortes').select('*, despachadores(nombre)').eq('id',id).maybeSingle()); if(!row) return null; await unionesDe([row]);
   const [lect, fotos, vac]=await Promise.all([ sel(sb.from('lecturas').select('*, mangueras(clave,lado,producto,orden)').eq('corte_id',id)), sel(sb.from('fotos').select('*').eq('corte_id',id)), sel(sb.from('ventas_aceite').select('*').eq('corte_id',id)) ]);
   const c=corteDesdeServidor({corte:Object.assign({},row,{despachador_nombre:row.despachadores&&row.despachadores.nombre}), lecturas:lect, fotos, aceites:vac});
+  // 080: iniciales que se pusieron al día solas al enviarse el corte anterior. Se busca por bomba (en la noche unida las lecturas cambian
+  // de corte) y se queda la que dejó la inicial que hoy tiene cada bomba. Si el rastro todavía no existe en la base, no se muestra nada.
+  try{ const ids=c.lecturas.map(l=>l.mangueraId); if(ids.length && row.abierto_en){ const desde=new Date(new Date(row.abierto_en).getTime()-36e5*12).toISOString();
+      const { data }=await sb.from('iniciales_al_dia').select('manguera_id,antes,despues,en').in('manguera_id',ids).gte('en',desde).order('en',{ascending:false});
+      for(const l of c.lecturas){ if(l.inicialCorregida) continue; const a=(data||[]).find(x=>x.manguera_id===l.mangueraId && Number(x.despues)===l.inicialPrevia && (!row.enviado_en || new Date(x.en)<=new Date(row.enviado_en))); if(a) l.alDia={ antes:a.antes==null?null:Number(a.antes), en:a.en }; } } }catch(e){}
   await firmarFotos(fotos); return c;
 }
 async function verCorte(id){
@@ -4662,6 +4689,7 @@ async function verCorte(id){
   if(c.totales) card.append(h('div',{class:'tot'},...Object.entries(c.totales.porProducto||{}).map(([p,v])=>h('div',{},h('span',{class:'small muted'},p),h('b',{},fmtL(v)))), h('div',{},h('span',{class:'small muted'},'Total'),h('b',{},fmtL(c.totales.litros)))));
   if(c.lecturas.length) card.append(h('div',{class:'tscroll'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Manguera'),h('th',{class:'r'},'Inicial'),h('th',{class:'r'},'Final'),h('th',{class:'r'},'Litros'),h('th',{class:'r'},'IA'))),
     h('tbody',{},...c.lecturas.map(l=>h('tr',{},h('td',{},`${l.manguera} ${l.producto}`+(l.inicialCorregida?' ✎':'')),h('td',{class:'r'},l.inicial!=null?fmtL(l.inicial):'—'),h('td',{class:'r'},l.final!=null?fmtL(l.final):'—'),h('td',{class:'r'},h('b',{},l.litros!=null?fmtL(l.litros):'—')),h('td',{class:'r'},l.lecturaIA!=null?fmtL(l.lecturaIA):'—')))))));
+  const alDia=c.lecturas.filter(l=>l.alDia); if(alDia.length) card.append(h('div',{class:'small muted',id:'ini-al-dia'},`Iniciales puestas al día solas a las ${fmtHora(alDia[0].alDia.en)}, cuando se envió el corte anterior: `+alDia.map(l=>`${l.manguera} (${l.alDia.antes!=null?fmtL(l.alDia.antes):'—'} → ${fmtL(l.inicial)})`).join('; ')));
   const corr=c.lecturas.filter(l=>l.inicialCorregida); if(corr.length) card.append(h('div',{class:'small muted'},'Iniciales corregidas: '+corr.map(l=>`${l.manguera} (${fmtL(l.inicialPrevia)} → ${fmtL(l.inicial)}: ${l.motivo||'sin motivo'})`).join('; ')+(c.inicialesAutorizo? ' · Autorizó: '+c.inicialesAutorizo+' (clave dinámica)' : '')));
   if(c.dinero && c.estado==='enviado'){ const dn=c.dinero; const tol=S.config.toleranciaPesos??50;
     const efRows=[...BILLETES.map(b=>[b,'billete',dn.efectivo?.billetes?.[b]]),...MONEDAS.map(m=>[m,'moneda',dn.efectivo?.monedas?.[m]])].filter(([,,n])=>Number(n)>0);
