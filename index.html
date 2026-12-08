@@ -1578,7 +1578,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.36.0';
+const OM_VERSION='2.37.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3333,16 +3333,18 @@ async function renderAdmin(){
   if(!esTablero()){ go('login'); return; }
   // Menú por grupos (orden de Mauricio, 12-nov-2026): cada grupo se queda abierto hasta que él lo cierra.
   const dueno=S.rol==='dueno';
+  // Contabilidad (rol central) no lleva Descargas, Logística, Pagos ni Bancos (decisión de Mauricio, 8-dic-2026). No es solo el menú: el servidor le niega esos datos (migración 081).
+  const conta=S.rol==='central';
   const items=[['chat','chat','Asistente'],
     ...(dueno?[['gconc','concilia','Conciliación',[['cdia','hoy','Diaria'],['cacum','acumulado','Acumulado'],['chist','historico','Histórico']]]]:[]),   // 25-nov-2026: la herramienta principal del dueño
     ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['cortes','cortes','Lista de cortes'],...(dueno?[['claves','candado','Clave dinámica']]:[])]],
-    ['descargas','descarga','Descargas'],
+    ...(conta?[]:[['descargas','descarga','Descargas']]),
     navTareas(),
-    ['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],...(dueno?[['lajustes','config','Ajustes']]:[])]],
+    ...(conta?[]:[['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],...(dueno?[['lajustes','config','Ajustes']]:[])]]]),
     ['gfacturas','factura','Facturas',[['facturas','facturamas','Agregar factura'],['cfacturas','buscar','Consultar facturas']]],
-    ['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],...(dueno?[['lpagos','liga','Ligar pagos']]:[]),['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]],
+    ...(conta?[]:[['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],...(dueno?[['lpagos','liga','Ligar pagos']]:[]),['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]]]),
     ['gestados','banco','Estados de cuenta',[['aestado','bancomas','Agregar estado de cuenta'],['estados','buscar','Consultar estados de cuenta']]],
-    ['gbancos','banco','Bancos',[['bsubir','bancomas','Subir movimientos'],['befectivo','hoy','Efectivo por día'],['bmovs','buscar','Movimientos'],['bdeposito','depositos','Depósito manual']]],
+    ...(conta?[]:[['gbancos','banco','Bancos',[['bsubir','bancomas','Subir movimientos'],['befectivo','hoy','Efectivo por día'],['bmovs','buscar','Movimientos'],['bdeposito','depositos','Depósito manual']]]]),
     ['gsat','sat','SAT',[['satcert','candado','Agregar certificado'],['satconsulta','buscar','Consulta de facturas'],['satnuevas','factura','Facturas nuevas'],['sathist','hoy','Historial de solicitudes']]],
     ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['clientes','clientes','Clientes marcados'],...(dueno?[['aceites','aceites','Aceites'],['desp','desp','Despachadores']]:[]),['terminales','pagos','Terminales bancarias'],['ajustes','config','Ajustes avanzados'],...(dueno&&S.config.escanerTickets?[['escaner','camara','Prueba del escáner']]:[])]],
     ['eliminados','anulados','Eliminados y cancelados']]; // 20-nov-2026: todo lo eliminado, cancelado o anulado vive aquí (dueño y Contabilidad), no en las listas de trabajo
@@ -3351,6 +3353,8 @@ async function renderAdmin(){
   if(dueno && S.config.escanerTickets) titulos.escaner='Prueba del escáner'; // escáner de tickets, etapa 1: con el interruptor apagado esta pantalla no existe
   if(S.rol==='dueno' && adminTab==='tareas') adminTab='elaborar'; // al dueño nadie le manda tareas
   Object.assign(titulos, LOG_TITULOS); if(!dueno) delete titulos.lajustes;
+  // Para Contabilidad esas pantallas no existen: aunque algo intente abrirlas (una notificación, una pestaña guardada), cae en el Asistente.
+  if(conta) for(const k of ['descargas','pagos','apago','comprobantes','proveedores','pmes','pclientes','bsubir','befectivo','bmovs','bdeposito', ...Object.keys(LOG_TITULOS)]) delete titulos[k];
   if(!titulos[adminTab]) adminTab='chat'; // pestañas que ya no existen (p. ej. guardadas de una versión anterior)
   const esOficinaTab = ['pagos','apago','aestado','proveedores','facturas','cfacturas','chat','comprobantes','lpagos','pclientes','pmes','estados','bsubir','bmovs','satcert','satconsulta','satnuevas','sathist','eliminados'].includes(adminTab) || !!LOG_PANTALLAS[adminTab];
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
@@ -5110,23 +5114,24 @@ const ELI={ datos:null, cat:'', t:0 };
 const ELI_CATS=[['cortes','Cortes'],['descargas','Descargas'],['tareas','Tareas y avisos'],['logistica','Logística'],['facturas','Facturas'],['pagos','Pagos'],['estados','Estados de cuenta'],['bancos','Bancos'],['precios','Precios']];
 const ELI_TOPE=50;
 async function eliCargar(){
+  const conta=S.rol==='central';   // Contabilidad no ve lo eliminado de Bancos, Pagos, Pagos de clientes, Descargas ni Viajes (8-dic-2026): ni siquiera se le pide al servidor
   const pide=async arma=>{ try{ const {data,error}=await arma(); if(error) return []; return data||[]; }catch(e){ return []; } }; // lo que un perfil no puede ver simplemente no sale
   const [cortes, descargas, tareas, avisos, cargas, hojas, pagos, facturas, viajes, precios, borrados, usuarios, proveedores, islas, cuentas, reemplazos, pagosCli, polizas]=await Promise.all([
     pide(()=>sb.from('cortes').select('*, despachadores(nombre)').eq('estado','anulado').order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('descargas').select('*').eq('estado','anulada').order('anulada_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('descargas').select('*').eq('estado','anulada').order('anulada_en',{ascending:false}).limit(ELI_TOPE)),
     pide(()=>sb.from('tareas').select('*').eq('estado','cancelada').order('cancelada_en',{ascending:false}).limit(ELI_TOPE)),
     pide(()=>sb.from('avisos_kiosco').select('*').not('retirado_en','is',null).order('retirado_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('banco_cargas').select('*').not('eliminada_en','is',null).order('eliminada_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('deposito_hojas').select('*, deposito_renglones(*)').not('cancelada_en','is',null).order('cancelada_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('pagos').select('*').eq('estado','anulado').order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('banco_cargas').select('*').not('eliminada_en','is',null).order('eliminada_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('deposito_hojas').select('*, deposito_renglones(*)').not('cancelada_en','is',null).order('cancelada_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('pagos').select('*').eq('estado','anulado').order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
     pide(()=>sb.from('facturas').select('*').eq('estado','cancelada').order('cancelado_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('log_viajes').select('*').eq('estado','cancelado').order('actualizado_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('log_viajes').select('*').eq('estado','cancelado').order('actualizado_en',{ascending:false}).limit(ELI_TOPE)),
     pide(()=>sb.from('cambios_precio').select('*').eq('estado','cancelado').order('cancelado_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('bitacora').select('*').eq('accion','eliminar').in('tabla',['facturas','pagos','estados_cuenta']).order('en',{ascending:false}).limit(150)),
+    pide(()=>sb.from('bitacora').select('*').eq('accion','eliminar').in('tabla',conta?['facturas','estados_cuenta']:['facturas','pagos','estados_cuenta']).order('en',{ascending:false}).limit(150)),
     pide(()=>sb.from('usuarios').select('id, nombre')), pide(()=>sb.from('proveedores').select('id, nombre').limit(2000)), pide(()=>sb.from('islas').select('id, nombre')), bancoCuentas().catch(()=>[]),
-    pide(()=>sb.from('banco_reemplazos').select('*').order('hecho_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('pagos_clientes').select('*').not('anulado_en','is',null).order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
-    pide(()=>sb.from('polizas_caja').select('*').not('cancelada_en','is',null).order('cancelada_en',{ascending:false}).limit(ELI_TOPE)) ]);   // 076; si la tabla aún no existe, no sale nada   // 063; igual: si la tabla aún no existe, no sale nada   // 062; si la tabla aún no existe, simplemente no sale nada
+    conta? [] : pide(()=>sb.from('banco_reemplazos').select('*').order('hecho_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('pagos_clientes').select('*').not('anulado_en','is',null).order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
+    conta? [] : pide(()=>sb.from('polizas_caja').select('*').not('cancelada_en','is',null).order('cancelada_en',{ascending:false}).limit(ELI_TOPE)) ]);   // 076; si la tabla aún no existe, no sale nada   // 063; igual: si la tabla aún no existe, no sale nada   // 062; si la tabla aún no existe, simplemente no sale nada
   const quien=id=>{ const u=usuarios.find(x=>x.id===id); return u? u.nombre : null; };
   const est=id=>{ const e=(S.estaciones||[]).find(x=>x.id===id); return e? e.nombre : null; };
   const isla=id=>{ const x=islas.find(q=>q.id===id); return x? x.nombre : null; };
@@ -7514,7 +7519,7 @@ async function oficinaChat(){
       hilo.append(h('div',{class:'bub '+(m.rol==='usuario'?'yo':'ia')}, m.texto));
       if(m.referencias&&m.referencias.length) hilo.append(h('div',{class:'refs'},...m.referencias.map(r=>h('button',{class:'btn sm ghost',title:r.titulo,onclick:()=>verArchivo(r.drive_id,{nombre:r.titulo})},ico(r.tipo==='factura'?'factura':'comprobantes',16), ' '+r.titulo.slice(0,48)))));
     }
-    if(CHAT.ocupado) hilo.append(h('div',{class:'bub ia',style:'padding:10px 14px'}, omLoader({tam:'chico',texto:(esEncargado()?['Revisando las descargas…','Armando la respuesta…']:['Buscando en pagos y facturas…','Revisando documentos…','Armando la respuesta…'])[Math.floor(Date.now()/1800)%(esEncargado()?2:3)]})));
+    if(CHAT.ocupado) hilo.append(h('div',{class:'bub ia',style:'padding:10px 14px'}, omLoader({tam:'chico',texto:(esEncargado()?['Revisando las descargas…','Armando la respuesta…']:[S.rol==='central'?'Buscando en facturas…':'Buscando en pagos y facturas…','Revisando documentos…','Armando la respuesta…'])[Math.floor(Date.now()/1800)%(esEncargado()?2:3)]})));
     hilo.scrollTop=hilo.scrollHeight; };
   const inp=h('textarea',{rows:'2',placeholder: esEncargado()? 'Escribe aquí…' : 'Escribe aquí… (p. ej. ¿ya se le pagó a Gaspremia?)'});
   const enviar=async()=>{ const t=inp.value.trim(); if(!t||CHAT.ocupado) return; inp.value=''; CHAT.mensajes.push({rol:'usuario',texto:t}); CHAT.ocupado=true; pinta();
