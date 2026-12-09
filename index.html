@@ -1061,6 +1061,55 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .cn-ley span{display:inline-flex;align-items:center;gap:7px}.cn-ley i{width:12px;height:12px;border-radius:3px;flex:none}
 .cn-ley b{font:600 14px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums;color:var(--fg)}
 /* Pagos de clientes (25-nov-2026): misma tabla de Bancos y Conciliación */
+/* Impuestos y Calendario (9-dic-2026). Misma familia que Bancos y Pagos de clientes: tabla que se abre en su detalle. */
+.im .b-cab,.im .item.b-fila{grid-template-columns:128px minmax(0,1.2fr) minmax(0,1.9fr) 92px minmax(0,.9fr) 176px}
+.im .b-dia b{white-space:nowrap}.im-emp{font-weight:600;min-width:0;overflow-wrap:anywhere}.im .b-est{display:flex;justify-content:flex-end}.im .chip{white-space:nowrap}
+.im .item.b-fila.abierta{background:color-mix(in srgb,var(--mod) 20%,var(--surface))}
+.im .b-det{background:color-mix(in srgb,var(--fg) 9%,var(--surface));gap:12px;padding:12px}
+.im .b-det>div{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:12px 14px;min-width:0}.im .b-det .ln b{white-space:normal;text-align:right;overflow-wrap:anywhere}
+.im-linea{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:12px 14px;margin-bottom:8px;border:1.5px dashed var(--line2);border-radius:var(--r-sm);background:var(--surface2);color:var(--fg);cursor:pointer;text-align:left;font:inherit}
+.im-linea b{font:700 19px/1.25 var(--font-mono);font-stretch:80%;letter-spacing:.04em;overflow-wrap:anywhere}.im-linea:hover{border-color:var(--fg)}
+.im-aviso{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin:8px 0 0;border-radius:var(--r-xs);background:var(--warn-soft);color:var(--warn)}
+.im-res-it{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0 0;border-top:1px solid var(--line)}
+.im-res-it .l{display:flex;flex-direction:column;gap:2px;min-width:0}.im-res-it b{overflow-wrap:anywhere}.im-res-it .chip{white-space:nowrap;flex:none}
+.im-sg{margin-top:22px}#im-singuia .l span{overflow-wrap:anywhere}
+.is-cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px}
+.is-form{flex:3 1 460px;min-width:0;display:flex;flex-direction:column;gap:14px}.is-form>.card{margin-top:0}
+.is-prev{flex:2 1 320px;min-width:0;position:sticky;top:12px}
+.is-prev iframe,.is-prev img{display:block;width:100%;height:min(74vh,820px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}.is-prev img{height:auto}
+.card.is-arch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--fg);box-shadow:none}
+.is-arch-n{display:flex;align-items:center;gap:12px;min-width:0}.is-arch-n div{display:flex;flex-direction:column;min-width:0}.is-arch-n span{overflow-wrap:anywhere}
+.is-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.is-campos .ancho{grid-column:1/-1}
+.is-campos .ro.cifra{font:700 19px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}
+.is-sust{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:var(--r-sm);background:var(--warn-soft);color:var(--warn)}.is-sust b{color:var(--fg)}.is-sust span{overflow-wrap:anywhere}
+.cal-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.cal-nav{display:flex;align-items:center;gap:8px}.cal-nav b{min-width:168px;text-align:center;font:600 17px var(--font-body)}.cal-nav .btn{min-width:44px;min-height:44px;padding:0 12px}
+.cal-total-n{font:700 17px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums;color:var(--fg)}
+.cal-cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px;margin-top:14px}
+.cal-grid-w{flex:4 1 560px;min-width:0;overflow-x:auto}
+.cal-grid{min-width:620px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{font-size:13px;color:var(--muted);padding:0 6px}
+.cal-c{min-height:96px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.cal-c.fuera{background:var(--surface2);border-color:transparent}.cal-c.hoy{border:2px solid var(--fg);padding:4px}
+.cal-c .n{font:500 16px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums;padding:0 2px}.cal-c.hoy .n{font-weight:700}
+.cal-ev{display:block;width:100%;border:0;border-radius:6px;padding:3px 6px;background:var(--surface2);color:var(--fg);font:500 12.5px/1.3 var(--font-body);text-align:left;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.cal-ev.err{background:var(--err-soft);color:var(--err)}.cal-ev.warn{background:var(--warn-soft);color:var(--warn)}.cal-ev.ok{background:var(--ok-soft);color:var(--ok)}
+.cal-ev:focus-visible,.cal-it:focus-visible,.im-linea:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.cal-mas{font-size:12.5px;color:var(--muted);padding:0 6px}
+.cal-sigue{flex:2 1 300px;min-width:0}.cal-sigue h3{margin:0 0 10px;font:600 17px var(--font-body)}
+.cal-l{display:flex;flex-direction:column;gap:8px}
+.cal-it{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);text-align:left;cursor:pointer;font:inherit}
+.cal-it.hoy{border:2px solid var(--fg)}
+.cal-it-d{flex:none;width:58px}.cal-it-d b{display:block;font:700 22px/1 var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}.cal-it-d span{display:block;font-size:13px;color:var(--muted);white-space:nowrap}
+.cal-it-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.cal-it-t>b{display:flex;align-items:flex-start;gap:6px;font-size:15px;font-weight:600;overflow-wrap:anywhere}.cal-it-t>b .ic{margin-top:3px;flex:none}
+.cal-it-n{flex:none;font:700 19px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}
+.cal-mes-l{display:none}
+@media (max-width:760px){
+  #im-singuia .item{flex-wrap:wrap}
+  .im .b-cab{display:none} .im .item.b-fila{grid-template-columns:minmax(0,1fr) auto;row-gap:4px} .im .b-dia{grid-area:1/1} .im .b-est{grid-area:1/2} .im-emp,.im .pc-cli{grid-column:1/3} .im-per{grid-area:4/1;color:var(--muted);font-size:14px} .im .b-fila .r{grid-area:4/2;font-size:19px} .im .b-det{grid-template-columns:minmax(0,1fr)}
+  .is-campos{grid-template-columns:minmax(0,1fr)} .is-prev{display:none}
+  .cal-grid-w,.cal-sigue{display:none} .cal-mes-l{display:flex;flex:1 1 100%} .cal-nav{width:100%} .cal-nav b{min-width:0;flex:1} .cal-it-d{width:46px}
+}
 .pc-cab{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}.pc-cab p{margin:0;max-width:60ch}
 .pc .b-cab,.pc .item.b-fila{grid-template-columns:138px minmax(0,2.6fr) minmax(0,1fr) 196px}.pc .b-dia b{white-space:nowrap}
 .pc-cli{display:flex;flex-direction:column;min-width:0}.pc-cli b{font-weight:600;overflow-wrap:anywhere}.pc-cli .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1578,7 +1627,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.37.0';
+const OM_VERSION='2.38.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3340,15 +3389,17 @@ async function renderAdmin(){
     ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['cortes','cortes','Lista de cortes'],...(dueno?[['claves','candado','Clave dinámica']]:[])]],
     ...(conta?[]:[['descargas','descarga','Descargas']]),
     navTareas(),
+    ['calendario','calendario','Calendario'],   // 9-dic-2026: para todos los perfiles; cada quien ve lo suyo
     ...(conta?[]:[['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],...(dueno?[['lajustes','config','Ajustes']]:[])]]]),
     ['gfacturas','factura','Facturas',[['facturas','facturamas','Agregar factura'],['cfacturas','buscar','Consultar facturas']]],
     ...(conta?[]:[['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],...(dueno?[['lpagos','liga','Ligar pagos']]:[]),['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]]]),
+    ['gimp','impuesto','Impuestos',[['isubir','subir','Subir impuesto'],['ipagar','hoy','Por pagar']]],   // 9-dic-2026: Contabilidad sube la guía; el dueño paga y sube el comprobante
     ['gestados','banco','Estados de cuenta',[['aestado','bancomas','Agregar estado de cuenta'],['estados','buscar','Consultar estados de cuenta']]],
     ...(conta?[]:[['gbancos','banco','Bancos',[['bsubir','bancomas','Subir movimientos'],['befectivo','hoy','Efectivo por día'],['bmovs','buscar','Movimientos'],['bdeposito','depositos','Depósito manual']]]]),
     ['gsat','sat','SAT',[['satcert','candado','Agregar certificado'],['satconsulta','buscar','Consulta de facturas'],['satnuevas','factura','Facturas nuevas'],['sathist','hoy','Historial de solicitudes']]],
     ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['clientes','clientes','Clientes marcados'],...(dueno?[['aceites','aceites','Aceites'],['desp','desp','Despachadores']]:[]),['terminales','pagos','Terminales bancarias'],['ajustes','config','Ajustes avanzados'],...(dueno&&S.config.escanerTickets?[['escaner','camara','Prueba del escáner']]:[])]],
     ['eliminados','anulados','Eliminados y cancelados']]; // 20-nov-2026: todo lo eliminado, cancelado o anulado vive aquí (dueño y Contabilidad), no en las listas de trabajo
-  const titulos={chat:'Asistente', hoy:'Hoy', descargas:'Descargas', tareas:'Mis tareas', elaborar:'Elaborar tarea', avisos:'Avisos al kiosko', cortes:'Lista de cortes', depositos:'Depósitos', eliminados:'Eliminados y cancelados', facturas:'Agregar factura', apago:'Agregar pago', aestado:'Agregar estado de cuenta', cfacturas:'Consultar facturas', pagos:'Pagos', comprobantes:'Comprobantes de pago', pclientes:'Pagos de clientes', pmes:'Pagos del mes', estados:'Consultar estados de cuenta', bsubir:'Subir movimientos', befectivo:'Efectivo por día', bmovs:'Movimientos del banco', bdeposito:'Depósito manual', proveedores:'Lista de proveedores', precios:'Precio de combustibles', clientes:'Clientes marcados', satcert:'SAT · Agregar certificado', satconsulta:'SAT · Consulta de facturas', satnuevas:'SAT · Facturas nuevas', sathist:'SAT · Historial de solicitudes', aceites:'Aceites', desp:'Despachadores', terminales:'Terminales bancarias', ajustes:'Ajustes avanzados'};
+  const titulos={chat:'Asistente', hoy:'Hoy', descargas:'Descargas', tareas:'Mis tareas', elaborar:'Elaborar tarea', avisos:'Avisos al kiosko', calendario:'Calendario', isubir:'Subir impuesto', ipagar:'Impuestos por pagar', cortes:'Lista de cortes', depositos:'Depósitos', eliminados:'Eliminados y cancelados', facturas:'Agregar factura', apago:'Agregar pago', aestado:'Agregar estado de cuenta', cfacturas:'Consultar facturas', pagos:'Pagos', comprobantes:'Comprobantes de pago', pclientes:'Pagos de clientes', pmes:'Pagos del mes', estados:'Consultar estados de cuenta', bsubir:'Subir movimientos', befectivo:'Efectivo por día', bmovs:'Movimientos del banco', bdeposito:'Depósito manual', proveedores:'Lista de proveedores', precios:'Precio de combustibles', clientes:'Clientes marcados', satcert:'SAT · Agregar certificado', satconsulta:'SAT · Consulta de facturas', satnuevas:'SAT · Facturas nuevas', sathist:'SAT · Historial de solicitudes', aceites:'Aceites', desp:'Despachadores', terminales:'Terminales bancarias', ajustes:'Ajustes avanzados'};
   if(dueno) Object.assign(titulos,{ claves:'Clave dinámica', cdia:'Conciliación · Diaria', cacum:'Conciliación · Acumulado', chist:'Conciliación · Histórico', lpagos:'Ligar pagos' });
   if(dueno && S.config.escanerTickets) titulos.escaner='Prueba del escáner'; // escáner de tickets, etapa 1: con el interruptor apagado esta pantalla no existe
   if(S.rol==='dueno' && adminTab==='tareas') adminTab='elaborar'; // al dueño nadie le manda tareas
@@ -3356,15 +3407,15 @@ async function renderAdmin(){
   // Para Contabilidad esas pantallas no existen: aunque algo intente abrirlas (una notificación, una pestaña guardada), cae en el Asistente.
   if(conta) for(const k of ['descargas','pagos','apago','comprobantes','proveedores','pmes','pclientes','bsubir','befectivo','bmovs','bdeposito', ...Object.keys(LOG_TITULOS)]) delete titulos[k];
   if(!titulos[adminTab]) adminTab='chat'; // pestañas que ya no existen (p. ej. guardadas de una versión anterior)
-  const esOficinaTab = ['pagos','apago','aestado','proveedores','facturas','cfacturas','chat','comprobantes','lpagos','pclientes','pmes','estados','bsubir','bmovs','satcert','satconsulta','satnuevas','sathist','eliminados'].includes(adminTab) || !!LOG_PANTALLAS[adminTab];
+  const esOficinaTab = ['pagos','apago','aestado','proveedores','facturas','cfacturas','chat','comprobantes','lpagos','pclientes','pmes','estados','bsubir','bmovs','satcert','satconsulta','satnuevas','sathist','eliminados','calendario','isubir','ipagar'].includes(adminTab) || !!LOG_PANTALLAS[adminTab];
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
-  shell.append(navLateral(items, adminTab, k=>{ adminTab=k; if(k==='bdeposito'){ DEP.vista='lista'; DEP.hoja=null; } if(k==='descargas') DESC.detalle=null; if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='pclientes'){ PC.w=null; PC.abre=null; } if(k==='lpagos'){ LP.mov=null; LP.fs=new Set(); } logAlElegir(k); render(); }, 'central'), main); app.append(shell);
+  shell.append(navLateral(items, adminTab, k=>{ adminTab=k; if(k==='bdeposito'){ DEP.vista='lista'; DEP.hoja=null; } if(k==='descargas') DESC.detalle=null; if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='pclientes'){ PC.w=null; PC.abre=null; } if(k==='lpagos'){ LP.mov=null; LP.fs=new Set(); } if(k==='ipagar') IMP.abre=null; if(k==='isubir' && (!IMP.w || IMP.w.paso==='listo')) IMP.w={paso:'archivo'}; if(k==='calendario') CAL.mes=null; logAlElegir(k); render(); }, 'central'), main); app.append(shell);
   const head=h('div',{}, window.innerWidth<=760? logoModulo('central','movil'):null, esOficinaTab?null:h('p',{class:'eyebrow'},ESTACION), h('h1',{},titulos[adminTab]));
   if(!esOficinaTab && esCentral() && (S.estaciones||[]).length>1){ // Diseño v2: el mismo selector de gasolinera, a la vista en botones (antes lista desplegable).
     const selEst=h('div',{class:'tabs est-filtro',role:'group','aria-label':'Gasolinera'},...S.estaciones.map(e=>h('button',{class:e.id===S.config.estacionId?'on':'','aria-pressed':e.id===S.config.estacionId?'true':'false',onclick:ev=>cambiarGasolinera(e, ev.currentTarget, selEst, head, main)},e.nombre))); head.append(selEst); }
   main.append(head);
   const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await (Object.assign({},LOG_PANTALLAS,{hoy:adminHoy, claves:pantallaClaves, descargas:adminDescargas, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, cortes:adminCortes, depositos:adminDepositos, aceites:adminAceites, desp:adminDesp, terminales:()=>adminConfig('terminales'), ajustes:()=>adminConfig('ajustes'), eliminados:adminEliminados, escaner:adminEscaner, pagos:consultaPagos, pclientes:pagosClientes, lpagos:ligarPagos, pmes:pagosDelMes, apago:agregarPago, aestado:agregarEstado, precios:adminPrecios, clientes:adminClientes, satcert:satCertificados, satconsulta:satConsulta, satnuevas:satNuevas, sathist:satHistorial, proveedores:adminProveedores, facturas:agregarFactura, cfacturas:consultaFacturas, chat:oficinaChat, comprobantes:consultaComprobantes, estados:consultaEstados, bsubir:bancoSubir, befectivo:bancoEfectivo, bmovs:bancoMovs, bdeposito:bancoDeposito, cdia:concDiaria, cacum:concAcumulado, chist:concHistorico}))[adminTab](); }
+  try{ await (Object.assign({},LOG_PANTALLAS,{calendario:pantallaCalendario, isubir:impuestoSubir, ipagar:impuestosPorPagar, hoy:adminHoy, claves:pantallaClaves, descargas:adminDescargas, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, cortes:adminCortes, depositos:adminDepositos, aceites:adminAceites, desp:adminDesp, terminales:()=>adminConfig('terminales'), ajustes:()=>adminConfig('ajustes'), eliminados:adminEliminados, escaner:adminEscaner, pagos:consultaPagos, pclientes:pagosClientes, lpagos:ligarPagos, pmes:pagosDelMes, apago:agregarPago, aestado:agregarEstado, precios:adminPrecios, clientes:adminClientes, satcert:satCertificados, satconsulta:satConsulta, satnuevas:satNuevas, sathist:satHistorial, proveedores:adminProveedores, facturas:agregarFactura, cfacturas:consultaFacturas, chat:oficinaChat, comprobantes:consultaComprobantes, estados:consultaEstados, bsubir:bancoSubir, befectivo:bancoEfectivo, bmovs:bancoMovs, bdeposito:bancoDeposito, cdia:concDiaria, cacum:concAcumulado, chist:concHistorico}))[adminTab](); }
   finally{ app=prev; finEspera(); }
 }
 
@@ -3447,15 +3498,16 @@ async function pantallaClaves(){
 }
 async function renderEncargado(){
   if(!esEncargado()){ go(S.rol==='oficina'?'oficina':esTablero()?'admin':'login'); return; }
-  const items=[['chat','chat','Asistente'],['descargas','descarga','Descargas'],['claves','candado','Clave dinámica'],navTareas()];
-  const titulos={chat:'Asistente', descargas:'Descargas', claves:'Clave dinámica', tareas:'Mis tareas', avisos:'Avisos al kiosko'};
+  const nt=navTareas(); nt[3]=nt[3].concat([['calendario','calendario','Calendario']]);   // 9-dic-2026: el calendario va dentro de Tareas para no cambiarle la barra de abajo del teléfono (con 5 entradas se compacta)
+  const items=[['chat','chat','Asistente'],['descargas','descarga','Descargas'],['claves','candado','Clave dinámica'],nt];
+  const titulos={chat:'Asistente', descargas:'Descargas', claves:'Clave dinámica', tareas:'Mis tareas', avisos:'Avisos al kiosko', calendario:'Calendario'};
   if(!titulos[encTab]) encTab='chat';
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
   // Tocar Descargas siempre lleva a la lista; una descarga a medias queda ahí como "por terminar".
-  shell.append(navLateral(items, encTab, k=>{ encTab=k; if(k==='descargas'){ ENC.vista='lista'; ENC.detalle=null; } if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } render(); }, 'estacion'), main); app.append(shell);
+  shell.append(navLateral(items, encTab, k=>{ encTab=k; if(k==='descargas'){ ENC.vista='lista'; ENC.detalle=null; } if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='calendario') CAL.mes=null; render(); }, 'estacion'), main); app.append(shell);
   main.append(h('div',{}, window.innerWidth<=760? logoModulo('estacion','movil'):null, encTab!=='chat'? h('p',{class:'eyebrow'},ESTACION):null, h('h1',{},titulos[encTab])));
   const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await ({chat:oficinaChat, descargas:encDescargas, claves:pantallaClaves, tareas:pantallaTareas, avisos:pantallaAvisos})[encTab](); } finally{ app=prev; finEspera(); }
+  try{ await ({chat:oficinaChat, descargas:encDescargas, claves:pantallaClaves, tareas:pantallaTareas, avisos:pantallaAvisos, calendario:pantallaCalendario})[encTab](); } finally{ app=prev; finEspera(); }
 }
 function descargaResumen(d){
   const al=d.alertas||[]; const alertas=al.filter(a=>a.nivel==='alerta'), avisos=al.filter(a=>a.nivel!=='alerta');
@@ -3694,6 +3746,7 @@ function pushAbrir(d){ try{ const t=d&&d.tipo; if(!t || !S.usuario) return;
     else if(t==='tarea_hecha' && esTablero()){ adminTab='elaborar'; go('admin'); }
     else if(t==='descarga_enviada' && esTablero()){ DESC.detalle=null; adminTab='descargas'; go('admin'); }
     else if(t==='pago_devuelto' && esTablero()){ PC.datos=null; PC.abre=d.pago||null; PC.per='todo'; adminTab='pclientes'; go('admin'); }
+    else if(t==='impuesto_vence' && esCentral()){ IMP.datos=null; IMP.abre=d.impuesto||null; IMP.emp=''; IMP.tab='porpagar'; adminTab='ipagar'; go('admin'); }
     else if(t==='clave_usada' && S.rol==='dueno'){ (async()=>{ try{ if(d.estacion && d.estacion!==S.config.estacionId && (S.estaciones||[]).some(e=>e.id===d.estacion)){ S.estacionElegida=d.estacion; await cargarConfig(); } }catch(e){} adminTab='claves'; go('admin'); })(); }
   }catch(e){ console.warn('notificaciones', e); } }
 // Celulares del Kiosko: 5 minutos antes de que termine cada turno. Se revisa cada 20 segundos con el reloj del teléfono.
@@ -4309,14 +4362,14 @@ const LOG_TITULOS={ lviajes:'Viajes', lunidades:'Unidades', loperadores:'Operado
 const logAlElegir = k => { if(k==='lviajes'){ LOG.vista='lista'; LOG.viaje=null; } LOG.edita=null; };
 async function renderLogistica(){
   if(!esLogistica()){ go(S.rol==='oficina'?'oficina':S.rol==='encargado'?'encargado':esTablero()?'admin':'login'); return; }
-  const items=[['lviajes','viaje','Viajes'],['tareas','tarea','Mis tareas'],['gcat','catalogo','Catálogos',[['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes']]]];
-  const titulos=Object.assign({tareas:'Mis tareas'}, LOG_TITULOS); delete titulos.lajustes;
+  const items=[['lviajes','viaje','Viajes'],['tareas','tarea','Mis tareas'],['calendario','calendario','Calendario'],['gcat','catalogo','Catálogos',[['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes']]]];
+  const titulos=Object.assign({tareas:'Mis tareas', calendario:'Calendario'}, LOG_TITULOS); delete titulos.lajustes;
   if(!titulos[logTab]) logTab='lviajes';
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
-  shell.append(navLateral(items, logTab, k=>{ logTab=k; logAlElegir(k); if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } render(); }, 'logistica'), main); app.append(shell);
+  shell.append(navLateral(items, logTab, k=>{ logTab=k; logAlElegir(k); if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='calendario') CAL.mes=null; render(); }, 'logistica'), main); app.append(shell);
   main.append(h('div',{}, window.innerWidth<=760? logoModulo('logistica','movil'):null, h('p',{class:'eyebrow'},ESTACION), h('h1',{},titulos[logTab])));
   const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await (logTab==='tareas'? pantallaTareas : LOG_PANTALLAS[logTab])(); } finally{ app=prev; finEspera(); }
+  try{ await (logTab==='tareas'? pantallaTareas : logTab==='calendario'? pantallaCalendario : LOG_PANTALLAS[logTab])(); } finally{ app=prev; finEspera(); }
 }
 
 // ---- TAREAS PARA TODAS LAS RAMAS (16-nov-2026)
@@ -4480,6 +4533,8 @@ async function kioscoAvisos(cont){ if(esApk()) return;
 
 // ---- Iconos de línea minimalistas (stroke, currentColor)
 const ICONS={
+  calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>',
+  impuesto:'<path d="M6 3h9l4 4v14H6V3Z"/><path d="M15 3v4h4"/><path d="M9.5 17.5l5.5-6"/><circle cx="10" cy="12" r="1.1"/><circle cx="14.5" cy="17" r="1.1"/>',
   izq:'<path d="M15 5l-7 7 7 7"/>', der:'<path d="M9 5l7 7-7 7"/>',
   subir:'<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9"/><path d="M4.5 15.5v4h15v-4"/>',
   palomita:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -5111,7 +5166,7 @@ async function adminEscaner(){
 // reciente arriba, para que todo deje rastro sin estorbar. Nada se borra ni se mueve en el servidor: solo cambia dónde se ve.
 // Incluye lo que el dueño borró de verdad (facturas, pagos y estados de cuenta), que solo quedaba en la bitácora.
 const ELI={ datos:null, cat:'', t:0 };
-const ELI_CATS=[['cortes','Cortes'],['descargas','Descargas'],['tareas','Tareas y avisos'],['logistica','Logística'],['facturas','Facturas'],['pagos','Pagos'],['estados','Estados de cuenta'],['bancos','Bancos'],['precios','Precios']];
+const ELI_CATS=[['cortes','Cortes'],['descargas','Descargas'],['tareas','Tareas y avisos'],['logistica','Logística'],['facturas','Facturas'],['pagos','Pagos'],['estados','Estados de cuenta'],['impuestos','Impuestos'],['bancos','Bancos'],['precios','Precios']];
 const ELI_TOPE=50;
 async function eliCargar(){
   const conta=S.rol==='central';   // Contabilidad no ve lo eliminado de Bancos, Pagos, Pagos de clientes, Descargas ni Viajes (8-dic-2026): ni siquiera se le pide al servidor
@@ -5162,6 +5217,17 @@ async function eliCargar(){
   for(const H of hojas){ const r=H.deposito_renglones||[]; const tot=r.reduce((x,y)=>x+Number(y.importe),0);
     pon('bancos','Cancelada', H.cancelada_en, une('Hoja de depósito '+H.folio, cta(H.cuenta_id), fmtMXN(tot)), une(r.length===1? '1 depósito' : r.length+' depósitos', H.creada_por_nombre? 'la hizo '+H.creada_por_nombre : null), quien(H.cancelada_por), H.cancelada_motivo); }
   for(const c of precios) pon('precios','Cancelado', c.cancelado_en, une('Cambio de precio programado', est(c.estacion_id)), une('para '+fmtFecha(fechaMX(c.programado_para))+' '+fmtHora(c.programado_para), Object.entries(c.precios||{}).map(([k,v])=>k+' '+fmtMonto(v)).join(' · '), c.nota), quien(c.cancelado_por), null);
+  // Impuestos (9-dic-2026): guías canceladas o sustituidas y comprobantes anulados. Quien no ve Impuestos no recibe nada del servidor.
+  const [impCan, impNuevas, impComp, impNeg]=await Promise.all([
+    pide(()=>sb.from('impuestos').select('*').in('estado',['cancelado','sustituido']).order('subido_en',{ascending:false}).limit(ELI_TOPE)),
+    pide(()=>sb.from('impuestos').select('sustituye_a, subido_en, subido_por_nombre').not('sustituye_a','is',null).order('subido_en',{ascending:false}).limit(ELI_TOPE)),
+    pide(()=>sb.from('impuestos_comprobantes').select('*').not('anulado_en','is',null).order('anulado_en',{ascending:false}).limit(ELI_TOPE)),
+    pide(()=>sb.from('negocios').select('id, nombre')) ]);
+  const negImp=id=>{ const n=impNeg.find(x=>x.id===id); return n? n.nombre : null; };
+  for(const i of impCan){ const titulo=une('Guía de '+i.nombre, negImp(i.negocio_id), fmtMonto(i.importe)); const det=une(impPeriodo(i.periodo,true), 'pagar antes del '+fmtFecha(i.pagar_antes_de), i.subido_por_nombre? 'la subió '+i.subido_por_nombre : null);
+    if(i.estado==='cancelado') pon('impuestos','Cancelada', i.cancelado_en, titulo, det, i.cancelado_por_nombre||quien(i.cancelado_por), i.cancelado_motivo);
+    else { const n=impNuevas.find(x=>x.sustituye_a===i.id); pon('impuestos','Sustituida', n? n.subido_en : i.subido_en, titulo, det, n? n.subido_por_nombre : null, 'Se subió una guía nueva del mismo impuesto y periodo.'); } }
+  for(const c of impComp) pon('impuestos','Anulado', c.anulado_en, une('Comprobante de pago de impuestos', negImp(c.negocio_id)||c.razon_social, fmtMonto(c.importe)), une(IMP_AUT[c.autoridad], 'pagado el '+fmtFecha(c.fecha_pago), 'línea '+c.linea_captura), c.anulado_por_nombre||quien(c.anulado_por), c.anulado_motivo);
   out.sort((x,y)=>x.cuando<y.cuando?1:x.cuando>y.cuando?-1:0);
   out.tope=[cortes,descargas,tareas,avisos,cargas,hojas,pagos,facturas,viajes,precios,pagosCli].some(l=>l.length>=ELI_TOPE);
   return out;
@@ -5634,8 +5700,8 @@ function bloqueoDatos(w, campos, que){
   const btn=h('button',{class:'btn sm ghost',type:'button'}, ico(w.editando?'candado':'editar'), w.editando?'Dejar como estaba':'Editar');
   const aplicar=()=>{ for(const c of campos) c.set(!w.editando);
     nota.replaceChildren(ico(w.editando?'editar':'candado'), w.editando
-      ? h('span',{style:'color:var(--warn)'},`Estás editando. Si cambias algún dato, ${que==='factura'?'la factura quedará marcada como editada':que==='estado'?'el estado quedará anotado como editado':'el pago quedará marcado como editado'} y se guardará qué cambió.`)
-      : h('span',{},`Datos tomados ${que==='factura'?'del XML / lectura de IA':que==='estado'?'por la IA del estado de cuenta':'por la IA del comprobante'}. Solo confirma; si algo no coincide con el documento, usa Editar.`));
+      ? h('span',{style:'color:var(--warn)'},`Estás editando. Si cambias algún dato, ${que==='factura'?'la factura quedará marcada como editada':que==='estado'?'el estado quedará anotado como editado':que==='impuesto'?'la guía quedará marcada como editada':'el pago quedará marcado como editado'} y se guardará qué cambió.`)
+      : h('span',{},`Datos tomados ${que==='factura'?'del XML / lectura de IA':que==='estado'?'por la IA del estado de cuenta':que==='impuesto'?'por la IA de la guía de pago':'por la IA del comprobante'}. Solo confirma; si algo no coincide con el documento, usa Editar.`));
     btn.replaceChildren(ico(w.editando?'candado':'editar'), w.editando?'Dejar como estaba':'Editar'); };
   btn.addEventListener('click',()=>{ w.editando=!w.editando; if(!w.editando && w.original){ Object.assign(w.form, w.original); for(const c of campos){ if(c.reset) c.reset(); } } aplicar(); });
   aplicar();
@@ -6252,6 +6318,295 @@ async function pcWizard(){
       : p.en_banco? h('p',{class:'pc-ok',id:'pc-res'}, ico('palomita',18), `Ya está en el banco${p.banco_fecha? ': cayó el '+fmtFecha(p.banco_fecha) : ''}.`)
         : h('p',{id:'pc-res',style:'margin:0'}, `Queda avisado. Va a contar cuando aparezca en los movimientos del banco${vence? '; tiene hasta el '+fmtFecha(vence) : ''}.`),
       h('div',{class:'row'}, h('button',{class:'btn primary',id:'pc-otro',onclick:()=>{ PC.w={paso:'archivo'}; render(); }},'Subir otra evidencia'), h('button',{class:'btn ghost',id:'pc-ver',onclick:()=>{ PC.w=null; render(); }},'Ver pagos de clientes'))); }
+}
+
+// ===== IMPUESTOS Y CALENDARIO (9-dic-2026, pedido de Mauricio) =====
+// Contabilidad sube la guía de pago (acuse del SAT, formato del IMSS, formato de impuestos del estado): la IA lee de qué empresa es, qué impuesto,
+// el periodo, cuánto hay que pagar, hasta cuándo sirve la línea de captura y la línea misma; el PDF queda guardado para consulta.
+// El dueño paga en su banco y sube el comprobante sin elegir de qué impuesto es: se liga solo por la línea de captura. Las oficinas no ven Impuestos.
+// Todo pasa por la función del servidor "leer-impuesto" y por la migración 082 (impuestos_lista, calendario, cancelar_impuesto, anular_comprobante_impuesto).
+const IMP={ datos:null, t:0, emp:'', tab:'porpagar', abre:null, w:null, res:null, ocupado:null };
+const IMP_AUT={ sat:'SAT', imss:'IMSS', estatal:'Estatal', otro:'Otro' };
+const IMP_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const impMes = (i,largo) => { const n=IMP_MESES[i]||''; return largo? n.charAt(0).toUpperCase()+n.slice(1) : n.slice(0,3); };
+const impPeriodo = (p,largo) => { const m=/^(\d{4})-(\d{2})$/.exec(p||''); if(!m) return ''; const n=impMes(Number(m[2])-1,largo); return n.charAt(0).toUpperCase()+n.slice(1)+' '+m[1]; };   // «Oct 2026» o «Octubre 2026»
+const impDias = (f,hoy) => Math.round((Date.parse(f+'T00:00:00Z')-Date.parse(hoy+'T00:00:00Z'))/86400000);
+const impFalta = e => !!e && (e.code==='PGRST202' || e.code==='42883' || /impuestos_lista|calendario|schema cache/i.test(String((e.raw&&e.raw.message)||e.message||'')));
+const impFirma = d => JSON.stringify([(d.impuestos||[]).map(x=>[x.id,x.estado,x.dias,x.comprobante&&x.comprobante.banco]), (d.sin_guia||[]).map(x=>x.id)]);
+const impEnPantalla = () => S.screen==='admin' && adminTab==='ipagar';
+function impSinActivar(){ return h('div',{class:'card empty',id:'im-falta'}, h('b',{},'Esta sección todavía no está activada'),
+  h('p',{class:'small',style:'margin:6px auto 0;max-width:56ch'}, S.rol==='dueno'? 'Falta terminar la instalación de Impuestos en el servidor (paso 47). En cuanto esté, aquí aparecen las guías por pagar.' : 'En cuanto Mauricio la active, aquí aparecen las guías de impuestos.')); }
+// Estado de una guía por pagar: color, icono y palabra. La fecha que manda es hasta cuándo sirve la línea de captura.
+function impEstado(dias){ const d=Number(dias);
+  return d<0? ['err','alerta', d===-1? 'Venció ayer' : `Venció hace ${-d} días`] : d===0? ['err','alerta','Vence hoy'] : d===1? ['warn','aviso','Vence mañana'] : d<=5? ['warn','aviso',`Faltan ${d} días`] : ['','hoy',`Faltan ${d} días`]; }
+function impChip(r){
+  if(r.estado==='pagado'){ const rev=((r.comprobante&&r.comprobante.avisos)||[]).length>0; return h('span',{class:'chip '+(rev?'warn':'ok')}, ico(rev?'aviso':'palomita',14), rev? 'Pagado, revisar' : 'Pagado'); }
+  const [cls,ic,txt]=impEstado(r.dias); return h('span',{class:'chip '+cls}, ico(ic,14), txt);
+}
+// Cancelar una guía o anular un comprobante: solo el dueño, con motivo. Nada se borra: queda en Eliminados y cancelados.
+function impMotivo(o){
+  const sheet=h('div',{class:'sheet',onclick:e=>{ if(e.target===sheet) sheet.remove(); }});
+  const motivo=h('input',{type:'text',id:'im-motivo',placeholder:'Motivo (obligatorio): '+o.ejemplo});
+  const btn=h('button',{class:'btn big block',id:'im-confirmar',style:'background:var(--err);color:var(--neon-fg);border-color:var(--err)',disabled:true},o.boton);
+  motivo.addEventListener('input',()=>{ btn.disabled=motivo.value.trim().length<5; });
+  btn.addEventListener('click',async()=>{ btn.disabled=true; btn.textContent='Guardando…';
+    try{ await rpc(o.fn,{p_id:o.id, p_motivo:motivo.value.trim()}); sheet.remove(); IMP.datos=null; IMP.abre=null; CAL.datos=null; toast(o.hecho,5000); render(); }
+    catch(e){ btn.disabled=false; btn.textContent=o.boton; aviso(e.message||e.code,'err',12000,o.fallo); } });
+  sheet.append(h('div',{class:'in stack'}, h('h3',{},o.titulo), h('p',{class:'muted',style:'margin:0'},o.sub), h('p',{class:'small muted',style:'margin:0'},o.nota), motivo, btn, h('button',{class:'btn ghost block',onclick:()=>sheet.remove()},o.no)));
+  document.body.append(sheet);
+}
+// ---- Comprobantes de pago (solo el dueño): uno o varios a la vez; cada uno se lee, se guarda y se liga solo.
+async function impSubirComprobantes(files){
+  if(!files.length || IMP.ocupado) return;
+  if(files.length>10){ aviso('Sube hasta 10 comprobantes a la vez.','err',8000,'Son muchos archivos'); return; }
+  const res=[];
+  for(let i=0;i<files.length;i++){ const f=files[i]; const nombre=f.name||'comprobante';
+    IMP.ocupado=files.length>1? `Leyendo el comprobante ${i+1} de ${files.length}…` : 'Leyendo el comprobante…'; if(impEnPantalla()) render();
+    try{ let blob=f, mime=pcMime(f);
+      // Fotos del teléfono (HEIC o muy pesadas): se pasan a JPG para que la IA las pueda leer. PDF y capturas van tal cual.
+      if(/^image\//.test(mime) && (!/^image\/(jpeg|png|webp)$/.test(mime) || f.size>3*1024*1024)){ const c=await comprimirImagen(f).catch(()=>null); if(c && c!==f){ blob=c; mime='image/jpeg'; } }
+      if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mime)){ res.push({nombre, ok:false, error:'Ese archivo no se puede leer. Tiene que ser el PDF del banco, una captura o una foto.'}); continue; }
+      if(blob.size>8*1024*1024){ res.push({nombre, ok:false, error:'El archivo pasa de 8 MB.'}); continue; }
+      const j=await fnOficina({ accion:'comprobante', archivo_base64:await archivoABase64(blob), mime },'leer-impuesto').catch(e=>({ok:false,sinRespuesta:true,error:e.message}));
+      res.push(Object.assign({}, j, { nombre }, j.ok? null : { error: pcFaltaFuncion(j)? PC_SIN_FUNCION : (j.error||'No se pudo leer el comprobante.') }));
+    }catch(e){ res.push({nombre, ok:false, error:e.message||'No se pudo leer el comprobante.'}); } }
+  IMP.ocupado=null; IMP.res=res; IMP.datos=null; CAL.datos=null;
+  const lig=res.filter(r=>r.ok && r.estado==='ligado'); if(res.length===1 && lig.length===1){ IMP.tab='pagados'; IMP.abre=lig[0].impuesto_id; IMP.emp=''; }   // de uno solo: se abre ya pagado
+  if(impEnPantalla()) render();
+}
+function impResultado(){ const R=IMP.res;
+  const card=h('div',{class:'card stack',id:'im-res',style:'margin-top:12px'}, h('div',{class:'sechead'}, h('h3',{}, R.length===1? 'Comprobante leído' : `${R.length} comprobantes leídos`),
+    h('button',{class:'btn sm ghost',id:'im-res-cerrar',onclick:()=>{ IMP.res=null; render(); }},'Entendido')));
+  for(const r of R){ const L=r.leido||{}; let chip, texto; const pago=L.importe!=null? `${fmtMXN(L.importe)} · pagado el ${fmtFecha(L.fecha_pago)}` : '';
+    if(!r.ok){ chip=h('span',{class:'chip err'}, ico('alerta',14), 'No se guardó'); texto=r.error; }
+    else if(r.estado==='ligado'){ const rev=(r.avisos||[]).length>0; chip=h('span',{class:'chip '+(rev?'warn':'ok')}, ico(rev?'aviso':'palomita',14), rev? 'Pagado, revisar' : 'Pagado'); texto=`${r.impuesto||'Impuesto'} de ${r.empresa||L.empresa||''} · ${pago}`; }
+    else { chip=h('span',{class:'chip warn'}, ico('aviso',14), 'Sin guía'); texto=`${r.empresa||L.empresa||''} · ${pago}. Su guía todavía no está subida: queda esperando y se liga solo cuando llegue.`; }
+    card.append(h('div',{class:'im-res-it','data-res':r.ok? r.estado : 'error'}, h('div',{class:'l'}, h('b',{},r.nombre), h('span',{class:'small muted'},texto), ...((r.ok&&r.avisos)||[]).map(a=>h('span',{class:'small im-aviso'}, a))), chip)); }
+  return card;
+}
+function impDetalle(r, dueno, subir){
+  const ln=(k,v)=> v? h('div',{class:'ln'}, h('span',{},k), h('b',{},String(v))) : null; const dt=r.datos||{}; const c=r.comprobante;
+  const subido=r.subido_en? new Date(r.subido_en).toLocaleString('es-MX',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+  const guia=h('div',{}, h('h4',{},'La guía'));
+  // El dato que se copia y "Copiar" son el mismo botón.
+  add(guia, h('button',{class:'im-linea','data-linea':r.id,title:'Copiar la línea de captura',onclick:ev=>{ ev.stopPropagation(); copiar(r.linea_captura); }}, h('span',{class:'small muted'},'Línea de captura · toca para copiar'), h('b',{},r.linea_captura)),
+    r.estado==='por_pagar' && Number(r.dias)<0? h('p',{class:'pc-mal',style:'margin:0 0 8px'},'Esta línea de captura ya venció. Hay que pedirle a Contabilidad una guía nueva.') : null,
+    (r.conceptos||[]).length>1? r.conceptos.map(x=>ln(x.concepto, x.importe!=null? fmtMXN(x.importe) : '—')) : null,
+    ln('Vencimiento de la obligación', r.vencimiento_obligacion? fmtFechaLarga(r.vencimiento_obligacion) : null), ln('Se presentó', dt.fecha_presentacion? fmtFechaLarga(dt.fecha_presentacion) : null),
+    ln('Número de operación', dt.numero_operacion), ln('Registro patronal', dt.registro_patronal), ln('Folio SUA', dt.folio_sua), ln('Recargos incluidos', Number(dt.recargos)>0? fmtMXN(dt.recargos) : null),
+    h('p',{class:'small muted',style:'margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap'}, `La subió ${r.subido_por||'Contabilidad'}${subido? ' el '+subido : ''}`, r.editada? h('span',{class:'chip edit',title:'Se cambió algún dato a mano antes de guardarla'},'editada') : null, r.sustituye_a? h('span',{class:'chip'},'sustituye a otra guía') : null),
+    h('div',{class:'row',style:'margin-top:12px'},
+      r.archivo_drive_id? h('button',{class:'btn sm ghost','data-guia':r.id,onclick:ev=>{ ev.stopPropagation(); verArchivo(r.archivo_drive_id,{fn:'leer-impuesto',nombre:r.archivo_nombre}); }}, ico('archivo',18),'Ver guía') : null,
+      dueno? h('button',{class:'btn sm ghost danger','data-cancelar':r.id,onclick:ev=>{ ev.stopPropagation(); impMotivo({ fn:'cancelar_impuesto', id:r.id, titulo:'¿Cancelar esta guía?', sub:`${r.nombre} · ${r.empresa} · ${fmtMXN(r.importe)}`,
+        nota:'La guía sale de la lista y del calendario. Si ya tenía comprobante, el comprobante queda como «sin guía». Se anota con tu usuario y el motivo.', ejemplo:'p. ej. se subió por error', boton:'Cancelar la guía', no:'No cancelar', hecho:'Guía cancelada. Queda en Eliminados y cancelados.', fallo:'No se canceló' }); }},'Cancelar guía') : null));   // solo el dueño
+  const pago=h('div',{}, h('h4',{},'El pago'));
+  if(!c) add(pago, h('p',{style:'margin:0;font-weight:600'},'Todavía no se paga'),
+    h('p',{class:'small muted',style:'margin:6px 0 0'}, dueno? 'Cuando lo pagues en el banco, sube el comprobante. No hace falta elegir el impuesto: se reconoce por la línea de captura.' : 'Pasa a Pagados cuando el dueño suba el comprobante del banco.'),
+    dueno? h('div',{class:'row',style:'margin-top:12px'}, h('button',{class:'btn sm','data-comp':r.id,onclick:ev=>{ ev.stopPropagation(); subir(); }}, ico('subir',18),'Subir comprobante')) : null);
+  else add(pago, h('p',{class:'pc-ok'}, ico('palomita',18), `Pagado el ${fmtFecha(c.fecha_pago)}`),
+    (c.avisos||[]).map(a=>h('p',{class:'small im-aviso'}, ico('aviso',16), h('span',{},a))),
+    ln('Importe pagado', fmtMXN(c.importe)), ln('Banco', (c.datos||{}).banco), ln('Número de operación', (c.datos||{}).numero_operacion), ln('Folio', (c.datos||{}).folio),
+    dueno? h('p',{class:'small muted','data-banco':c.banco?'visto':'no',style:'margin:10px 0 0'}, c.banco? `Visto en el banco: el cargo aparece el ${fmtFecha(c.banco)} en los movimientos subidos.` : 'El cargo todavía no aparece en los movimientos del banco que están subidos.') : null,
+    h('div',{class:'row',style:'margin-top:12px'},
+      c.archivo_drive_id? h('button',{class:'btn sm ghost','data-vercomp':c.id,onclick:ev=>{ ev.stopPropagation(); verArchivo(c.archivo_drive_id,{fn:'leer-impuesto',nombre:c.archivo_nombre}); }}, ico('archivo',18),'Ver comprobante') : null,
+      dueno? h('button',{class:'btn sm ghost danger','data-anular':c.id,onclick:ev=>{ ev.stopPropagation(); impMotivo({ fn:'anular_comprobante_impuesto', id:c.id, titulo:'¿Anular este comprobante?', sub:`${r.nombre} · ${r.empresa} · ${fmtMXN(c.importe)}`,
+        nota:'El comprobante deja de contar y el impuesto regresa a Por pagar. Se anota con tu usuario y el motivo.', ejemplo:'p. ej. era de otro impuesto', boton:'Anular el comprobante', no:'No anular', hecho:'Comprobante anulado. El impuesto regresó a Por pagar.', fallo:'No se anuló' }); }},'Anular comprobante') : null));
+  return h('div',{class:'b-det','data-det':r.id}, guia, pago);
+}
+async function impuestosPorPagar(){
+  const cont=h('div',{id:'im'}); app.append(cont);
+  if(!IMP.datos){ cont.append(omEsperando(['Cargando impuestos…','Revisando qué vence primero…']));
+    try{ IMP.datos=(await rpc('impuestos_lista'))||{}; IMP.t=Date.now(); }
+    catch(e){ cont.innerHTML=''; cont.append(impFalta(e)? impSinActivar() : h('div',{class:'card empty'},'No se pudieron cargar los impuestos: '+(e.message||e.code))); return; }
+    if(!cont.isConnected) return; }
+  else if(Date.now()-IMP.t>15000){ const antes=impFirma(IMP.datos); IMP.t=Date.now(); rpc('impuestos_lista').then(n=>{ n=n||{}; const cambio=impFirma(n)!==antes; IMP.datos=n; if(cambio && cont.isConnected) render(); }).catch(()=>{}); }   // sin parpadeo: se pinta lo último visto y se pone al día atrás
+  cont.innerHTML='';
+  const D=IMP.datos, dueno=!!D.puede_pagar; const emps=D.empresas||[]; if(IMP.emp && !emps.some(e=>e.id===IMP.emp)) IMP.emp='';
+  const todos=(D.impuestos||[]).filter(r=>!IMP.emp || r.negocio_id===IMP.emp);
+  const porPagar=todos.filter(r=>r.estado==='por_pagar'), pagados=todos.filter(r=>r.estado==='pagado');
+  if(IMP.abre){ const x=(D.impuestos||[]).find(r=>r.id===IMP.abre); if(x) IMP.tab=x.estado==='pagado'? 'pagados' : 'porpagar'; else IMP.abre=null; }   // p. ej. al llegar desde un aviso o desde el calendario
+  const inp=h('input',{type:'file',accept:'application/pdf,image/*',multiple:'multiple',style:'display:none',id:'im-comp-archivo'});
+  inp.addEventListener('change',()=>{ const fs=Array.from(inp.files||[]); inp.value=''; impSubirComprobantes(fs); });
+  const subir=()=>{ if(!IMP.ocupado) abrirArchivo(inp); };
+  cont.append(h('div',{class:'pc-cab'}, h('p',{class:'small muted'}, dueno? 'Las guías las sube Contabilidad. Cuando pagues una, sube el comprobante del banco: la app reconoce de qué impuesto es por la línea de captura.' : 'Lo que está por pagar y lo que el dueño ya pagó. Las guías se suben en Impuestos ▸ Subir impuesto.'),
+    dueno? h('button',{class:'btn primary',id:'im-subir-comp',disabled:!!IMP.ocupado,onclick:subir}, ico('subir'), 'Subir comprobantes') : null), inp);
+  if(IMP.ocupado) cont.append(h('div',{class:'card',id:'im-ocupado',style:'margin-top:12px'}, omEsperando([IMP.ocupado,'Buscando la línea de captura…','Buscando su guía…'])));
+  if(IMP.res) cont.append(impResultado());
+  if(emps.length>1) cont.append(h('div',{class:'tabs est-filtro',id:'im-emp',role:'group','aria-label':'Empresa',style:'margin-top:14px'},
+    ...[{id:'',nombre:'Todas'}].concat(emps).map(e=>h('button',{class:e.id===IMP.emp?'on':'','aria-pressed':e.id===IMP.emp?'true':'false','data-emp':e.id,onclick:()=>{ IMP.emp=e.id; IMP.abre=null; render(); }},e.nombre))));
+  const suma=l=>l.reduce((a,r)=>a+Number(r.importe),0); const hoyL=porPagar.filter(r=>Number(r.dias)===0), venc=porPagar.filter(r=>Number(r.dias)<0);
+  cont.append(h('div',{class:'tot b-tot',id:'im-tot',style:`margin-top:14px;--n:${venc.length?3:2}`}, bancoDato(`Por pagar · ${porPagar.length}`, fmtMXN(suma(porPagar))), bancoDato(`Vencen hoy · ${hoyL.length}`, fmtMXN(suma(hoyL)), hoyL.length?'neg':''),
+    venc.length? bancoDato(`Línea vencida · ${venc.length}`, fmtMXN(suma(venc)), 'neg') : null));
+  cont.append(h('div',{class:'tabs',id:'im-tabs',role:'tablist',style:'margin-top:16px'}, ...[['porpagar',`Por pagar · ${porPagar.length}`],['pagados',pagados.length? `Pagados · ${pagados.length}` : 'Pagados']].map(([k,l])=>
+    h('button',{role:'tab',class:IMP.tab===k?'on':'','aria-selected':IMP.tab===k?'true':'false','data-tab':k,onclick:()=>{ IMP.tab=k; IMP.abre=null; render(); }},l))));
+  const pag=IMP.tab==='pagados'; const rows=pag? pagados : porPagar;
+  if(!rows.length) cont.append(h('div',{class:'card empty',id:'im-vacio',style:'margin-top:12px'}, h('b',{}, pag? 'Todavía no hay impuestos pagados' : IMP.emp? 'Esta empresa no tiene impuestos por pagar' : 'No hay impuestos por pagar'),
+    h('p',{class:'small',style:'margin:6px auto 0;max-width:56ch'}, pag? 'Un impuesto pasa aquí cuando se sube su comprobante de pago.' : dueno? 'Cuando Contabilidad suba una guía de pago, aparece aquí con su fecha límite.' : 'Sube la guía de pago en Impuestos ▸ Subir impuesto.')));
+  else { const list=h('div',{class:'list b-tabla im',id:'im-lista',style:'margin-top:12px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},pag?'Se pagó':'Pagar antes de'), h('span',{},'Empresa'), h('span',{},'Impuesto'), h('span',{},'Periodo'), h('span',{class:'r'},'Importe'), h('span',{},'')));
+    for(const r of rows){ const abierta=IMP.abre===r.id; const d=Number(r.dias); const f=pag? (r.pagado_en||r.pagar_antes_de) : r.pagar_antes_de; const cerca=!pag && (d===0||d===1);
+      const fila=h('div',{class:'item b-fila'+(abierta?' abierta':''),'data-imp':r.id,'data-estado':r.estado,role:'button',tabindex:'0','aria-expanded':abierta?'true':'false','aria-label':`Ver el detalle de ${r.nombre} de ${r.empresa}`},
+        h('span',{class:'b-dia'}, h('b',{}, cerca? (d===0?'Hoy':'Mañana') : fmtFecha(f)), cerca? h('span',{class:'small muted'},fmtFecha(f)) : null),
+        h('span',{class:'im-emp'}, r.empresa),
+        h('span',{class:'pc-cli'}, h('b',{},r.nombre), h('span',{class:'small muted'},IMP_AUT[r.autoridad]||'')),
+        h('span',{class:'im-per'}, impPeriodo(r.periodo)||'—'),
+        h('span',{class:'r'}, fmtMXN(r.importe)), h('span',{class:'b-est'}, impChip(r)));
+      const alternar=()=>{ IMP.abre=abierta? null : r.id; render(); };
+      fila.addEventListener('click',alternar); fila.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); alternar(); } });
+      list.append(fila); if(abierta) list.append(impDetalle(r, dueno, subir)); }
+    cont.append(list); }
+  // Comprobantes que ya se pagaron y todavía no tienen guía (solo el dueño): esperan y se ligan solos cuando la guía llegue.
+  const empNom=IMP.emp? (emps.find(e=>e.id===IMP.emp)||{}).nombre : null; const sg=(D.sin_guia||[]).filter(c=>!empNom || c.empresa===empNom);
+  if(dueno && !pag && sg.length){ const l=h('div',{class:'list',id:'im-singuia'});
+    for(const c of sg) l.append(h('div',{class:'item clv-it','data-sg':c.id}, h('div',{class:'l'}, h('b',{}, `${c.empresa||c.razon_social||'Empresa sin reconocer'} · ${fmtMXN(c.importe)}`),
+        h('span',{}, `${IMP_AUT[c.autoridad]||'Impuesto'} · pagado el ${fmtFecha(c.fecha_pago)} · línea ${c.linea_captura}`)),
+      h('div',{class:'row',style:'flex:none'}, c.archivo_drive_id? h('button',{class:'btn sm ghost',onclick:()=>verArchivo(c.archivo_drive_id,{fn:'leer-impuesto',nombre:c.archivo_nombre})}, ico('archivo',18),'Ver comprobante') : null,
+      h('button',{class:'btn sm ghost danger',onclick:()=>impMotivo({ fn:'anular_comprobante_impuesto', id:c.id, titulo:'¿Anular este comprobante?', sub:`${c.empresa||c.razon_social||''} · ${fmtMXN(c.importe)} · pagado el ${fmtFecha(c.fecha_pago)}`,
+        nota:'El comprobante deja de contar y ya no espera a su guía. Se anota con tu usuario y el motivo.', ejemplo:'p. ej. no era un impuesto', boton:'Anular el comprobante', no:'No anular', hecho:'Comprobante anulado. Queda en Eliminados y cancelados.', fallo:'No se anuló' })},'Anular'))));
+    cont.append(h('section',{class:'im-sg'}, h('h3',{class:'sec-t'},`Comprobantes sin guía · ${sg.length}`), h('p',{class:'small muted',style:'margin:0 0 10px;max-width:80ch'},'Ya se pagaron, pero su guía todavía no está subida. Se ligan solos en cuanto Contabilidad la suba.'), l)); }
+}
+// ---- Subir impuesto (Contabilidad y el dueño): guía → la IA lee → confirmar → guardar
+async function impLeer(f){
+  const w=IMP.w; if(!f || !w) return;
+  let blob=f, mime=pcMime(f);
+  if(/^image\//.test(mime) && (!/^image\/(jpeg|png|webp)$/.test(mime) || f.size>3*1024*1024)){ const c=await comprimirImagen(f).catch(()=>null); if(c && c!==f){ blob=c; mime='image/jpeg'; } }
+  if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mime)){ aviso('Ese archivo no se puede leer. Tiene que ser el PDF de la guía, una captura de pantalla o una foto.','err',10000,'No se puede leer'); return; }
+  if(blob.size>8*1024*1024){ aviso('El archivo pasa de 8 MB.','err',10000,'Archivo muy pesado'); return; }
+  if(w.url){ try{ URL.revokeObjectURL(w.url); }catch(e){} }
+  let url=null; try{ url=URL.createObjectURL(blob); }catch(e){}
+  Object.assign(w,{ archivo:{ nombre:f.name||'guia', mime, b64:await archivoABase64(blob) }, url, paso:'leyendo', a:null, r:null }); render();
+  const j=await fnOficina({ accion:'leer', archivo_base64:w.archivo.b64, mime },'leer-impuesto').catch(e=>({ok:false,sinRespuesta:true,error:e.message}));
+  if(IMP.w!==w) return;   // se canceló mientras leía
+  if(!j.ok){ w.paso='archivo'; render(); aviso(pcFaltaFuncion(j)? PC_SIN_FUNCION : (j.error||'No se pudo leer la guía.'),'err',15000,'No se pudo leer'); return; }
+  const L=j.leido||{};
+  w.a=j; w.form={ nombre:L.nombre||'', periodo:L.periodo||'', importe:L.importe!=null? String(L.importe) : '', antes:L.pagar_antes_de||'', linea:L.linea_captura||'' };
+  w.original=Object.assign({},w.form); w.sust=null; w.editando=!!j.puede_guardar && (!w.form.nombre || !w.form.importe || !w.form.antes || !w.form.linea);   // lo que la IA no leyó se abre para escribirlo
+  w.paso='confirmar'; render();
+}
+async function impuestoSubir(){
+  if(!IMP.w) IMP.w={paso:'archivo'};
+  const w=IMP.w; const cont=h('div',{id:'is'}); app.append(cont);
+  const inp=h('input',{type:'file',accept:'application/pdf,image/*',style:'display:none',id:'is-archivo'}); inp.addEventListener('change',()=>{ const f=inp.files[0]; inp.value=''; impLeer(f); });
+  cont.append(inp);
+  if(w.paso==='archivo'){ cont.append(h('div',{class:'card stack',id:'is-inicio',style:'max-width:760px'}, h('h3',{},'Guía de pago'),
+      h('p',{class:'muted',style:'margin:0'},'Sube la guía tal como la da el portal: el acuse del SAT con su línea de captura, el formato de pago del IMSS o el formato de impuestos del estado. La app lee de qué empresa es, cuánto hay que pagar y hasta cuándo.'),
+      h('button',{class:'btn primary big block',id:'is-elegir',onclick:()=>abrirArchivo(inp)}, ico('subir'), 'Subir guía de pago'),
+      h('p',{class:'small muted',style:'margin:0'},'PDF, JPG o PNG de hasta 8 MB. Una guía a la vez.'))); return; }
+  if(w.paso==='leyendo'){ cont.append(h('div',{class:'card stack',style:'max-width:760px'}, h('div',{class:'sechead'}, h('h3',{},'Leyendo la guía…'), h('button',{class:'btn sm ghost',id:'is-cancelar',onclick:()=>{ IMP.w={paso:'archivo'}; render(); }},'Cancelar')),
+      omEsperando(['La IA está leyendo '+w.archivo.nombre+'…','Buscando de qué empresa es…','Buscando la línea de captura…','Buscando hasta cuándo se puede pagar…']))); return; }
+  const a=w.a, L=a.leido||{}, f=w.form;
+  if(w.paso==='listo'){ const pagado=!!(w.r&&w.r.pagado);
+    cont.append(h('div',{class:'card stack',id:'is-listo',style:'max-width:760px'}, h('h3',{},'Impuesto guardado'),
+      h('p',{style:'margin:0'}, h('b',{},a.empresa.nombre), ` · ${f.nombre}${f.periodo? ' · '+impPeriodo(f.periodo,true) : ''} · ${fmtMXN(Number(f.importe))}`),
+      pagado? h('p',{class:'pc-ok',id:'is-res'}, ico('palomita',18), 'Su comprobante de pago ya estaba subido: quedó como pagado.')
+            : h('p',{id:'is-res',style:'margin:0'}, `Queda en Impuestos ▸ Por pagar y en el calendario, con fecha límite el ${fmtFechaLarga(f.antes)}. El dueño recibe aviso en su teléfono 5 días antes, 1 día antes y el mismo día.`),
+      h('div',{class:'row'}, h('button',{class:'btn primary',id:'is-otra',onclick:()=>{ IMP.w={paso:'archivo'}; render(); }},'Subir otra guía'), h('button',{class:'btn ghost',id:'is-ver',onclick:()=>{ IMP.w=null; IMP.abre=(w.r&&w.r.id)||null; adminTab='ipagar'; render(); }},'Ver impuestos por pagar')))); return; }
+  // confirmar: lo que leyó la IA va bloqueado; "Editar" lo abre y deja la marca de editada
+  const msg=h('div',{class:'small',id:'is-msg',style:'color:var(--err);min-height:1.3em'});
+  const iNom=h('input',{type:'text',value:f.nombre,placeholder:'p. ej. ISR retenciones por salarios',maxlength:'160'}); iNom.addEventListener('input',()=>f.nombre=iNom.value);
+  const iPer=h('input',{type:'month',value:f.periodo}); iPer.addEventListener('input',()=>f.periodo=iPer.value);
+  const iImp=h('input',{type:'number',step:'0.01',min:'0',inputmode:'decimal',value:f.importe,placeholder:'0.00'}); iImp.addEventListener('input',()=>f.importe=iImp.value);
+  const iAnt=h('input',{type:'date',value:f.antes}); iAnt.addEventListener('input',()=>f.antes=iAnt.value);
+  const iLin=h('input',{type:'text',value:f.linea,placeholder:'Línea de captura',autocapitalize:'characters',spellcheck:'false'}); iLin.addEventListener('input',()=>f.linea=iLin.value);
+  const cN=campoRO('Impuesto',iNom, f.nombre? `${IMP_AUT[L.autoridad]||'Otro'} · ${f.nombre}` : 'No se leyó'), cP=campoRO('Periodo',iPer, impPeriodo(f.periodo,true)||'No se leyó'), cI=campoRO('Importe a pagar',iImp, f.importe!==''? fmtMXN(Number(f.importe)) : 'No se leyó'),
+    cA=campoRO('Pagar antes de',iAnt, f.antes? fmtFechaLarga(f.antes) : 'No se leyó'), cL=campoRO('Línea de captura',iLin, f.linea||'No se leyó');
+  cN.reset=()=>{ iNom.value=f.nombre; }; cP.reset=()=>{ iPer.value=f.periodo; }; cI.reset=()=>{ iImp.value=f.importe; }; cA.reset=()=>{ iAnt.value=f.antes; }; cL.reset=()=>{ iLin.value=f.linea; };
+  cI.ro.classList.add('cifra'); cL.el.classList.add('ancho');
+  const cE=h('label',{class:'f ancho'}, h('span',{class:'l'},'Empresa'), h('div',{class:'ro',id:'is-empresa'}, a.empresa? `${a.empresa.nombre}${a.empresa.rfc? ' · '+a.empresa.rfc : ''}` : 'No se reconoció'));   // sale del RFC de la guía: no se elige ni se edita
+  const bloqueo=bloqueoDatos(w,[cN,cP,cI,cA,cL],'impuesto');
+  const guardar=async b=>{ msg.textContent='';
+    if(!f.nombre.trim()){ msg.textContent='Falta decir qué impuesto es: toca Editar y escríbelo.'; return; }
+    if(!(Number(f.importe)>0)){ msg.textContent='Falta el importe: toca Editar y escríbelo.'; return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f.antes)){ msg.textContent='Falta hasta cuándo se puede pagar: toca Editar y escríbelo.'; return; }
+    if(f.linea.replace(/[^A-Za-z0-9]/g,'').length<10){ msg.textContent='Falta la línea de captura: toca Editar y escríbela.'; return; }
+    if(a.anterior && w.sust==null){ msg.textContent='Contesta primero si esta guía sustituye a la que ya estaba.'; return; }
+    cont.querySelectorAll('button').forEach(x=>x.disabled=true); const txt=b.textContent; b.textContent='Guardando…';
+    const j=await fnOficina({ accion:'guardar', archivo_base64:w.archivo.b64, mime:w.archivo.mime, negocio_id:a.empresa.id, autoridad:L.autoridad, nombre:f.nombre.trim(), periodo:f.periodo||null, importe:Number(f.importe),
+      pagar_antes_de:f.antes, linea_captura:f.linea.trim(), leido:L, sustituye:(a.anterior && w.sust===true)? a.anterior.id : null, no_sustituye:!!a.anterior && w.sust===false },'leer-impuesto').catch(e=>({ok:false,sinRespuesta:true,error:e.message}));
+    if(IMP.w!==w) return;
+    if(j.ok && j.estado==='pregunta_sustitucion'){ a.anterior=j.anterior; w.sust=null; render(); return; }   // alguien subió otra mientras tanto: se pregunta
+    if(!j.ok){ if(j.codigo==='impuesto_duplicado'){ IMP.w={paso:'archivo'}; render(); } else { cont.querySelectorAll('button').forEach(x=>x.disabled=false); b.textContent=txt; }
+      aviso(pcFaltaFuncion(j)? PC_SIN_FUNCION : (j.error||'No se pudo guardar el impuesto.'),'err',15000,'No se guardó'); return; }
+    w.paso='listo'; w.r=j; IMP.datos=null; CAL.datos=null; render(); };
+  let sust=null;
+  if(a.anterior){ const p=a.anterior; const op=(v,t)=>h('button',{class:w.sust===v?'on':'','aria-pressed':w.sust===v?'true':'false','data-sust':String(v),onclick:()=>{ w.sust=v; render(); }},t);
+    sust=h('div',{class:'is-sust',id:'is-sust'}, h('b',{},'Ya hay una guía por pagar de este impuesto y periodo'),
+      h('span',{}, `${fmtMXN(p.importe)} · pagar antes del ${fmtFechaLarga(p.pagar_antes_de)} · línea ${p.linea_captura}`),
+      h('span',{},'¿Esta guía la sustituye?'), h('div',{class:'tabs',role:'group','aria-label':'¿Sustituye a la anterior?'}, op(true,'Sí, la sustituye'), op(false,'No, son dos pagos distintos'))); }
+  const form=h('div',{class:'is-form'},
+    h('section',{class:'card is-arch',id:'is-guia','aria-label':'Guía de pago'}, h('div',{class:'is-arch-n'}, ico('archivo',24), h('div',{}, h('b',{},'Guía de pago'), h('span',{class:'small muted'},w.archivo.nombre))),
+      h('div',{class:'row'}, h('span',{class:'chip ok'}, ico('palomita',14),'Leída'), h('button',{class:'btn sm',id:'is-cambiar',onclick:()=>abrirArchivo(inp)},'Cambiar'))),
+    h('section',{class:'card stack',id:'is-leido','aria-label':'Lo que se leyó de la guía'}, h('h3',{style:'margin:0'},'Lo que se leyó de la guía'),
+      Number(L.confianza??0.5)<0.7? h('p',{class:'small im-aviso',style:'margin:0'}, ico('aviso',16), h('span',{},'Lectura dudosa: revisa bien los datos contra la guía.')) : null,
+      (a.avisos||[]).map(t=>h('p',{class:'small im-aviso','data-aviso':'1',style:'margin:0'}, ico('aviso',16), h('span',{},t))),
+      L.notas? h('p',{class:'small muted',style:'margin:0'},'Nota de la IA: '+L.notas) : null,
+      a.puede_guardar? bloqueo.fila : null,
+      h('div',{class:'is-campos'}, cE, cN.el, cP.el, cI.el, cA.el, cL.el),
+      sust, msg,
+      a.puede_guardar? h('button',{class:'btn primary big block',id:'is-guardar',onclick:e=>guardar(e.currentTarget)},'Guardar impuesto')
+                     : h('p',{class:'pc-mal',id:'is-nose'},'Esta guía no se puede guardar. Sube la de una de las empresas que llevan sus impuestos en OwnManager.')));
+  const prev= w.url && !esApk()? h('aside',{class:'is-prev','aria-label':'Vista de la guía'}, w.archivo.mime==='application/pdf'? h('iframe',{src:w.url+'#toolbar=0&view=FitH',title:'Guía de pago'}) : h('img',{src:w.url,alt:'Guía de pago'})) : null;
+  cont.append(h('div',{class:'is-cols'}, form, prev));
+}
+// ---- Calendario (todos los perfiles): cada quien ve lo suyo, porque el servidor decide. Por ahora: impuestos (dueño y Contabilidad) y tareas con fecha.
+const CAL={ mes:null, filtro:'todo', datos:null, clave:'', t:0 };
+const CAL_DOW=['lun','mar','mié','jue','vie','sáb','dom'];
+const calDow = f => CAL_DOW[(new Date(f+'T00:00:00Z').getUTCDay()+6)%7];
+function calEstado(ev, hoy){ const d=impDias(ev.fecha,hoy);
+  if(ev.tipo==='impuesto'){ if(ev.estado==='pagado') return ['ok','Pagado']; const e=impEstado(d); return d<=5? [e[0], d<0? 'Línea vencida' : e[2]] : null; }
+  if(ev.estado==='aprobada') return ['ok','Aprobada']; if(ev.estado==='hecha') return ['ok','Hecha']; if(ev.estado==='regresada') return ['warn','Regresada'];
+  return d<0? ['err','Atrasada'] : d===0? ['warn','Para hoy'] : null; }
+// Al tocar algo del calendario: a la pantalla donde se atiende.
+function calIr(ev){
+  if(ev.tipo==='impuesto'){ if(!esCentral()) return; IMP.abre=ev.id; IMP.emp=''; IMP.tab=ev.estado==='pagado'? 'pagados' : 'porpagar'; adminTab='ipagar'; render(); return; }
+  TAR.vista='lista'; TAR.t=null;
+  if(S.rol==='encargado') encTab='tareas'; else if(S.rol==='oficina') oficinaTab='tareas'; else if(S.rol==='logistica') logTab='tareas'; else adminTab= S.rol==='dueno'? 'elaborar' : 'tareas';
+  render();
+}
+function calItem(ev, hoy, conMes){ const est=calEstado(ev,hoy); const esHoy=ev.fecha===hoy;
+  return h('button',{class:'cal-it'+(esHoy?' hoy':''),'data-ev':ev.tipo+':'+ev.id,'data-fecha':ev.fecha,onclick:()=>calIr(ev)},
+    h('span',{class:'cal-it-d'}, h('b',{},String(Number(ev.fecha.slice(8)))), h('span',{}, esHoy? 'hoy' : calDow(ev.fecha)+(conMes? ' · '+impMes(Number(ev.fecha.slice(5,7))-1) : ''))),
+    h('span',{class:'cal-it-t'}, h('b',{}, ico(ev.tipo==='impuesto'?'impuesto':'tarea',16), h('span',{},ev.titulo)), ev.quien? h('span',{class:'small muted'},ev.quien) : null, est? h('span',{class:'chip '+est[0]},est[1]) : null),
+    ev.importe!=null? h('span',{class:'cal-it-n'},fmtMXN(ev.importe)) : null);
+}
+async function pantallaCalendario(){
+  const hoy=nowMX().fecha; if(!CAL.mes) CAL.mes=hoy.slice(0,7);
+  const [y,m]=CAL.mes.split('-').map(Number); const ini=CAL.mes+'-01'; const dim=new Date(Date.UTC(y,m,0)).getUTCDate(); const fin=CAL.mes+'-'+String(dim).padStart(2,'0');
+  // Se pide el mes que se ve y, además, lo cercano a hoy (un mes atrás por lo vencido, mes y medio adelante) para "Lo que sigue".
+  const atras=addDays(hoy,-31), adelante=addDays(hoy,45); const desde=ini<atras? ini : atras, hasta=fin>adelante? fin : adelante; const clave=desde+'|'+hasta;
+  const cont=h('div',{id:'cal'}); app.append(cont);
+  const cargar=()=>rpc('calendario',{ p_desde:desde, p_hasta:hasta });
+  if(!CAL.datos || CAL.clave!==clave){ cont.append(omEsperando(['Cargando el calendario…']));
+    try{ CAL.datos=(await cargar())||{}; CAL.clave=clave; CAL.t=Date.now(); }
+    catch(e){ cont.innerHTML=''; cont.append(impFalta(e)? h('div',{class:'card empty',id:'cal-falta'}, h('b',{},'El calendario todavía no está activado'), h('p',{class:'small',style:'margin:6px auto 0;max-width:56ch'}, S.rol==='dueno'? 'Falta terminar la instalación en el servidor (paso 47).' : 'En cuanto Mauricio lo active, aquí aparecen tus fechas.'))
+      : h('div',{class:'card empty'},'No se pudo cargar el calendario: '+(e.message||e.code))); return; }
+    if(!cont.isConnected) return; }
+  else if(Date.now()-CAL.t>15000){ const antes=JSON.stringify(CAL.datos.eventos||[]); CAL.t=Date.now(); cargar().then(n=>{ n=n||{}; const cambio=JSON.stringify(n.eventos||[])!==antes; if(CAL.clave===clave){ CAL.datos=n; if(cambio && cont.isConnected) render(); } }).catch(()=>{}); }
+  cont.innerHTML='';
+  const todos=CAL.datos.eventos||[]; const hayImp=todos.some(e=>e.tipo==='impuesto')||esCentral(); if(!hayImp) CAL.filtro='todo';
+  const evs=todos.filter(e=>CAL.filtro==='todo' || e.tipo===CAL.filtro);
+  const mover=n=>{ const d=new Date(Date.UTC(y,m-1+n,1)); CAL.mes=d.toISOString().slice(0,7); render(); };
+  const nav=h('div',{class:'cal-nav'}, h('button',{class:'btn','aria-label':'Mes anterior',title:'Mes anterior',id:'cal-ant',onclick:()=>mover(-1)},ico('izq')), h('b',{id:'cal-mes'},impMes(m-1,true)+' '+y),
+    h('button',{class:'btn','aria-label':'Mes siguiente',title:'Mes siguiente',id:'cal-sig',onclick:()=>mover(1)},ico('der')),
+    CAL.mes!==hoy.slice(0,7)? h('button',{class:'btn ghost',id:'cal-hoy',onclick:()=>{ CAL.mes=hoy.slice(0,7); render(); }},'Ir a hoy') : null);
+  const fil= hayImp? h('div',{class:'tabs',id:'cal-filtro',role:'group','aria-label':'Qué se ve'}, ...[['todo','Todo'],['impuesto','Impuestos'],['tarea','Tareas']].map(([k,l])=>h('button',{class:CAL.filtro===k?'on':'','aria-pressed':CAL.filtro===k?'true':'false','data-filtro':k,onclick:()=>{ CAL.filtro=k; render(); }},l))) : null;
+  cont.append(h('div',{class:'cal-cab'}, nav, fil));
+  const delMes=evs.filter(e=>e.fecha>=ini && e.fecha<=fin); const porPagarMes=delMes.filter(e=>e.tipo==='impuesto' && e.estado==='por_pagar');
+  if(porPagarMes.length) cont.append(h('p',{class:'small muted',id:'cal-total',style:'margin:12px 0 0'}, `${impMes(m-1,true)} ${y} · `, h('b',{class:'cal-total-n'},fmtMXN(porPagarMes.reduce((a,e)=>a+Number(e.importe),0))), ' en impuestos por pagar'));
+  // Mes en cuadrícula (computadora). La semana empieza en lunes.
+  const grid=h('div',{class:'cal-grid',id:'cal-grid'}, ...CAL_DOW.map(d=>h('div',{class:'cal-dow'},d)));
+  const corr=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7; for(let i=0;i<corr;i++) grid.append(h('div',{class:'cal-c fuera','aria-hidden':'true'}));
+  for(let d=1; d<=dim; d++){ const f=CAL.mes+'-'+String(d).padStart(2,'0'); const del=delMes.filter(e=>e.fecha===f);
+    const c=h('div',{class:'cal-c'+(f===hoy?' hoy':''),'data-dia':f}, h('span',{class:'n'},String(d)));
+    for(const ev of del.slice(0,3)){ const est=calEstado(ev,hoy); c.append(h('button',{class:'cal-ev '+(est? est[0] : ''),'data-ev':ev.tipo+':'+ev.id,title:[ev.titulo, ev.quien, ev.importe!=null? fmtMXN(ev.importe) : null, est&&est[1]].filter(Boolean).join(' · '),onclick:()=>calIr(ev)}, ev.tipo==='impuesto'? `${IMP_AUT[ev.autoridad]||'Impuesto'} · ${ev.quien}` : ev.titulo)); }   // en la casilla: de qué autoridad y de qué empresa; lo demás, al pasar el cursor y en la lista
+    if(del.length>3) c.append(h('span',{class:'cal-mas'},`y ${del.length-3} más`));
+    grid.append(c); }
+  const fuera=(7-((corr+dim)%7))%7; for(let i=0;i<fuera;i++) grid.append(h('div',{class:'cal-c fuera','aria-hidden':'true'}));
+  // Lo que sigue: primero lo vencido que sigue sin pagar o sin hacer; luego lo de hoy en adelante.
+  const abierto=e=> e.tipo==='impuesto'? e.estado==='por_pagar' : (e.estado==='pendiente'||e.estado==='regresada');
+  const sigue=evs.filter(e=> e.fecha>=hoy? (e.estado!=='pagado' && e.estado!=='aprobada') : abierto(e)).slice(0,8);
+  const lSigue=h('div',{class:'cal-l',id:'cal-sigue'}); if(sigue.length) sigue.forEach(e=>lSigue.append(calItem(e,hoy,true))); else lSigue.append(h('div',{class:'card empty'},'No hay nada pendiente en las próximas semanas.'));
+  const lMes=h('div',{class:'cal-l cal-mes-l',id:'cal-mes-l'}); if(delMes.length) delMes.forEach(e=>lMes.append(calItem(e,hoy,false))); else lMes.append(h('div',{class:'card empty'},'No hay nada este mes.'));
+  cont.append(h('div',{class:'cal-cols'}, h('div',{class:'cal-grid-w'}, grid), h('section',{class:'cal-sigue'}, h('h3',{},'Lo que sigue'), lSigue), lMes));
 }
 
 // ---- Consulta · Comprobantes (archivos de pagos y facturas, por mes) y Estados de cuenta
@@ -7479,17 +7834,18 @@ async function renderOficina(){
   const items=[['chat','chat','Asistente'],
     ['cortes','cortes','Cortes',[['hoy','hoy','Hoy']]],
     navTareas(),
+    ['calendario','calendario','Calendario'],
     ['gfacturas','factura','Facturas',[['facturas','facturamas','Agregar factura'],['cfacturas','buscar','Consultar facturas']]],
     ['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]],
     ['gestados','banco','Estados de cuenta',[['estados','buscar','Consultar estados de cuenta']]], // los estados de cuenta los sube Central (regla del servidor)
     ['gbancos','banco','Bancos',[['bdeposito','depositos','Depósito manual']]]]; // 19-nov-2026: la oficina registra la hoja antes de ir al banco; los movimientos del banco no los ve
-  const titulos={chat:'Asistente', hoy:'Hoy', tareas:'Mis tareas', elaborar:'Elaborar tarea', avisos:'Avisos al kiosko', facturas:'Agregar factura', apago:'Agregar pago', cfacturas:'Consultar facturas', pagos:'Pagos', comprobantes:'Comprobantes de pago', pclientes:'Pagos de clientes', pmes:'Pagos del mes', estados:'Consultar estados de cuenta', proveedores:'Lista de proveedores', bdeposito:'Depósito manual'};
+  const titulos={chat:'Asistente', hoy:'Hoy', tareas:'Mis tareas', elaborar:'Elaborar tarea', avisos:'Avisos al kiosko', calendario:'Calendario', facturas:'Agregar factura', apago:'Agregar pago', cfacturas:'Consultar facturas', pagos:'Pagos', comprobantes:'Comprobantes de pago', pclientes:'Pagos de clientes', pmes:'Pagos del mes', estados:'Consultar estados de cuenta', proveedores:'Lista de proveedores', bdeposito:'Depósito manual'};
   if(!titulos[oficinaTab]) oficinaTab='chat';
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
-  shell.append(navLateral(items, oficinaTab, k=>{ oficinaTab=k; if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='bdeposito'){ DEP.vista='lista'; DEP.hoja=null; } if(k==='pclientes'){ PC.w=null; PC.abre=null; } render(); }, 'oficina'), main); app.append(shell);
+  shell.append(navLateral(items, oficinaTab, k=>{ oficinaTab=k; if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='bdeposito'){ DEP.vista='lista'; DEP.hoja=null; } if(k==='pclientes'){ PC.w=null; PC.abre=null; } if(k==='calendario') CAL.mes=null; render(); }, 'oficina'), main); app.append(shell);
   main.append(h('div',{}, window.innerWidth<=760? logoModulo('oficina','movil'):null, (oficinaTab==='hoy'||oficinaTab==='tareas'||oficinaTab==='elaborar'||oficinaTab==='avisos')? h('p',{class:'eyebrow'},ESTACION):null, h('h1',{},titulos[oficinaTab])));
   const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await ({chat:oficinaChat, hoy:adminHoy, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, facturas:agregarFactura, apago:agregarPago, cfacturas:consultaFacturas, pagos:consultaPagos, pclientes:pagosClientes, pmes:pagosDelMes, comprobantes:consultaComprobantes, estados:consultaEstados, proveedores:adminProveedores, bdeposito:bancoDeposito})[oficinaTab](); } finally{ app=prev; finEspera(); }
+  try{ await ({chat:oficinaChat, hoy:adminHoy, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, calendario:pantallaCalendario, facturas:agregarFactura, apago:agregarPago, cfacturas:consultaFacturas, pagos:consultaPagos, pclientes:pagosClientes, pmes:pagosDelMes, comprobantes:consultaComprobantes, estados:consultaEstados, proveedores:adminProveedores, bdeposito:bancoDeposito})[oficinaTab](); } finally{ app=prev; finEspera(); }
 }
 
 // Carga de marca para listas y esperas de IA: la gota se llena mientras rotan frases cortas.
@@ -7728,7 +8084,7 @@ async function revisarVersion(){
 }
 setTimeout(revisarVersion, 2500); setInterval(revisarVersion, 5*60*1000);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') revisarVersion(); });
-if(/[?&]om_test=1\b/.test(location.search)) window.__om={ S, omLoader, renderFotosListas, leerConIA, render, generarPDF, generarPDFNoche, cortesDeLaNoche, botonPDFNoche, sb, rpc, corteDesdeServidor, cortesTablero, adminHoy, adminCortes, verCorte, pdfDelCorte, concCalcular, concTiposDe, CONC, fmtFecha, omEsperaPantalla, pcEstado, PC, omSinPistas, aviso, pushAbrir, LP, lpSugerir, lpCombos }; // solo para la prueba de humo
+if(/[?&]om_test=1\b/.test(location.search)) window.__om={ S, omLoader, renderFotosListas, leerConIA, render, generarPDF, generarPDFNoche, cortesDeLaNoche, botonPDFNoche, sb, rpc, corteDesdeServidor, cortesTablero, adminHoy, adminCortes, verCorte, pdfDelCorte, concCalcular, concTiposDe, CONC, fmtFecha, omEsperaPantalla, pcEstado, PC, omSinPistas, aviso, pushAbrir, LP, lpSugerir, lpCombos, IMP, CAL, impEstado, calEstado }; // solo para la prueba de humo
 boot();
 })();
 </script>
