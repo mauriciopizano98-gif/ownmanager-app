@@ -1089,10 +1089,12 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .cal-grid-w{flex:4 1 560px;min-width:0;overflow-x:auto}
 .cal-grid{min-width:620px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-dow{font-size:13px;color:var(--muted);padding:0 6px}
-.cal-c{min-height:96px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.cal-c{min-height:96px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px;transition:background-color .18s var(--ease-out),border-color .18s var(--ease-out)}
 .cal-c.fuera{background:var(--surface2);border-color:transparent}.cal-c.hoy{border:2px solid var(--fg);padding:4px}
 .cal-c .n{font:500 16px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums;padding:0 2px}.cal-c.hoy .n{font-weight:700}
-.cal-ev{display:block;width:100%;border:0;border-radius:6px;padding:3px 6px;background:var(--surface2);color:var(--fg);font:500 12.5px/1.3 var(--font-body);text-align:left;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.cal-ev{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:6px;padding:3px 6px;background:var(--surface2);color:var(--fg);font:500 12.5px/1.3 var(--font-body);text-align:left;cursor:pointer}
+.cal-ev .t{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.cal-ev .n{display:none;flex:none;font:700 13.5px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}
 .cal-ev.err{background:var(--err-soft);color:var(--err)}.cal-ev.warn{background:var(--warn-soft);color:var(--warn)}.cal-ev.ok{background:var(--ok-soft);color:var(--ok)}
 .cal-ev:focus-visible,.cal-it:focus-visible,.im-linea:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .cal-mas{font-size:12.5px;color:var(--muted);padding:0 6px}
@@ -1104,6 +1106,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .cal-it-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.cal-it-t>b{display:flex;align-items:flex-start;gap:6px;font-size:15px;font-weight:600;overflow-wrap:anywhere}.cal-it-t>b .ic{margin-top:3px;flex:none}
 .cal-it-n{flex:none;font:700 19px var(--font-mono);font-stretch:80%;font-variant-numeric:tabular-nums}
 .cal-mes-l{display:none}
+/* 2.38.1 (pedido de Mauricio, 9-dic-2026): en computadora el calendario usa el ancho de la pantalla, y la fecha se ilumina un poco al pasar el cursor. El teléfono queda igual. */
+@media (hover:hover){
+  .cal-c:not(.fuera):hover{background:color-mix(in srgb,var(--mod) 12%,var(--surface));border-color:color-mix(in srgb,var(--mod) 60%,var(--line))}
+  .cal-c.hoy:not(.fuera):hover{border-color:var(--fg)}
+  .cal-c:not(.fuera):hover .n{font-weight:700}
+}
+@media (prefers-reduced-motion:reduce){.cal-c{transition:none}}
+@media (min-width:1200px){ body[data-om-nav] .om-main.cal-ancho{max-width:1760px} }
+@media (min-width:1500px){
+  .cal-grid-w{flex:1 1 700px} .cal-sigue{flex:0 1 380px}
+  .cal-grid{gap:8px} .cal-c{min-height:128px;padding:7px;gap:5px} .cal-c.hoy{padding:6px} .cal-c .n{font-size:18px}
+  .cal-dow{font-size:14px} .cal-ev{font-size:13.5px;padding:5px 8px} .cal-mas{font-size:13.5px}
+}
+@media (min-width:1900px){ .cal-ev .n{display:block} }
 @media (max-width:760px){
   #im-singuia .item{flex-wrap:wrap}
   .im .b-cab{display:none} .im .item.b-fila{grid-template-columns:minmax(0,1fr) auto;row-gap:4px} .im .b-dia{grid-area:1/1} .im .b-est{grid-area:1/2} .im-emp,.im .pc-cli{grid-column:1/3} .im-per{grid-area:4/1;color:var(--muted);font-size:14px} .im .b-fila .r{grid-area:4/2;font-size:19px} .im .b-det{grid-template-columns:minmax(0,1fr)}
@@ -1627,7 +1643,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.38.0';
+const OM_VERSION='2.38.1';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -6573,7 +6589,7 @@ async function pantallaCalendario(){
   const [y,m]=CAL.mes.split('-').map(Number); const ini=CAL.mes+'-01'; const dim=new Date(Date.UTC(y,m,0)).getUTCDate(); const fin=CAL.mes+'-'+String(dim).padStart(2,'0');
   // Se pide el mes que se ve y, además, lo cercano a hoy (un mes atrás por lo vencido, mes y medio adelante) para "Lo que sigue".
   const atras=addDays(hoy,-31), adelante=addDays(hoy,45); const desde=ini<atras? ini : atras, hasta=fin>adelante? fin : adelante; const clave=desde+'|'+hasta;
-  const cont=h('div',{id:'cal'}); app.append(cont);
+  const cont=h('div',{id:'cal'}); app.classList.add('cal-ancho'); app.append(cont);   // en computadora, a todo el ancho (2.38.1)
   const cargar=()=>rpc('calendario',{ p_desde:desde, p_hasta:hasta });
   if(!CAL.datos || CAL.clave!==clave){ cont.append(omEsperando(['Cargando el calendario…']));
     try{ CAL.datos=(await cargar())||{}; CAL.clave=clave; CAL.t=Date.now(); }
@@ -6597,7 +6613,7 @@ async function pantallaCalendario(){
   const corr=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7; for(let i=0;i<corr;i++) grid.append(h('div',{class:'cal-c fuera','aria-hidden':'true'}));
   for(let d=1; d<=dim; d++){ const f=CAL.mes+'-'+String(d).padStart(2,'0'); const del=delMes.filter(e=>e.fecha===f);
     const c=h('div',{class:'cal-c'+(f===hoy?' hoy':''),'data-dia':f}, h('span',{class:'n'},String(d)));
-    for(const ev of del.slice(0,3)){ const est=calEstado(ev,hoy); c.append(h('button',{class:'cal-ev '+(est? est[0] : ''),'data-ev':ev.tipo+':'+ev.id,title:[ev.titulo, ev.quien, ev.importe!=null? fmtMXN(ev.importe) : null, est&&est[1]].filter(Boolean).join(' · '),onclick:()=>calIr(ev)}, ev.tipo==='impuesto'? `${IMP_AUT[ev.autoridad]||'Impuesto'} · ${ev.quien}` : ev.titulo)); }   // en la casilla: de qué autoridad y de qué empresa; lo demás, al pasar el cursor y en la lista
+    for(const ev of del.slice(0,3)){ const est=calEstado(ev,hoy); c.append(h('button',{class:'cal-ev '+(est? est[0] : ''),'data-ev':ev.tipo+':'+ev.id,title:[ev.titulo, ev.quien, ev.importe!=null? fmtMXN(ev.importe) : null, est&&est[1]].filter(Boolean).join(' · '),onclick:()=>calIr(ev)}, h('span',{class:'t'}, ev.tipo==='impuesto'? `${IMP_AUT[ev.autoridad]||'Impuesto'} · ${ev.quien}` : ev.titulo), ev.importe!=null? h('span',{class:'n'},fmtMXN(ev.importe)) : null)); }   // en la casilla: de qué autoridad y de qué empresa; lo demás, al pasar el cursor y en la lista
     if(del.length>3) c.append(h('span',{class:'cal-mas'},`y ${del.length-3} más`));
     grid.append(c); }
   const fuera=(7-((corr+dim)%7))%7; for(let i=0;i<fuera;i++) grid.append(h('div',{class:'cal-c fuera','aria-hidden':'true'}));
