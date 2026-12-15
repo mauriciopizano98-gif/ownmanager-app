@@ -989,6 +989,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);bord
 .om-main>.cab-acc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:end}
 .om-main>.cab-acc>*{grid-column:1}
 .om-main>.cab-acc>.btn{grid-column:2;grid-row:1/span 4;align-self:end;margin:0 0 4px;white-space:nowrap}
+.om-main>.cab-acc>.menu-pest{grid-column:2;grid-row:1/span 4;align-self:end;margin:0 0 4px;flex-wrap:nowrap}
+.om-main>.menu-cab>.est-filtro{justify-self:start}
+.tabs.menu-pest{display:inline-flex;gap:2px;padding:4px;background:var(--surface);border:1.5px solid var(--line2);border-radius:var(--r)}
+.tabs.menu-pest button{border:0;background:transparent;border-radius:10px;padding:8px 14px;min-height:40px;font:600 14.5px var(--font-body);color:var(--fg);cursor:pointer}
+.tabs.menu-pest button.on{background:var(--sel-bg);color:var(--sel-fg)}
+.menu-volver{display:inline-flex;margin:0 0 8px}
+@media (max-width:760px){ .om-main>.menu-cab.cab-acc{grid-template-columns:minmax(0,1fr)} .om-main>.menu-cab.cab-acc>#menu-agregar,.om-main>.menu-cab.cab-acc>.menu-pest{grid-column:1;grid-row:auto;justify-self:start;margin:10px 0 8px} }   /* en teléfono van debajo del título; los botones de crear que ya existían (Nuevo viaje, Nueva hoja…) quedan como estaban */
 /* Periodo (mes): las dos flechas juntas, con el nombre en medio y ancho fijo para que no brinquen al cambiar de mes. Igual que el día en Central › Hoy. */
 .per-nav{display:flex;align-items:center;gap:10px;margin-top:18px}
 .per-nav b{font:600 16px var(--font-body);white-space:nowrap;min-width:17ch;text-align:center}
@@ -1643,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.38.1';
+const OM_VERSION='2.39.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3394,29 +3401,63 @@ function omEsperaPantalla(main){
   obs.observe(main,{childList:true});
   return ()=>{ clearTimeout(t); obs.disconnect(); if(l) l.remove(); };
 }
+// ---- Menú del dueño (15-dic-2026). Lo que antes eran opciones sueltas ahora vive dentro de otra:
+// MENU_PADRE: bajo qué opción del menú queda marcada cada pantalla que ya no tiene opción propia.
+// MENU_PESTANAS: familias que comparten una sola opción y se cambian con pestañas en el renglón del título.
+// MENU_AGREGAR: el botón de crear de cada lista (renglón del título, a la derecha) y a qué pantalla lleva; va en lima solo donde la pantalla no tiene ya
+// su propio botón lima (Pagos del mes tiene «Entregar cierre»; Impuestos, «Subir comprobantes»). MENU_VOLVER: el regreso desde esa pantalla.
+const MENU_PADRE={ chist:'cdia', bsubir:'bmovs', aestado:'estados', satconsulta:'satnuevas', sathist:'satnuevas', apago:'pmes', isubir:'ipagar' };
+const MENU_PESTANAS=[ [['cdia','Diaria'],['chist','Histórico']], [['satnuevas','Llegaron'],['satconsulta','Pedir un periodo'],['sathist','Solicitudes']] ];
+const MENU_AGREGAR={ bmovs:['bsubir','Subir movimientos',true], estados:['aestado','Agregar estado de cuenta',true], pmes:['apago','Agregar pago',false], ipagar:['isubir','Subir impuesto',false] };
+const MENU_VOLVER={ bsubir:['bmovs','Movimientos'], aestado:['estados','Estados de cuenta'], apago:['pmes','Pagos del mes'], isubir:['ipagar','Impuestos'] };
+function menuCabecera(head, tab, elegir){
+  const fam=MENU_PESTANAS.find(f=>f.some(x=>x[0]===tab));
+  if(fam) accionTitulo(h('div',{class:'tabs menu-pest',id:'menu-pest',role:'group','aria-label':'Vista'}, ...fam.map(([k,l])=>h('button',{class:k===tab?'on':'','data-tab':k,'aria-pressed':k===tab?'true':'false',onclick:()=>{ if(k!==tab) elegir(k); }},l))));
+  const ag=MENU_AGREGAR[tab];
+  if(fam||ag) head.classList.add('menu-cab');
+  if(ag) accionTitulo(h('button',{class:ag[2]?'btn primary':'btn',id:'menu-agregar',onclick:()=>elegir(ag[0])},ag[1]));
+  const v=MENU_VOLVER[tab];
+  if(v){ const t=head.querySelector('h1'); head.insertBefore(h('button',{class:'btn sm ghost menu-volver',id:'menu-volver',onclick:()=>elegir(v[0])},'‹ '+v[1]), t); }
+}
 async function renderAdmin(){
   if(!esTablero()){ go('login'); return; }
-  // Menú por grupos (orden de Mauricio, 12-nov-2026): cada grupo se queda abierto hasta que él lo cierra.
+  // Menú por grupos. El del dueño lo ordenó Mauricio el 15-dic-2026: primero el control del día, luego el dinero, la fletera, la organización
+  // y al final los ajustes. Las pantallas de captura ya no son opciones del menú: se abren con el botón del título de su lista (MENU_AGREGAR).
   const dueno=S.rol==='dueno';
   // Contabilidad (rol central) no lleva Descargas, Logística, Pagos ni Bancos (decisión de Mauricio, 8-dic-2026). No es solo el menú: el servidor le niega esos datos (migración 081).
   const conta=S.rol==='central';
-  const items=[['chat','chat','Asistente'],
-    ...(dueno?[['gconc','concilia','Conciliación',[['cdia','hoy','Diaria'],['cacum','acumulado','Acumulado'],['chist','historico','Histórico']]]]:[]),   // 25-nov-2026: la herramienta principal del dueño
-    ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['cortes','cortes','Lista de cortes'],...(dueno?[['claves','candado','Clave dinámica']]:[])]],
+  const tareasDueno=()=>{ const nt=navTareas(); nt[3]=nt[3].filter(x=>x[0]==='elaborar').concat(nt[3].filter(x=>x[0]!=='elaborar')); return nt; };
+  const items= dueno ? [['chat','chat','Asistente'],
+    ['cdia','concilia','Conciliación'],   // la herramienta principal del dueño: entra directo; Diaria e Histórico son pestañas
+    ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['claves','candado','Clave dinámica']]],
+    ['descargas','descarga','Descargas'],
+    ['gbancos','banco','Bancos',[['bmovs','buscar','Movimientos'],['befectivo','hoy','Efectivo por día'],['bdeposito','depositos','Depósito manual'],['estados','archivo','Estados de cuenta']]],
+    ['gfacturas','factura','Facturas',[['facturas','facturamas','Agregar factura'],['satnuevas','sat','Facturas del SAT']]],
+    ['gpagos','pagos','Pagos',[['pmes','acumulado','Pagos del mes'],['lpagos','liga','Ligar pagos'],['comprobantes','comprobantes','Comprobantes de pago']]],
+    ['gcli','clientes','Clientes',[['pclientes','pagos','Pagos de clientes'],['clientes','clientes','Clientes marcados']]],
+    ['ipagar','impuesto','Impuestos'],
+    ['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],['lajustes','config','Ajustes']]],
+    tareasDueno(),
+    ['calendario','calendario','Calendario'],
+    ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['desp','desp','Despachadores'],['aceites','aceites','Aceites'],['terminales','pagos','Terminales bancarias'],['proveedores','proveedores','Proveedores'],['satcert','candado','Certificados del SAT'],['ajustes','config','Ajustes avanzados'],...(S.config.escanerTickets?[['escaner','camara','Prueba del escáner']]:[])]],
+    ['eliminados','anulados','Eliminados y cancelados']]   // 20-nov-2026: todo lo eliminado, cancelado o anulado vive aquí, no en las listas de trabajo
+  : [['chat','chat','Asistente'],
+    ['cortes','cortes','Cortes',[['hoy','hoy','Hoy'],['cortes','cortes','Lista de cortes']]],
     ...(conta?[]:[['descargas','descarga','Descargas']]),
     navTareas(),
     ['calendario','calendario','Calendario'],   // 9-dic-2026: para todos los perfiles; cada quien ve lo suyo
-    ...(conta?[]:[['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],...(dueno?[['lajustes','config','Ajustes']]:[])]]]),
+    ...(conta?[]:[['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes']]]]),
     ['gfacturas','factura','Facturas',[['facturas','facturamas','Agregar factura'],['cfacturas','buscar','Consultar facturas']]],
-    ...(conta?[]:[['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],...(dueno?[['lpagos','liga','Ligar pagos']]:[]),['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]]]),
+    ...(conta?[]:[['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]]]),
     ['gimp','impuesto','Impuestos',[['isubir','subir','Subir impuesto'],['ipagar','hoy','Por pagar']]],   // 9-dic-2026: Contabilidad sube la guía; el dueño paga y sube el comprobante
     ['gestados','banco','Estados de cuenta',[['aestado','bancomas','Agregar estado de cuenta'],['estados','buscar','Consultar estados de cuenta']]],
     ...(conta?[]:[['gbancos','banco','Bancos',[['bsubir','bancomas','Subir movimientos'],['befectivo','hoy','Efectivo por día'],['bmovs','buscar','Movimientos'],['bdeposito','depositos','Depósito manual']]]]),
     ['gsat','sat','SAT',[['satcert','candado','Agregar certificado'],['satconsulta','buscar','Consulta de facturas'],['satnuevas','factura','Facturas nuevas'],['sathist','hoy','Historial de solicitudes']]],
-    ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['clientes','clientes','Clientes marcados'],...(dueno?[['aceites','aceites','Aceites'],['desp','desp','Despachadores']]:[]),['terminales','pagos','Terminales bancarias'],['ajustes','config','Ajustes avanzados'],...(dueno&&S.config.escanerTickets?[['escaner','camara','Prueba del escáner']]:[])]],
-    ['eliminados','anulados','Eliminados y cancelados']]; // 20-nov-2026: todo lo eliminado, cancelado o anulado vive aquí (dueño y Contabilidad), no en las listas de trabajo
+    ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['clientes','clientes','Clientes marcados'],['terminales','pagos','Terminales bancarias'],['ajustes','config','Ajustes avanzados']]],
+    ['eliminados','anulados','Eliminados y cancelados']]; // dueño y Contabilidad
   const titulos={chat:'Asistente', hoy:'Hoy', descargas:'Descargas', tareas:'Mis tareas', elaborar:'Elaborar tarea', avisos:'Avisos al kiosko', calendario:'Calendario', isubir:'Subir impuesto', ipagar:'Impuestos por pagar', cortes:'Lista de cortes', depositos:'Depósitos', eliminados:'Eliminados y cancelados', facturas:'Agregar factura', apago:'Agregar pago', aestado:'Agregar estado de cuenta', cfacturas:'Consultar facturas', pagos:'Pagos', comprobantes:'Comprobantes de pago', pclientes:'Pagos de clientes', pmes:'Pagos del mes', estados:'Consultar estados de cuenta', bsubir:'Subir movimientos', befectivo:'Efectivo por día', bmovs:'Movimientos del banco', bdeposito:'Depósito manual', proveedores:'Lista de proveedores', precios:'Precio de combustibles', clientes:'Clientes marcados', satcert:'SAT · Agregar certificado', satconsulta:'SAT · Consulta de facturas', satnuevas:'SAT · Facturas nuevas', sathist:'SAT · Historial de solicitudes', aceites:'Aceites', desp:'Despachadores', terminales:'Terminales bancarias', ajustes:'Ajustes avanzados'};
-  if(dueno) Object.assign(titulos,{ claves:'Clave dinámica', cdia:'Conciliación · Diaria', cacum:'Conciliación · Acumulado', chist:'Conciliación · Histórico', lpagos:'Ligar pagos' });
+  if(dueno){ Object.assign(titulos,{ claves:'Clave dinámica', cdia:'Conciliación', chist:'Conciliación', lpagos:'Ligar pagos', ipagar:'Impuestos', estados:'Estados de cuenta', satcert:'Certificados del SAT', satnuevas:'Facturas del SAT', satconsulta:'Facturas del SAT', sathist:'Facturas del SAT', proveedores:'Proveedores' });
+    for(const k of ['cortes','cfacturas']) delete titulos[k]; }   // 15-dic-2026: Lista de cortes y Consultar facturas salieron de su menú; la lista de proveedores pasó de Pagos a Configuración
   if(dueno && S.config.escanerTickets) titulos.escaner='Prueba del escáner'; // escáner de tickets, etapa 1: con el interruptor apagado esta pantalla no existe
   if(S.rol==='dueno' && adminTab==='tareas') adminTab='elaborar'; // al dueño nadie le manda tareas
   Object.assign(titulos, LOG_TITULOS); if(!dueno) delete titulos.lajustes;
@@ -3425,13 +3466,14 @@ async function renderAdmin(){
   if(!titulos[adminTab]) adminTab='chat'; // pestañas que ya no existen (p. ej. guardadas de una versión anterior)
   const esOficinaTab = ['pagos','apago','aestado','proveedores','facturas','cfacturas','chat','comprobantes','lpagos','pclientes','pmes','estados','bsubir','bmovs','satcert','satconsulta','satnuevas','sathist','eliminados','calendario','isubir','ipagar'].includes(adminTab) || !!LOG_PANTALLAS[adminTab];
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
-  shell.append(navLateral(items, adminTab, k=>{ adminTab=k; if(k==='bdeposito'){ DEP.vista='lista'; DEP.hoja=null; } if(k==='descargas') DESC.detalle=null; if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='pclientes'){ PC.w=null; PC.abre=null; } if(k==='lpagos'){ LP.mov=null; LP.fs=new Set(); } if(k==='ipagar') IMP.abre=null; if(k==='isubir' && (!IMP.w || IMP.w.paso==='listo')) IMP.w={paso:'archivo'}; if(k==='calendario') CAL.mes=null; logAlElegir(k); render(); }, 'central'), main); app.append(shell);
+  const elegir=k=>{ adminTab=k; if(k==='bdeposito'){ DEP.vista='lista'; DEP.hoja=null; } if(k==='descargas') DESC.detalle=null; if(k==='tareas'){ TAR.vista='lista'; TAR.t=null; } if(k==='pclientes'){ PC.w=null; PC.abre=null; } if(k==='lpagos'){ LP.mov=null; LP.fs=new Set(); } if(k==='ipagar') IMP.abre=null; if(k==='isubir' && (!IMP.w || IMP.w.paso==='listo')) IMP.w={paso:'archivo'}; if(k==='calendario') CAL.mes=null; logAlElegir(k); render(); };
+  shell.append(navLateral(items, dueno? (MENU_PADRE[adminTab]||adminTab) : adminTab, elegir, 'central'), main); app.append(shell);
   const head=h('div',{}, window.innerWidth<=760? logoModulo('central','movil'):null, esOficinaTab?null:h('p',{class:'eyebrow'},ESTACION), h('h1',{},titulos[adminTab]));
   if(!esOficinaTab && esCentral() && (S.estaciones||[]).length>1){ // Diseño v2: el mismo selector de gasolinera, a la vista en botones (antes lista desplegable).
     const selEst=h('div',{class:'tabs est-filtro',role:'group','aria-label':'Gasolinera'},...S.estaciones.map(e=>h('button',{class:e.id===S.config.estacionId?'on':'','aria-pressed':e.id===S.config.estacionId?'true':'false',onclick:ev=>cambiarGasolinera(e, ev.currentTarget, selEst, head, main)},e.nombre))); head.append(selEst); }
   main.append(head);
-  const prev=app; app=main; const finEspera=omEsperaPantalla(main);
-  try{ await (Object.assign({},LOG_PANTALLAS,{calendario:pantallaCalendario, isubir:impuestoSubir, ipagar:impuestosPorPagar, hoy:adminHoy, claves:pantallaClaves, descargas:adminDescargas, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, cortes:adminCortes, depositos:adminDepositos, aceites:adminAceites, desp:adminDesp, terminales:()=>adminConfig('terminales'), ajustes:()=>adminConfig('ajustes'), eliminados:adminEliminados, escaner:adminEscaner, pagos:consultaPagos, pclientes:pagosClientes, lpagos:ligarPagos, pmes:pagosDelMes, apago:agregarPago, aestado:agregarEstado, precios:adminPrecios, clientes:adminClientes, satcert:satCertificados, satconsulta:satConsulta, satnuevas:satNuevas, sathist:satHistorial, proveedores:adminProveedores, facturas:agregarFactura, cfacturas:consultaFacturas, chat:oficinaChat, comprobantes:consultaComprobantes, estados:consultaEstados, bsubir:bancoSubir, befectivo:bancoEfectivo, bmovs:bancoMovs, bdeposito:bancoDeposito, cdia:concDiaria, cacum:concAcumulado, chist:concHistorico}))[adminTab](); }
+  const prev=app; app=main; if(dueno) menuCabecera(head, adminTab, elegir); const finEspera=omEsperaPantalla(main);
+  try{ await (Object.assign({},LOG_PANTALLAS,{calendario:pantallaCalendario, isubir:impuestoSubir, ipagar:impuestosPorPagar, hoy:adminHoy, claves:pantallaClaves, descargas:adminDescargas, tareas:pantallaTareas, elaborar:pantallaElaborar, avisos:pantallaAvisos, cortes:adminCortes, depositos:adminDepositos, aceites:adminAceites, desp:adminDesp, terminales:()=>adminConfig('terminales'), ajustes:()=>adminConfig('ajustes'), eliminados:adminEliminados, escaner:adminEscaner, pagos:consultaPagos, pclientes:pagosClientes, lpagos:ligarPagos, pmes:pagosDelMes, apago:agregarPago, aestado:agregarEstado, precios:adminPrecios, clientes:adminClientes, satcert:satCertificados, satconsulta:satConsulta, satnuevas:satNuevas, sathist:satHistorial, proveedores:adminProveedores, facturas:agregarFactura, cfacturas:consultaFacturas, chat:oficinaChat, comprobantes:consultaComprobantes, estados:consultaEstados, bsubir:bancoSubir, befectivo:bancoEfectivo, bmovs:bancoMovs, bdeposito:bancoDeposito, cdia:concDiaria, chist:concHistorico}))[adminTab](); }
   finally{ app=prev; finEspera(); }
 }
 
@@ -4811,7 +4853,7 @@ function confirmarAnulacion(c){
   ];
   const check=()=>{ btn.disabled=!(motivo.value.trim().length>=4 && palabra.value.trim().toUpperCase()==='ANULAR'); };
   motivo.addEventListener('input',check); palabra.addEventListener('input',check);
-  btn.addEventListener('click', async ()=>{ btn.disabled=true; btn.textContent='Anulando…'; try{ await rpc('anular_corte',{p_corte:c.id, p_motivo:motivo.value.trim()}); sheet.remove(); toast('Corte anulado. La isla ya se puede volver a capturar.',5000); adminTab='cortes'; render(); }catch(e){ toast('No se pudo anular: '+(e.message||e.code),6000); btn.disabled=false; btn.textContent='Anular definitivamente'; } });
+  btn.addEventListener('click', async ()=>{ btn.disabled=true; btn.textContent='Anulando…'; try{ await rpc('anular_corte',{p_corte:c.id, p_motivo:motivo.value.trim()}); sheet.remove(); toast('Corte anulado. La isla ya se puede volver a capturar.',5000); adminTab='hoy'; render(); }catch(e){ toast('No se pudo anular: '+(e.message||e.code),6000); btn.disabled=false; btn.textContent='Anular definitivamente'; } });
   sheet.append(h('div',{class:'in stack'}, h('h3',{},'¿Anular este corte?'), h('ul',{class:'small',style:'margin:0;padding-left:18px;color:var(--muted)'},...efectos.map(t=>h('li',{style:'margin:4px 0'},t))), motivo, palabra, btn, h('button',{class:'btn ghost block',onclick:()=>sheet.remove()},'Cancelar')));
   document.body.append(sheet); motivo.focus();
 }
@@ -5352,7 +5394,11 @@ async function adminPrecios(){
   pintarHist();
 }
 // ---- Enlace con el SAT (Descarga Masiva con la e.firma de cada empresa). Las llaves viven solo como secretos del servidor.
-// ---- SAT (cuatro pantallas: Agregar certificado · Consulta de facturas · Facturas nuevas · Historial de solicitudes)
+// Después de agregar una factura: el dueño la sigue en Pagos del mes (su menú ya no tiene Consultar facturas, 15-dic-2026); los demás, en Consultar facturas.
+function faVerFacturas(){ FA.wizard={paso:'archivos'}; if(S.rol==='oficina') oficinaTab='cfacturas'; else adminTab= S.rol==='dueno'? 'pmes' : 'cfacturas'; render(); }
+// ---- SAT (cuatro pantallas: Agregar certificado · Consulta de facturas · Facturas nuevas · Historial de solicitudes).
+// En el menú del dueño (15-dic-2026) el certificado está en Configuración y las otras tres son pestañas de Facturas ▸ Facturas del SAT; los textos que mandan de una a otra lo dicen según quién entra.
+const satDonde={ cert:()=> S.rol==='dueno'? 'Configuración → Certificados del SAT' : 'SAT → Agregar certificado', pedir:()=> S.rol==='dueno'? 'la pestaña Pedir un periodo' : 'Consulta de facturas', hist:()=> S.rol==='dueno'? 'la pestaña Solicitudes' : 'Historial de solicitudes', trabajar:()=> S.rol==='dueno'? 'Pagos → Pagos del mes' : 'Facturas → Consultar facturas' };
 const SATV={ negocio:'' }; // filtros que se recuerdan entre pantallas
 const satFmtF = iso => iso ? new Date(iso).toLocaleString('es-MX',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}) : '—';
 const satFmtD = d => d ? new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}) : '—';
@@ -5430,7 +5476,7 @@ async function satConsulta(){
   const box=h('div',{class:'stack'}); app.append(box);
   const d=await satCargar(box); if(!d) return; const {negocios,porId}=d;
   const conLlaves=negocios.filter(n=>n.llaves);
-  if(!conLlaves.length){ box.append(h('div',{class:'card empty'}, h('b',{},'Ninguna empresa tiene e.firma'), 'Primero súbela en SAT → Agregar certificado.')); return; }
+  if(!conLlaves.length){ box.append(h('div',{class:'card empty'}, h('b',{},'Ninguna empresa tiene e.firma'), 'Primero súbela en '+satDonde.cert()+'.')); return; }
   const hoy=nowMX().fecha;
   const sel=satSelectorEmpresa(conLlaves,false,()=>pintaEstado());
   const desde=h('input',{type:'date',value:addDays(hoy,-7),max:hoy}), hasta=h('input',{type:'date',value:hoy,max:hoy});
@@ -5441,7 +5487,7 @@ async function satConsulta(){
       if(!di||!df){ toast('Elige las dos fechas.'); return; } if(di>df){ toast('La fecha inicial no puede ser después de la final.'); return; }
       b.dataset.ocupado=''; b.disabled=true; msg.textContent=`Pidiendo al SAT las facturas de ${n.nombre} del ${satFmtD(di)} al ${satFmtD(df)}…`;
       try{ const j=await fnOficina({accion:'solicitar',negocio_id:n.id,desde:di,hasta:df},'sat-descarga');
-        if(j.ok){ aviso(`El SAT aceptó la solicitud ${j.id_solicitud} de ${n.nombre} (${satFmtD(di)} → ${satFmtD(df)}). Tarda de minutos a horas; cada 20 minutos se revisa y se descarga sola. Síguela en Historial de solicitudes.`,'ok',15000,'Solicitud enviada al SAT'); msg.textContent=''; }
+        if(j.ok){ aviso(`El SAT aceptó la solicitud ${j.id_solicitud} de ${n.nombre} (${satFmtD(di)} → ${satFmtD(df)}). Tarda de minutos a horas; cada 20 minutos se revisa y se descarga sola. Síguela en ${satDonde.hist()}.`,'ok',15000,'Solicitud enviada al SAT'); msg.textContent=''; }
         else msg.textContent='✕ '+(j.error||j.mensaje||'No se pudo'); }
       catch(e){ msg.textContent='✕ '+e.message; } b.disabled=false; }},'Pedir al SAT');
   box.append(h('div',{class:'card stack'},
@@ -5459,7 +5505,7 @@ async function satNuevas(){
   const selEmp=satSelectorEmpresa(negocios,true,()=>pinta());
   const tot=negocios.reduce((a,n)=>{ const r=porId[n.id]||{}; a.n+=r.registradas_30d||0; a.y+=r.ya_registradas_30d||0; a.e+=r.errores_30d||0; return a; },{n:0,y:0,e:0});
   box.append(h('div',{class:'card stack'}, h('div',{class:'sechead'}, h('label',{class:'f',style:'margin:0'},h('span',{class:'l'},'Empresa'),selEmp), h('span',{class:'chip'},`Últimos 30 días: ${tot.n} nuevas · ${tot.y} ya estaban · ${tot.e} con error`)),
-    h('p',{class:'small muted'},'Cada factura que llega del SAT queda registrada como factura de proveedor a nombre de "OwnManager SAT"; aquí se ve la llegada. Para trabajarlas (pagarlas, ligar comprobantes) usa Facturas → Consultar facturas.')), lista);
+    h('p',{class:'small muted'},'Cada factura que llega del SAT queda registrada como factura de proveedor a nombre de "OwnManager SAT"; aquí se ve la llegada. Para trabajarlas (pagarlas, ligar comprobantes) usa '+satDonde.trabajar()+'.')), lista);
   async function pinta(){ lista.innerHTML=''; const espera=omEsperando(['Buscando facturas del SAT…','Casi listo…']); lista.append(espera);
     try{ let q=sb.from('sat_cfdis').select('uuid, emisor_nombre, emisor_rfc, fecha, total, serie, folio, resultado, detalle, creado_en, negocios(nombre)').order('creado_en',{ascending:false}).limit(150); if(SATV.negocio) q=q.eq('negocio_id',SATV.negocio); const cf=await sel(q); espera.remove();
       if(!cf.length){ lista.append(h('div',{class:'card empty'}, h('b',{},'Todavía no ha llegado ninguna factura del SAT'), 'En cuanto el SAT entregue un paquete, aquí aparecen.')); return; }
@@ -5484,7 +5530,7 @@ async function satHistorial(){
   const lista=h('div',{class:'stack'}); box.append(h('div',{class:'row between'}, h('label',{class:'f',style:'margin:0'},h('span',{class:'l'},'Empresa'),satSelectorEmpresa(negocios,true,()=>pinta()))), lista);
   async function pinta(){ lista.innerHTML=''; const espera=omEsperando(['Cargando solicitudes…']); lista.append(espera);
     try{ let q=sb.from('sat_solicitudes').select('id, negocio_id, id_solicitud, fecha_inicial, fecha_final, estado, numero_cfdis, mensaje, error, creada_en, negocios(nombre)').order('creada_en',{ascending:false}).limit(60); if(SATV.negocio) q=q.eq('negocio_id',SATV.negocio); const sols=await sel(q); espera.remove();
-      if(!sols.length){ lista.append(h('div',{class:'card empty'}, h('b',{},'Sin solicitudes todavía'), 'Pide un periodo en Consulta de facturas o activa la empresa en Agregar certificado.')); return; }
+      if(!sols.length){ lista.append(h('div',{class:'card empty'}, h('b',{},'Sin solicitudes todavía'), 'Pide un periodo en '+satDonde.pedir()+' o activa la empresa en '+(S.rol==='dueno'? satDonde.cert() : 'Agregar certificado')+'.')); return; }
       const t=h('div',{class:'card stack'}, h('h3',{},'Solicitudes al SAT'));
       for(const x of sols){ const term=/termin|listo|descarg|proces/i.test(x.estado||''); const err=!!x.error||/rechaz|error|venc/i.test(x.estado||'');
         t.append(h('div',{class:'item',style:'cursor:default'}, h('div',{class:'l'}, h('b',{},`${x.negocios?x.negocios.nombre:''} · ${satFmtD(x.fecha_inicial)} → ${satFmtD(x.fecha_final)}`), h('div',{class:'small muted'},`Pedida ${satFmtF(x.creada_en)}${x.id_solicitud?' · '+x.id_solicitud:''}${x.numero_cfdis!=null?' · '+x.numero_cfdis+' CFDI':''}${x.error?' · '+x.error:(x.mensaje?' · '+x.mensaje:'')}`)), h('span',{class:'chip '+(err?'warn':term?'ok':'')},x.estado||'—'))); }
@@ -7194,7 +7240,7 @@ async function bancoSubir(){
       if(!w.cuentaId){ aviso('Elige de qué cuenta es el archivo.','err'); return; }
       w.paso='guardando'; render();
       // mientras sigue el símbolo de carga se pone al día lo que cambia al guardar (la cuenta de Banorte queda ligada, la marca de hoy, los últimos archivos)
-      try{ w.resultado=await rpc('registrar_movimientos_banco',{ p_cuenta:w.cuentaId, p_formato:L.formato, p_filas:L.filas, p_archivo:w.archivo.nombre, p_sha256:w.archivo.sha, p_numero:L.numero||null }); w.paso='listo'; BAN.cargas=null;
+      try{ w.resultado=await rpc('registrar_movimientos_banco',{ p_cuenta:w.cuentaId, p_formato:L.formato, p_filas:L.filas, p_archivo:w.archivo.nombre, p_sha256:w.archivo.sha, p_numero:L.numero||null }); w.paso='listo'; BAN.cargas=null; BAN.cuenta=w.cuentaId;
         await Promise.all([bancoCuentas(true).catch(()=>{}), bancoDiaHoy(true)]); }
       catch(e){ w.paso='confirmar'; await bancoDiaHoy(true); render(); aviso(e.message||e.code,'err',16000,'No se guardó nada'); return; }
       render(); };
@@ -7296,7 +7342,7 @@ function bancoEliminarCarga(g, c){
 function bancoMesNav(id){ const ir=d=>()=>{ BAN.mes=logMesMas(BAN.mes,d); BAN.dia=null; render(); };
   return h('div',{class:'per-nav'}, h('button',{class:'btn sm',id:id+'-ant',title:'Mes anterior','aria-label':'Mes anterior',onclick:ir(-1)},'‹'), h('b',{id:id+'-mes'},logMes(BAN.mes)), h('button',{class:'btn sm',id:id+'-sig',title:'Mes siguiente','aria-label':'Mes siguiente',onclick:ir(1)},'›')); }
 const bancoDato = (k,val,cls) => h('div',{}, h('span',{class:'small muted'},k), h('b',{class:cls||''},val));
-function bancoVacio(titulo, texto, conBoton){ return h('div',{class:'card empty'}, h('b',{},titulo), h('p',{class:'small',style:'margin:6px auto 0;max-width:52ch'},texto), conBoton? h('button',{class:'btn primary',style:'margin-top:14px',onclick:()=>{ BAN.w=null; adminTab='bsubir'; render(); }},'Subir movimientos') : null); }
+function bancoVacio(titulo, texto, conBoton){ return h('div',{class:'card empty'}, h('b',{},titulo), h('p',{class:'small',style:'margin:6px auto 0;max-width:52ch'},texto), (conBoton && !(S.rol==='dueno' && adminTab==='bmovs'))? h('button',{class:'btn primary',style:'margin-top:14px',onclick:()=>{ BAN.w=null; adminTab='bsubir'; render(); }},'Subir movimientos') : null); }
 
 // ---- Movimientos conciliados (28-nov-2026). Cada movimiento del banco dice si ya está conciliado y con qué.
 // El servidor (banco_conciliado) dice el estado; aquí solo se pinta. Sin esa función instalada, la pantalla queda como antes.
@@ -7475,7 +7521,7 @@ async function bancoEfectivo(){
 // ---- CONCILIACIÓN (25-nov-2026). La herramienta del dueño: por día, lo que marcó el dispensario contra lo que cayó en bancos.
 // Cada peso del dispensario termina en: efectivo en el banco, tarjetas en el banco, clientes marcados (declarado por el despachador),
 // en camino (todavía dentro de su plazo o falta subir el banco) o sin explicar. "Sin explicar" es la medida de la fuga.
-// Tres vistas del mismo cálculo: Diaria (un día con su desglose), Acumulado (lo que va del mes) e Histórico (otro mes o fechas específicas).
+// Dos vistas del mismo cálculo: Diaria (un día con su desglose) e Histórico (un mes, también el que va corriendo, o fechas específicas). Acumulado se retiró el 15-dic-2026.
 // Lo calcula la app con lo ya guardado (cortes enviados y movimientos del banco); no escribe nada.
 const CONC={ dia:null, mes:null, modo:'mes', del:'', al:'', abre:null, cache:{} };
 const CONC_PLAZO={ efectivo:3, tarjetas:4 };   // días que puede tardar en verse en el banco. Efectivo: 3 en todas las estaciones (decisión de Mauricio, 25-nov-2026: depósito en ventanilla mínimo lunes, miércoles y viernes). Tarjetas: fin de semana largo
@@ -7602,7 +7648,7 @@ function concHasta(datos, id){
   const p=[]; if(datos.ultimoEf) p.push('efectivo hasta el '+fmtFecha(datos.ultimoEf)); if(datos.ultimoTj) p.push('tarjetas hasta el '+fmtFecha(datos.ultimoTj));
   return h('p',{class:'small muted',id,style:'margin:10px 0 0'}, p.length? 'Banco subido: '+p.join(' · ')+`. Por acreditar es dinero que ya se declaró en los cortes y todavía no se ve en el banco: efectivo en mano que falta depositar, depósitos sin acreditar y tarjetas que el banco aún no paga. Tiene plazo: efectivo, ${concPlazoEf(datos)} días; tarjetas, ${CONC_PLAZO.tarjetas} días. Lo que se vence sin caer cuenta como merma.` : 'Todavía no hay movimientos del banco de esta estación: todo lo declarado aparece como por acreditar.');
 }
-// La tabla por día de Acumulado e Histórico. Tocar un día lo abre en Diaria.
+// La tabla por día de Histórico. Tocar un día lo abre en Diaria.
 function concTabla(res, id){
   const list=h('div',{class:'list b-tabla cn',id,style:'margin-top:14px'}, h('div',{class:'b-cab','aria-hidden':'true'}, h('span',{},'Día'), h('span',{class:'r'},'Corte mecánico'), h('span',{class:'r'},'Acreditado'), h('span',{class:'r'},'Por acreditar'), h('span',{class:'r'},'Clientes'), h('span',{class:'r'},'Merma'), h('span',{class:'r'},'Acumulada'), h('span',{},'')));
   const pesos=(n,l,apagado)=>h('span',{class:'r'+(apagado?' nada':''),'data-l':l}, n==null? '—' : fmtMXN(n));
@@ -7617,15 +7663,7 @@ function concTabla(res, id){
   return list;
 }
 function concSinNada(res, texto){ return (!res.T.cortes && !res.T.banco)? h('div',{style:'margin-top:14px'}, bancoVacio('No hay cortes ni depósitos en este periodo', texto)) : null; }
-// Conciliación ▸ Acumulado: lo que va del mes.
-async function concAcumulado(){
-  const hoy=nowMX().fecha, mes=concMesDe(hoy), ini=mes+'-01', fin=logMesMas(mes,1)+'-01';
-  const cont=h('div',{}); app.append(cont); const datos=await concTraer(cont, ini, fin); if(!datos) return;
-  const res=concCalcular(Object.assign({ ini, fin, hoy, tolCorte:S.config.toleranciaPesos??50, tipos:concTiposDe(S.config.clientesMarcados) }, datos));
-  cont.append(h('p',{class:'cn-per',id:'ca-per'}, h('b',{},logMes(mes)), h('span',{class:'small muted'}, res.tope? `del 1 al ${Number(res.tope.slice(8))}` : '')), concTotales(res.T,'ca-tot'), concHasta(datos,'ca-hasta'));
-  cont.append(concSinNada(res,'Cuando haya cortes enviados de este mes, aquí aparece cada día con su corte mecánico y lo acreditado en bancos.') || concTabla(res,'ca-lista'));
-}
-// Conciliación ▸ Histórico: otro mes, o fechas específicas (hasta 92 días).
+// Conciliación ▸ Histórico: por mes (llega hasta el mes en curso, que es lo que antes enseñaba Acumulado) o fechas específicas (hasta 92 días).
 async function concHistorico(){
   const hoy=nowMX().fecha; if(!CONC.mes) CONC.mes=logMesMas(concMesDe(hoy),-1);
   const cont=h('div',{}); app.append(cont);
@@ -8042,11 +8080,11 @@ async function renderWizardFactura(fijo){
   }
   if(w.paso==='listo'){ const r=w.resultado;
     if(r.adjuntado){ add(card, h('div',{class:'sechead'}, h('h3',{},'PDF guardado'), cerrar), h('p',{class:'muted'},`${r.proveedor} → ${r.negocio}`),
-      h('div',{class:'row'}, h('button',{class:'btn primary',onclick:()=>{ FA.wizard={paso:'archivos'}; render(); }},'Agregar otra'), h('button',{class:'btn ghost',onclick:()=>{ FA.wizard={paso:'archivos'}; if(S.rol==='oficina') oficinaTab='cfacturas'; else adminTab='cfacturas'; render(); }},'Ver facturas'))); return; }
+      h('div',{class:'row'}, h('button',{class:'btn primary',onclick:()=>{ FA.wizard={paso:'archivos'}; render(); }},'Agregar otra'), h('button',{class:'btn ghost',onclick:faVerFacturas}, S.rol==='dueno'? 'Ver Pagos del mes' : 'Ver facturas'))); return; }
     add(card, h('div',{class:'sechead'}, h('h3',{},'✅ Factura registrada'), cerrar), h('p',{class:'muted'},`${r.proveedor} → ${r.negocio}`), h('p',{class:'small muted'},'Archivo en Drive: '+r.archivo),
       r.pago_ligado? h('p',{class:'small',style:'color:var(--ok)'},'Se ligó sola al pago del '+fmtFecha(r.pago_ligado)+'.'):bloqueConcepto(r,true),
       r.pago_ligado||r.referencia_especial||!r.concepto_pago? null : h('p',{class:'small muted'},'Escribe ese concepto en la transferencia; así el comprobante se liga solo a esta factura.'),
-      h('div',{class:'row'}, r.drive? h('a',{class:'btn ghost',href:r.drive,target:'_blank',rel:'noopener'},'Abrir en Drive'):null, h('button',{class:'btn primary',onclick:()=>{ FA.wizard={paso:'archivos'}; render(); }},'Agregar otra'), h('button',{class:'btn ghost',onclick:()=>{ FA.wizard={paso:'archivos'}; if(S.rol==='oficina') oficinaTab='cfacturas'; else adminTab='cfacturas'; render(); }},'Ver facturas'))); }
+      h('div',{class:'row'}, r.drive? h('a',{class:'btn ghost',href:r.drive,target:'_blank',rel:'noopener'},'Abrir en Drive'):null, h('button',{class:'btn primary',onclick:()=>{ FA.wizard={paso:'archivos'}; render(); }},'Agregar otra'), h('button',{class:'btn ghost',onclick:faVerFacturas}, S.rol==='dueno'? 'Ver Pagos del mes' : 'Ver facturas'))); }
 }
 
 // La rueda del mouse no debe cambiar valores numéricos (al girar sobre un campo con foco, se quita el foco)
