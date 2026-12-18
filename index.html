@@ -1650,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.39.1';
+const OM_VERSION='2.40.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3852,7 +3852,9 @@ async function logCargar(){ const [cfg, unidades, operadores, clientes] = await 
   let documentos=[], tipos=[]; try{ tipos=await sel(sb.from('log_tipos_documento').select('*').order('orden')); documentos=await sel(sb.from('log_documentos').select('*').eq('actual',true).order('creado_en',{ascending:false})); }catch(e){}
   // Tipos de documento retirados del producto: para la app están fuera aunque la base todavía los tenga activos (no se piden, no se enseñan y no salen en Ajustes).
   for(const t of tipos) if(LOG_TIPOS_RETIRADOS.includes(t.clave)){ t.activo=false; t.retirado=true; }
-  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas, documentos, tipos }; }
+  // Expediente del operador (migración 084): su catálogo de documentos y los documentos vigentes de cada operador. Sin la migración quedan vacíos y Operadores sigue como antes.
+  let opTipos=[], opDocs=[]; try{ opTipos=await sel(sb.from('log_operador_tipos').select('*').order('orden')); opDocs=await sel(sb.from('log_operador_documentos').select('*').eq('actual',true).order('creado_en',{ascending:false})); }catch(e){ opTipos=[]; opDocs=[]; }
+  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas, documentos, tipos, opTipos:opTipos||[], opDocs:opDocs||[] }; }
 // Lee el XML de la carta porte (CFDI). Lo cobrado es el subtotal menos el descuento, sin IVA.
 function leerCartaPorteXml(txt){ const doc=new DOMParser().parseFromString(txt,'application/xml'); const c=doc.documentElement;
   if(!c || c.localName!=='Comprobante') throw new Error('Ese archivo no es el XML de un CFDI.');
@@ -3915,6 +3917,8 @@ async function logForma(){
   const fCliente=h('select',{id:'lv-cliente'},...opciones(cat.clientes,'activo',v&&v.cliente_id,'Elige el cliente'));
   const fUnidad=h('select',{id:'lv-unidad'},...opciones(cat.unidades,'activa',v&&v.unidad_id,'Elige la unidad'));
   const fOperador=h('select',{id:'lv-operador'},...opciones(cat.operadores,'activo',v&&v.operador_id,'Elige el operador'));
+  // Licencia vencida o por vencer del operador elegido: solo avisa, el viaje se guarda igual (decisión de Mauricio, 17-dic-2026).
+  const avisoLic=h('p',{class:'small',id:'lv-operador-aviso',style:'margin:0;color:var(--warn)',hidden:true}); const pintaLic=()=>{ const t=logAvisoLicencia(cat.operadores.find(o=>o.id===fOperador.value), cat); avisoLic.textContent=t; avisoLic.hidden=!t; }; fOperador.addEventListener('change',pintaLic); pintaLic();
   const fProd=h('select',{id:'lv-producto'}, h('option',{value:''},'Producto'), ...[...new Set([...PRODUCTOS_LOG, v&&v.producto].filter(Boolean))].map(p=>h('option',{value:p,selected:!!v&&v.producto===p},p)));
   const cLitros=logCampoLitros('lv-litros', v&&v.litros), fLitros=cLitros.input, fKm=num('lv-km', v&&v.km), fHoras=num('lv-horas', v&&v.horas);
   const fOrigen=h('input',{type:'text',id:'lv-origen',value:v?(v.origen||''):(cat.cfg.origen_habitual||''),placeholder:'De dónde sale',autocomplete:'off'});
@@ -3981,7 +3985,7 @@ async function logForma(){
   if(v) cont.append(h('p',{class:'small muted',style:'margin:4px 0 0'}, `Lo capturó ${v.creado_por_nombre||'—'} · ${fmtFecha(fechaMX(v.creado_en))} ${fmtHora(v.creado_en)}`+(v.actualizado_por_nombre&&v.actualizado_en!==v.creado_en? ` · último cambio: ${v.actualizado_por_nombre}, ${fmtFecha(fechaMX(v.actualizado_en))} ${fmtHora(v.actualizado_en)}`:'')));
   if(cancelado) cont.append(h('p',{class:'small',id:'lv-cancelado',style:'margin:8px 0 0;color:var(--err)'},'Cancelado: '+(v.cancelado_motivo||'sin motivo')));
   cont.append(h('div',{class:'card stack',id:'lv-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'El viaje'),
-      h('div',{class:'grid2'}, campo('Fecha',fFecha), campo('Cliente',fCliente), campo('Unidad',fUnidad), campo('Operador',fOperador)),
+      h('div',{class:'grid2'}, campo('Fecha',fFecha), campo('Cliente',fCliente), campo('Unidad',fUnidad), campo('Operador',fOperador)), avisoLic,
       h('div',{class:'grid2'}, campo('Sale de',fOrigen), campo('Destino',fDestino), campo('Producto',fProd), campo('Litros',cLitros)),
       h('div',{class:'grid2'}, campo('Kilómetros',fKm), campo('Horas del viaje',fHoras)), dl),
     h('div',{class:'card stack',id:'lv-costos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Lo que costó'), nota,
@@ -4006,7 +4010,7 @@ async function logSubir(file, clase, referencia, etiqueta, placas){
   const j=await fnOficina({ accion:'subir', clase, referencia:referencia||'', etiqueta:etiqueta||'', nombre:file.name, mime, base64:await archivoABase64(f), placas:placas||'' }, FN_LOG);
   if(!j.ok) throw new Error(j.error||'No se pudo subir el archivo.');
   const a={ drive_id:j.drive_id, nombre:j.nombre }; if(/_poliza$/.test(clase)){ a._lectura=j.lectura||null; a._aviso=j.aviso||null; }
-  if(clase==='unidad_documento'){ a.clase=j.clase||clase; a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
+  if(clase==='unidad_documento' || clase==='operador_documento'){ a.clase=j.clase||clase; a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
 }
 const logVer = a => verArchivo(a.drive_id, {fn:FN_LOG, nombre:a.nombre});
 // Unidades: expediente completo. Tipos y lo que lleva cada uno (decisión de Mauricio, 16-nov-2026):
@@ -4359,10 +4363,192 @@ async function logUnidadForma(){
   }
   pintaTanques(); pintaFotos(); revisa();
 }
-// Catálogos sencillos de Logística: operadores y clientes. Se agregan, se corrigen y se pausan; no se borran.
-async function logCatalogo(tipo){
+// ============ Operadores: expediente completo (decisiones de Mauricio, 17-dic-2026) ============
+// Nombre(s) y apellidos por separado y la CURP (de ella salen la fecha de nacimiento, el sexo y el estado). Los documentos se suben aquí,
+// la IA dice cuál es cada uno y llena lo que sabe; la persona confirma. Obligatorios: la constancia de CURP y la licencia federal.
+// Lo demás puede faltar: el expediente queda marcado como incompleto. Un documento vencido (la licencia incluida) solo avisa: no impide guardar.
+// Todo esto se enciende cuando la base ya trae el catálogo de documentos del operador (migración 084); antes, queda el catálogo sencillo de siempre.
+const CURP_ESTADOS={AS:'Aguascalientes',BC:'Baja California',BS:'Baja California Sur',CC:'Campeche',CL:'Coahuila',CM:'Colima',CS:'Chiapas',CH:'Chihuahua',DF:'Ciudad de México',DG:'Durango',GT:'Guanajuato',GR:'Guerrero',HG:'Hidalgo',JC:'Jalisco',MC:'Estado de México',MN:'Michoacán',MS:'Morelos',NT:'Nayarit',NL:'Nuevo León',OC:'Oaxaca',PL:'Puebla',QT:'Querétaro',QR:'Quintana Roo',SP:'San Luis Potosí',SL:'Sinaloa',SR:'Sonora',TC:'Tabasco',TS:'Tamaulipas',TL:'Tlaxcala',VZ:'Veracruz',YN:'Yucatán',ZS:'Zacatecas',NE:'Nacido en el extranjero'};
+// Revisa una CURP y saca lo que trae escrito. El último dígito es verificador: si no cuadra, hay una letra o un número mal.
+function logCurp(c){ const t=logLimpia(c); if(!t) return {vacia:true};
+  if(t.length!==18) return {error:`La CURP lleva 18 letras y números: van ${t.length}.`};
+  const m=t.match(/^([A-Z]{4})(\d{2})(\d{2})(\d{2})([HM])([A-Z]{2})([A-Z]{3})([A-Z0-9])(\d)$/); if(!m) return {error:'La CURP no tiene la forma correcta. Revísala contra la constancia.'};
+  const f=`${(/\d/.test(m[8])?1900:2000)+Number(m[2])}-${m[3]}-${m[4]}`; if(!logFechaOk(f) || f>nowMX().fecha) return {error:'La fecha de nacimiento que trae la CURP no existe. Revísala contra la constancia.'};
+  if(!CURP_ESTADOS[m[6]]) return {error:'El estado que trae la CURP no existe. Revísala contra la constancia.'};
+  const D='0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'; let s=0; for(let i=0;i<17;i++) s+=D.indexOf(t[i])*(18-i);
+  if((10-s%10)%10!==Number(m[9])) return {error:'La CURP tiene una letra o un número mal: no cuadra con su dígito verificador. Revísala contra la constancia.'};
+  return {ok:true, curp:t, nacimiento:f, sexo:m[5]==='H'?'Hombre':'Mujer', estado:CURP_ESTADOS[m[6]], letras:m[1]}; }
+const logEdad = f => { const hoy=nowMX().fecha; let a=Number(hoy.slice(0,4))-Number(f.slice(0,4)); if(hoy.slice(5)<f.slice(5)) a--; return a; };
+const logNomLimpio = s => String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]+/g,' ').replace(/\s+/g,' ').trim();
+// ¿Las cuatro letras con que empieza la CURP salen de este nombre? Solo sirve para avisar (hay casos especiales): nunca impide guardar.
+function logCurpConNombre(letras, nombres, ap, am){ const sinPart=s=>logNomLimpio(s).split(' ').filter(p=>p && !['DE','DEL','LA','LAS','LOS','Y','MC','MAC','VON','VAN','DA','DI'].includes(p));
+  const A=sinPart(ap), M=sinPart(am), N=sinPart(nombres); if(!A.length || !N.length || /^ñ/i.test(String(ap).trim()) || /^ñ/i.test(String(am||'').trim())) return true;
+  const nom=N.length>1 && ['JOSE','MARIA','MA','J'].includes(N[0])? [N[0][0], N[1][0]] : [N[0][0]];
+  return letras[0]===A[0][0] && (M.length? letras[2]===M[0][0] : letras[2]==='X') && nom.includes(letras[3]); }
+const logDias = f => Math.round((Date.parse(f+'T00:00:00Z')-Date.parse(nowMX().fecha+'T00:00:00Z'))/86400000);
+// Vigencia de un documento del operador: vigente, por vencer (30 días o menos) o vencido.
+function logVigencia(x, tp){ if(!tp || tp.vencimiento==='no_vence') return {txt:'no vence', cls:''};
+  if(tp.vencimiento==='solo_fecha') return {txt: logFechaOk(x.fecha)? 'del '+logFechaCorta(x.fecha):'guardado', cls:''};
+  const v= tp.vencimiento==='desde_emision'? logSumaAnios(x.fecha, tp.anios) : (logFechaOk(x.vence)? x.vence:'');
+  if(!v) return {txt: tp.vencimiento==='desde_emision'? 'falta su fecha':'falta su vencimiento', cls:'warn', sinFecha:true};
+  const n=logDias(v); if(n<0) return {txt:'venció el '+logFechaCorta(v), cls:'warn', vencido:true, vence:v};
+  if(n<=30) return {txt: n===0? 'vence hoy' : n===1? 'vence mañana' : `vence en ${n} días`, cls:'warn', porVencer:true, vence:v};
+  return {txt:'vigente hasta el '+logFechaCorta(v), cls:'ok', vence:v}; }
+const logOpDocDe = r => ({ drive_id:r.drive_id, nombre:r.nombre, tipo:r.tipo, numero:r.numero||'', fecha:r.fecha||'', vence:r.vence||'' });
+// Cómo está el expediente de un operador ya guardado (para la lista y para el aviso al capturar un viaje).
+function logOperadorEstado(o, cat){ const tipos=(cat.opTipos||[]).filter(t=>t.activo!==false); const docs=(cat.opDocs||[]).filter(r=>r.operador_id===o.id); const de=c=>docs.find(r=>r.tipo===c);
+  const faltan=tipos.filter(t=>!de(t.clave)).map(t=>t.nombre); if(!(o.foto&&o.foto.drive_id)) faltan.push('la foto');
+  const venc=[]; for(const t of tipos){ const r=de(t.clave); if(!r) continue; const v=logVigencia(r,t); if(v.vencido||v.porVencer) venc.push({tipo:t, v}); }
+  return { faltaOblig: !o.curp || !o.apellido_paterno || tipos.some(t=>t.obligatorio && !de(t.clave)), faltan, venc, licencia: venc.find(x=>x.tipo.clave==='licencia')||null }; }
+// Aviso de la licencia para la captura de un viaje: solo avisa, el viaje se guarda igual.
+function logAvisoLicencia(o, cat){ if(!o || !(cat.opTipos||[]).length) return ''; const l=logOperadorEstado(o,cat).licencia; if(!l) return '';
+  return l.v.vencido? `La licencia de ${o.nombre} ${l.v.txt}. Es solo un aviso: el viaje se puede guardar.` : `La licencia de ${o.nombre} ${l.v.txt}.`; }
+async function logOperadores(){
+  if(LOG.edita && LOG.edita.tipo==='operadores' && LOG.edita.forma) return logOperadorForma();
   const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
   let cat; try{ cat=await logCargar(); }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  if(!(cat.opTipos||[]).length){ cont.remove(); return logCatalogo('operadores', cat); }
+  LOG.edita=null; cont.innerHTML='';
+  accionTitulo(h('button',{class:'btn primary',id:'lo-nuevo',onclick:()=>{ LOG.edita={tipo:'operadores', id:null, forma:true}; render(); }},'Nuevo operador'));
+  const list=h('div',{class:'list',id:'lc-lista',style:'margin-top:14px'});
+  if(!cat.operadores.length) list.append(h('div',{class:'card empty'},h('b',{},'Todavía no hay operadores')));
+  for(const o of cat.operadores){ const st=logOperadorEstado(o,cat); const act=o.activo!==false; const otros=st.venc.filter(x=>x!==st.licencia);
+    const sub=[o.curp, o.licencia_categoria? 'Licencia '+o.licencia_categoria:null, act?null:'en pausa'].filter(Boolean).join(' · ');
+    const chips=[]; if(st.faltaOblig) chips.push(h('span',{class:'chip warn'},'faltan datos'));
+    if(st.licencia) chips.push(h('span',{class:'chip warn'}, st.licencia.v.vencido? 'licencia vencida' : 'la licencia '+st.licencia.v.txt));
+    if(otros.length) chips.push(h('span',{class:'chip warn',title:otros.map(x=>x.tipo.nombre+': '+x.v.txt).join(' · ')}, otros.length===1? otros[0].tipo.nombre+': '+otros[0].v.txt : `${otros.length} documentos por renovar`));
+    if(!st.faltaOblig && st.faltan.length) chips.push(h('span',{class:'chip',title:'Falta: '+st.faltan.join(', ')},'expediente incompleto'));
+    list.append(h('div',{class:'item',onclick:()=>{ LOG.edita={tipo:'operadores', id:o.id, forma:true}; render(); }}, h('div',{class:'l'}, h('b',{},o.nombre), sub? h('span',{class:'small muted'},sub):null),
+      h('div',{class:'row',style:'gap:8px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end'}, ...chips,
+        h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_guardar_operador',{p_id:o.id,p_nombre:o.nombre,p_activo:!act}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, act?'Pausar':'Reactivar')))); }
+  cont.append(list);
+}
+async function logOperadorForma(){
+  const volver=()=>{ LOG.edita=null; render(); };
+  app.append(h('button',{class:'btn sm ghost',id:'lo-volver',style:'margin-top:10px',onclick:volver}, ico('volver',16),' Operadores'));
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat; try{ cat=await logCargar(); }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  cont.innerHTML=''; const ed=LOG.edita.id? cat.operadores.find(o=>o.id===LOG.edita.id):null; const tipos=(cat.opTipos||[]).filter(t=>t.activo!==false); const tipoDe=c=>tipos.find(t=>t.clave===c);
+  const viejo=!!ed && !ed.apellido_paterno;   // dado de alta antes, solo con su nombre completo: hay que separarlo
+  const d={ nombres: ed? (ed.nombres||(viejo? ed.nombre:'')||''):'', apellido_paterno: ed? (ed.apellido_paterno||''):'', apellido_materno: ed? (ed.apellido_materno||''):'', curp: ed? (ed.curp||''):'', rfc: ed? (ed.rfc||''):'', nss: ed? (ed.nss||''):'',
+    licencia_numero: ed? (ed.licencia_numero||''):'', licencia_categoria: ed? (ed.licencia_categoria||''):'', foto: ed&&ed.foto&&ed.foto.drive_id? {drive_id:ed.foto.drive_id, nombre:ed.foto.nombre}:null,
+    docs: ed? (cat.opDocs||[]).filter(r=>r.operador_id===ed.id && tipoDe(r.tipo)).map(logOpDocDe):[], sueltos:[] };
+  const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el); const campos={}; const leyendo={}; let subiendo=0, subiendoFoto=false;
+  const falta=h('p',{class:'small',id:'lo-falta',style:'margin:0'}); const pend=h('p',{class:'small muted',id:'lo-pend',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lo-guardar'}, ed?'Guardar cambios':'Guardar operador');
+  const curpInfo=h('p',{class:'small',id:'lo-curp-info',style:'margin:0'}); const avisosBox=h('div',{class:'card stack',id:'lo-avisos',style:'gap:6px',hidden:true});
+  const v=x=>String(x==null?'':x).trim(); const docDe=c=>d.docs.find(x=>x.tipo===c);
+  const ref=()=>logNomLimpio([d.apellido_paterno, d.apellido_materno, d.nombres].join(' ')).slice(0,40);
+  // Lo obligatorio que falta (impide guardar): nombre, apellido paterno, CURP correcta, y la constancia de CURP y la licencia con su vencimiento.
+  const faltaDe=()=>{ const f=[]; if(!v(d.nombres)) f.push('el nombre'); if(!v(d.apellido_paterno)) f.push('el apellido paterno'); const c=logCurp(d.curp); if(c.vacia) f.push('la CURP'); else if(c.error) f.push('corregir la CURP');
+    for(const t of tipos){ const x=docDe(t.clave); if(t.obligatorio && !x) f.push(t.nombre); else if(x && t.clave==='licencia' && !logFechaOk(x.vence)) f.push('la fecha de vencimiento de la licencia'); }
+    if(v(d.rfc) && !/^[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}$/.test(v(d.rfc).toUpperCase().replace(/[\s-]/g,''))) f.push('corregir el RFC (son 13 letras y números)');
+    if(v(d.nss) && String(d.nss).replace(/\D/g,'').length!==11) f.push('corregir el número de seguridad social (son 11 dígitos)');
+    return f; };
+  // Lo que queda por completar y NO impide guardar.
+  const pendDe=()=>{ const p=tipos.filter(t=>!t.obligatorio && !docDe(t.clave)).map(t=>t.nombre); if(!d.foto) p.push('la foto del operador');
+    for(const t of tipos){ const x=docDe(t.clave); if(x && t.clave!=='licencia' && logVigencia(x,t).sinFecha) p.push('la fecha de '+t.nombre); }
+    if(d.sueltos.length) p.push(d.sueltos.length===1? 'decir qué documento es un archivo':`decir qué documento son ${d.sueltos.length} archivos`); return p; };
+  // Avisos: documentos vencidos o por vencer, y datos que no coinciden entre los documentos y lo escrito. Ninguno impide guardar.
+  const avisosDe=()=>{ const a=[]; const c=logCurp(d.curp);
+    for(const t of tipos){ const x=docDe(t.clave); if(!x) continue; const g=logVigencia(x,t); if(g.vencido) a.push(`${t.nombre}: ${g.txt}. Es solo un aviso: se puede guardar.`); else if(g.porVencer) a.push(`${t.nombre}: ${g.txt}.`); }
+    if(c.ok && v(d.nombres) && v(d.apellido_paterno) && !logCurpConNombre(c.letras, d.nombres, d.apellido_paterno, d.apellido_materno)) a.push('La CURP no parece corresponder a ese nombre y apellidos. Revisa que estén bien escritos.');
+    for(const x of d.docs){ const L=x._lectura, t=tipoDe(x.tipo); if(!L || !t) continue;
+      if(L.curp && c.ok && L.curp!==c.curp) a.push(`${t.nombre} trae otra CURP (${L.curp}). Revisa que sea de este operador.`);
+      if(L.apellido_paterno && v(d.apellido_paterno) && logNomLimpio(L.apellido_paterno)!==logNomLimpio(d.apellido_paterno)) a.push(`${t.nombre} trae otro apellido paterno (${L.apellido_paterno}).`);
+      else if(L.apellido_materno && v(d.apellido_materno) && logNomLimpio(L.apellido_materno)!==logNomLimpio(d.apellido_materno)) a.push(`${t.nombre} trae otro apellido materno (${L.apellido_materno}).`);
+      else if(L.nombres && v(d.nombres) && logNomLimpio(L.nombres)!==logNomLimpio(d.nombres)) a.push(`${t.nombre} trae otro nombre (${L.nombres}).`);
+      if(L.rfc && v(d.rfc) && L.rfc!==logLimpia(d.rfc)) a.push(`${t.nombre} trae otro RFC (${L.rfc}).`);
+      if(L.nss && v(d.nss) && L.nss!==String(d.nss).replace(/\D/g,'')) a.push(`${t.nombre} trae otro número de seguridad social (${L.nss}).`);
+      if(x.tipo==='licencia' && L.numero && v(d.licencia_numero) && logLimpia(L.numero)!==logLimpia(d.licencia_numero)) a.push(`${t.nombre} trae otro número (${L.numero}). Revisa el número de licencia.`);
+      if(x.tipo==='licencia' && L.categoria && v(d.licencia_categoria) && logLimpia(L.categoria)!==logLimpia(d.licencia_categoria)) a.push(`${t.nombre} trae otra categoría (${L.categoria}).`);
+      if(x.tipo==='apto_medico' && L.resultado==='no apto') a.push('El apto médico dice «no apto». Revísalo.');
+      }
+    return a; };
+  const revisa=()=>{ const c=logCurp(d.curp);
+    curpInfo.textContent= c.vacia? 'De la CURP salen la fecha de nacimiento, el sexo y el estado donde nació.' : c.error? c.error : `Nació el ${logFechaCorta(c.nacimiento)} (${logEdad(c.nacimiento)} años) · ${c.sexo} · ${c.estado}`;
+    curpInfo.style.color= c.error? 'var(--warn)' : c.ok? 'var(--ok)':'var(--muted)';
+    const f=faltaDe(), p=pendDe(), a=avisosDe();
+    falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : (p.length? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
+    pend.textContent=p.length? 'Expediente incompleto. Falta: '+p.join(', ')+'.':''; pend.hidden=!p.length;
+    avisosBox.innerHTML=''; avisosBox.hidden=!a.length; if(a.length){ avisosBox.append(h('p',{class:'eyebrow',style:'margin:0'},'Avisos')); for(const t of a) avisosBox.append(h('p',{class:'small lo-aviso',style:'margin:0;color:var(--warn)'},t)); } };
+  const ent=(k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:d[k]==null?'':String(d[k]),placeholder:ph||'',autocomplete:'off'}, o||{})); e.addEventListener('input',()=>{ d[k]=e.value; revisa(); }); campos[k]=e; return e; };
+  const pideNombre=()=>{ if(v(d.nombres) && v(d.apellido_paterno)) return false; toast('Escribe primero el nombre y el apellido paterno.'); const n=campos[v(d.nombres)?'apellido_paterno':'nombres']; if(n) n.focus(); return true; };
+  // Lo que leyó la IA llena los campos que estén vacíos; lo que ya está escrito no se pisa (si no coincide, sale en Avisos).
+  const deIA={}; const pon=(k,val)=>{ val=v(val); if(!val || v(d[k])) return; d[k]=val; if(campos[k]) campos[k].value=val; };
+  const coloca=(a, clave)=>{ const L=a._lectura; const x={drive_id:a.drive_id, nombre:a.nombre, tipo:clave, numero:(L&&L.numero)||'', fecha:(L&&logFechaOk(L.fecha))? L.fecha:'', vence:(L&&logFechaOk(L.vence))? L.vence:'', _lectura:L||null, _aviso:a._aviso||null, _url:a._url, _nuevo:true, _edita:!L};
+    d.docs=d.docs.filter(y=>y.tipo!==clave); d.docs.push(x);
+    if(L){ pon('curp',L.curp); pon('rfc',L.rfc); pon('nss',L.nss);
+      // Número y categoría de la licencia: se llenan si están vacíos o si los había puesto la IA con la licencia anterior; lo escrito a mano no se pisa (si no coincide, sale en Avisos).
+      if(clave==='licencia') for(const [k,val] of [['licencia_numero',L.numero],['licencia_categoria',L.categoria]]){ if(v(val) && (!v(d[k]) || v(d[k])===deIA[k])){ d[k]=v(val); deIA[k]=d[k]; campos[k].value=d[k]; } } } };
+  // Subir un documento. Desde un renglón queda en ese renglón, salvo que la IA lo reconozca como otro documento de la lista: entonces queda en el suyo y se avisa.
+  const sube=async(file, clave)=>{ if(pideNombre()) return; if(clave) leyendo[clave]=true; subiendo++; pintaDocs();
+    try{ const a=await logSubir(file,'operador_documento',ref()); a._url=URL.createObjectURL(file); const L=a._lectura; const visto=L && L.tipo!=='otro' && tipoDe(L.tipo)? L.tipo:null;
+      if(clave && visto && visto!==clave){ coloca(a, visto); toast(`Ese archivo es «${tipoDe(visto).nombre}», no «${tipoDe(clave).nombre}». Quedó en su renglón.`,7000); }
+      else if(clave || visto) coloca(a, clave||visto);
+      else d.sueltos.push({drive_id:a.drive_id, nombre:a.nombre, _lectura:L||null, _aviso:a._aviso||null, _url:a._url});
+    }catch(e){ toast('No se guardó: '+(e.message||e.code),7000); }
+    if(clave) delete leyendo[clave]; subiendo--; pintaDocs(); revisa(); };
+  // --- documentos: un renglón por documento del catálogo, con su vigencia; arriba, un solo lugar para subir varios y que la IA los acomode.
+  const docsBox=h('div',{id:'lo-docs-lista'}); const sueltosBox=h('div',{id:'lo-sueltos'}); const zona=h('div',{class:'lu-archivo',id:'lo-zona'}); const inZona=h('input',{type:'file',accept:'application/pdf,image/*',multiple:true,hidden:true,id:'lo-zona-in'});
+  inZona.addEventListener('change', async()=>{ const fs=[...(inZona.files||[])]; inZona.value=''; for(const f of fs) await sube(f,null); });
+  const pintaDocs=()=>{ zona.innerHTML='';
+    if(subiendo) zona.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},'Guardando y leyendo…'), h('small',{},'La IA dice qué documento es y llena sus datos.'))), inZona);
+    else zona.append(h('button',{class:'lu-zona',type:'button',id:'lo-zona-btn',onclick:()=>{ if(pideNombre()) return; inZona.click(); }}, h('span',{class:'ic'},ico('subir',22)),
+      h('span',{class:'tx'}, h('b',{},'Sube los documentos del operador'), h('small',{},'PDF o foto · puedes elegir varios: la IA dice cuál es cada uno')), h('span',{class:'cta'},'Elegir archivos')), inZona);
+    docsBox.innerHTML='';
+    for(const t of tipos){ const x=docDe(t.clave); const id='lo-doc-'+t.clave; const inp=h('input',{type:'file',accept:'application/pdf,image/*',hidden:true}); inp.addEventListener('change',()=>{ const f=inp.files&&inp.files[0]; inp.value=''; if(f) sube(f,t.clave); });
+      const g=x? logVigencia(x,t):null; const info= leyendo[t.clave]? 'Guardando y leyendo…' : x? ([x.numero||null, x.tipo==='licencia'&&d.licencia_categoria? 'categoría '+d.licencia_categoria:null, logFechaOk(x.fecha)&&t.vencimiento!=='solo_fecha'? 'del '+logFechaCorta(x.fecha):null].filter(Boolean).join(' · ')||x.nombre) : (t.obligatorio? 'Falta, obligatorio':'Falta');
+      const fila=h('div',{class:'lu-doc'+(x?'':' falta')+(t.obligatorio?' obl':''),id}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{},t.nombre), h('small',{title:x?x.nombre:'',style:!x&&t.obligatorio?'color:var(--warn);font-weight:500':''},info)),
+        leyendo[t.clave]? h('span',{class:'spin'}) : h('div',{class:'acc'}, g? h('span',{class:'chip '+g.cls,id:id+'-vig'},g.txt):null, x? h('button',{class:'btn sm ghost',onclick:()=>logVer(x)},'Ver'):null,
+          x? h('button',{class:'btn sm ghost',id:id+'-corregir',onclick:()=>{ x._edita=!x._edita; pintaDocs(); }}, x._edita?'Listo':'Corregir'):null,
+          h('button',{class:'btn sm'+(x?' ghost':''),id:id+'-subir',onclick:()=>{ if(pideNombre()) return; inp.click(); }}, x?'Cambiar':'Subir'),
+          x&&x._nuevo? h('button',{class:'btn sm ghost',id:id+'-quitar',onclick:()=>{ d.docs=d.docs.filter(y=>y!==x); pintaDocs(); revisa(); }},'Quitar'):null), inp));
+      if(x && x._edita){ const en=(k,tipo,l)=>{ const e=h('input',{type:tipo,id:id+'-'+k,value:x[k]||'',autocomplete:'off'}); e.addEventListener('input',()=>{ x[k]=e.value;
+            if(t.clave==='licencia' && k==='numero'){ d.licencia_numero=e.value; campos.licencia_numero.value=e.value; }   // el número de la licencia es uno solo: el del documento
+            const ch=fila.querySelector('#'+id+'-vig'); if(ch){ const g2=logVigencia(x,t); ch.textContent=g2.txt; ch.className='chip '+g2.cls; } revisa(); }); return campo(l,e); };
+        const cs=[en('numero','text', t.clave==='curp'?'CURP que trae':'Número o folio'), en('fecha','date','Fecha del documento')]; if(t.vencimiento==='fecha_escrita') cs.push(en('vence','date','Vence'));
+        fila.append(x._lectura? null : h('p',{class:'small',style:'margin:0;color:var(--warn)'}, 'No se pudo leer. Escribe sus datos viendo el documento.'), h('div',{class:'grid2'},...cs)); }
+      docsBox.append(fila); }
+    sueltosBox.innerHTML=''; sueltosBox.hidden=!d.sueltos.length;
+    if(d.sueltos.length){ sueltosBox.append(h('p',{class:'small',style:'margin:10px 0 0;color:var(--warn)'},'La IA no supo qué documento es. Elige cuál es, o quítalo:'));
+      d.sueltos.forEach((a,i)=>{ const s=h('select',{id:'lo-suelto-'+i}, h('option',{value:''},'¿Qué documento es?'), ...tipos.map(t=>h('option',{value:t.clave},t.nombre)));
+        s.addEventListener('change',()=>{ if(!s.value) return; d.sueltos=d.sueltos.filter(y=>y!==a); coloca(a,s.value); pintaDocs(); revisa(); });
+        sueltosBox.append(h('div',{class:'lu-doc'}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{},'Archivo sin identificar'), h('small',{title:a.nombre},a.nombre)),
+          h('div',{class:'acc'}, s, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver'), h('button',{class:'btn sm ghost',onclick:()=>{ d.sueltos=d.sueltos.filter(y=>y!==a); pintaDocs(); revisa(); }},'Quitar'))))); }); } };
+  // --- foto del operador
+  const fotoBox=h('div',{class:'lu-fotos',id:'lo-foto'}); const inFoto=h('input',{type:'file',accept:'image/*',hidden:true,id:'lo-foto-in'});
+  const pintaFoto=()=>{ fotoBox.innerHTML=''; const f=d.foto;
+    if(subiendoFoto) fotoBox.append(h('div',{class:'mas'}, h('span',{class:'spin'}), h('span',{},'Guardando en Drive…')));
+    else if(f){ const img=h('img',{alt:'Foto del operador'}); if(f._url) img.src=f._url; else traerArchivo(f.drive_id,false,FN_LOG).then(a=>{ f._url=URL.createObjectURL(a.blob); img.src=f._url; }).catch(()=>{ img.alt='No se pudo cargar'; });
+      fotoBox.append(h('div',{class:'t'}, h('button',{class:'v',title:'Ver',onclick:()=>logVer(f)}, img), h('button',{class:'btn sm ghost',id:'lo-foto-cambiar',onclick:()=>{ if(pideNombre()) return; inFoto.click(); }},'Cambiar'))); }
+    else fotoBox.append(h('button',{class:'mas req',type:'button',id:'lo-foto-btn',onclick:()=>{ if(pideNombre()) return; inFoto.click(); }}, ico('camara',22), h('span',{},'Subir foto')));
+    fotoBox.append(inFoto); };
+  inFoto.addEventListener('change', async()=>{ const file=inFoto.files&&inFoto.files[0]; inFoto.value=''; if(!file) return; subiendoFoto=true; pintaFoto();
+    try{ const a=await logSubir(file,'operador_foto',ref()); a._url=URL.createObjectURL(file); d.foto=a; }catch(e){ toast('No se guardó la foto: '+(e.message||e.code),7000); } subiendoFoto=false; pintaFoto(); revisa(); });
+  btn.addEventListener('click', async()=>{ const f=faltaDe(); if(f.length){ toast('Falta '+f[0]+(f.length>1?` y ${f.length-1} dato${f.length>2?'s':''} más`:'')+'.',5000); falta.scrollIntoView&&falta.scrollIntoView({block:'center'}); return; }
+    if(subiendo || subiendoFoto){ toast('Espera a que terminen de guardarse los archivos.'); return; }
+    btn.dataset.ocupado='Guardando…'; btn.disabled=true;
+    const p={ nombres:v(d.nombres), apellido_paterno:v(d.apellido_paterno), apellido_materno:v(d.apellido_materno), curp:logLimpia(d.curp), rfc:v(d.rfc).toUpperCase().replace(/[\s-]/g,''), nss:String(d.nss||'').replace(/\D/g,''),
+      licencia_numero:v(d.licencia_numero), licencia_categoria:v(d.licencia_categoria).toUpperCase(), activo: ed? ed.activo!==false : true, foto: d.foto? {drive_id:d.foto.drive_id, nombre:d.foto.nombre}:null,
+      documentos:d.docs.map(x=>({drive_id:x.drive_id, nombre:x.nombre, tipo:x.tipo, numero:v(x.numero), fecha:x.fecha||'', vence:x.vence||''})) };
+    try{ await rpc('log_guardar_operador_expediente',{p_id:ed?ed.id:null, p_d:p}); toast(ed?'Cambios guardados.':'Operador guardado.'); volver(); }catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; } });
+  cont.append(h('h2',{style:'margin:6px 0 0'}, ed? ed.nombre:'Nuevo operador'),
+    viejo? h('p',{class:'small',id:'lo-viejo',style:'margin:8px 0 0;color:var(--warn)'},'Este operador se dio de alta solo con su nombre. Sepáralo en nombre(s) y apellidos, y completa su expediente.'):null,
+    h('div',{class:'card stack',id:'lo-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'El operador'),
+      h('div',{class:'grid2'}, campo('Nombre(s)', ent('nombres','lo-nombres','Sin apellidos')), campo('Apellido paterno', ent('apellido_paterno','lo-paterno','')), campo('Apellido materno', ent('apellido_materno','lo-materno','Si lo tiene')),
+        campo('CURP', ent('curp','lo-curp','18 letras y números',{maxlength:'18',autocapitalize:'characters',style:'text-transform:uppercase'}))), curpInfo,
+      h('div',{class:'grid2'}, campo('RFC', ent('rfc','lo-rfc','Opcional',{maxlength:'13',autocapitalize:'characters',style:'text-transform:uppercase'})), campo('Número de seguridad social (IMSS)', ent('nss','lo-nss','Opcional',{inputmode:'numeric',maxlength:'11'})),
+        campo('Número de licencia', ent('licencia_numero','lo-lic-numero','Se llena al subir la licencia')), campo('Categoría de la licencia', ent('licencia_categoria','lo-lic-categoria','Por ejemplo E',{maxlength:'8',style:'text-transform:uppercase'})))),
+    h('div',{class:'card stack',id:'lo-docs',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Documentos'), zona, docsBox, sueltosBox),
+    h('div',{class:'card stack',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Foto del operador'), fotoBox),
+    h('div',{style:'margin-top:12px'}, avisosBox),
+    h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, pend, btn));
+  pintaDocs(); pintaFoto(); revisa();
+}
+// Catálogos sencillos de Logística: operadores y clientes. Se agregan, se corrigen y se pausan; no se borran.
+async function logCatalogo(tipo, ya){
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat=ya; if(!cat) try{ cat=await logCargar(); }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
   cont.innerHTML=''; const rows=cat[tipo]; const ed=LOG.edita&&LOG.edita.tipo===tipo? rows.find(r=>r.id===LOG.edita.id):null; const kAct='activo';
   const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el); const txt=(id,val,ph)=>h('input',{type:'text',id,value:val||'',placeholder:ph||'',autocomplete:'off'});
   const fNombre=txt('lc-nombre', ed&&ed.nombre, tipo==='operadores'?'Nombre del operador':'Nombre del cliente');
@@ -4418,8 +4604,24 @@ async function logAjustes(){
     for(const t of cat.tipos.filter(t=>!t.retirado)) tabla.append(h('div',{class:'item',onclick:()=>{ edT=t; pintaForma(); if(forma.scrollIntoView) forma.scrollIntoView({block:'center'}); }}, h('div',{class:'l'}, h('b',{},t.nombre), h('span',{class:'small muted'},[APL[t.aplica], t.vencimiento==='desde_emision'? `Vence a los ${t.anios} años de su fecha`:VENC[t.vencimiento], t.activo===false?'en pausa':null].filter(Boolean).join(' · '))),
       (t.clave==='tarjeta'||t.clave==='poliza')? null : h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_guardar_tipo_documento',{p_id:t.id, p_d:{nombre:t.nombre, aplica:t.aplica, vencimiento:t.vencimiento, anios:t.anios, activo:t.activo===false}}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, t.activo===false?'Reactivar':'Pausar')));
     app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Tipos de documento de las unidades'), tabla, forma); pintaForma(); }
+  // Documentos del expediente del operador: se agregan y se corrigen aquí, sin tocar la app. No se borran: se pausan. "Obligatorio" impide guardar al operador sin él.
+  if((cat.opTipos||[]).length){ const VENC={no_vence:'No vence', fecha_escrita:'Trae escrita su fecha de vencimiento', desde_emision:'Vence a los años que se indiquen', solo_fecha:'Solo se guarda su fecha'};
+    const tabla=h('div',{class:'list',id:'la-optipos'}); let edT=null; const forma=h('div',{class:'card stack',id:'la-optipo-forma',style:'margin-top:10px'});
+    const manda=(t,o)=>rpc('log_guardar_operador_tipo',{p_id:t?t.id:null, p_d:o});
+    const pintaForma=()=>{ forma.innerHTML=''; const t=edT||{};
+      const fN=h('input',{type:'text',id:'la-optipo-nombre',value:t.nombre||'',placeholder:'Nombre del documento',autocomplete:'off'});
+      const fV=h('select',{id:'la-optipo-vence'}, ...Object.entries(VENC).map(([k,l])=>h('option',{value:k,selected:k===(t.vencimiento||'solo_fecha')},l)));
+      const fY=h('input',{type:'text',inputmode:'numeric',id:'la-optipo-anios',value:t.anios||'',placeholder:'Por ejemplo 2',maxlength:'2',autocomplete:'off'}); const cY=campo('Cuántos años',fY); const ve=()=>{ cY.hidden=fV.value!=='desde_emision'; }; fV.addEventListener('change',ve); ve();
+      const fO=h('select',{id:'la-optipo-oblig'}, h('option',{value:'no',selected:!t.obligatorio},'No: si falta, el expediente queda incompleto'), h('option',{value:'si',selected:!!t.obligatorio},'Sí: sin él no se puede guardar al operador'));
+      const b=h('button',{class:'btn',id:'la-optipo-guardar'}, edT?'Guardar cambios':'Agregar documento');
+      b.addEventListener('click', async()=>{ if(fN.value.trim().length<3){ toast('Escribe el nombre del documento.'); fN.focus(); return; } if(fV.value==='desde_emision' && !(logNum(fY.value)>=1)){ toast('Escribe cuántos años dura.'); fY.focus(); return; } b.dataset.ocupado='Guardando…'; b.disabled=true;
+        try{ await manda(edT,{nombre:fN.value, vencimiento:fV.value, anios:fY.value, obligatorio:fO.value==='si', activo:edT?edT.activo!==false:true}); toast(edT?'Cambios guardados.':'Documento agregado.'); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } });
+      forma.append(h('p',{class:'small muted',style:'margin:0'}, edT? 'Corrigiendo: '+edT.nombre : 'Agregar un documento nuevo'), h('div',{class:'grid2'}, campo('Documento',fN), campo('Vencimiento',fV), cY, campo('¿Es obligatorio?',fO)), h('div',{class:'row',style:'gap:8px'}, b, edT? h('button',{class:'btn ghost',onclick:()=>{ edT=null; pintaForma(); }},'Cancelar'):null)); };
+    for(const t of cat.opTipos) tabla.append(h('div',{class:'item',onclick:()=>{ edT=t; pintaForma(); if(forma.scrollIntoView) forma.scrollIntoView({block:'center'}); }}, h('div',{class:'l'}, h('b',{},t.nombre), h('span',{class:'small muted'},[t.vencimiento==='desde_emision'? `Vence a los ${t.anios} años de su fecha`:VENC[t.vencimiento], t.obligatorio?'obligatorio':null, t.activo===false?'en pausa':null].filter(Boolean).join(' · '))),
+      (t.clave==='curp'||t.clave==='licencia')? null : h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await manda(t,{nombre:t.nombre, vencimiento:t.vencimiento, anios:t.anios, obligatorio:!!t.obligatorio, activo:t.activo===false}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, t.activo===false?'Reactivar':'Pausar')));
+    app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Documentos del expediente del operador'), tabla, forma); pintaForma(); }
 }
-const LOG_PANTALLAS={ lviajes:logViajes, lunidades:logUnidades, loperadores:()=>logCatalogo('operadores'), lclientes:()=>logCatalogo('clientes'), lajustes:logAjustes };
+const LOG_PANTALLAS={ lviajes:logViajes, lunidades:logUnidades, loperadores:logOperadores, lclientes:()=>logCatalogo('clientes'), lajustes:logAjustes };
 const LOG_TITULOS={ lviajes:'Viajes', lunidades:'Unidades', loperadores:'Operadores', lclientes:'Clientes', lajustes:'Ajustes de Logística' };
 const logAlElegir = k => { if(k==='lviajes'){ LOG.vista='lista'; LOG.viaje=null; } LOG.edita=null; };
 async function renderLogistica(){
