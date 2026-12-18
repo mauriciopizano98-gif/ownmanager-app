@@ -1650,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.39.0';
+const OM_VERSION='2.39.1';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3842,12 +3842,16 @@ function logCuenta(v){ const n=k=>logNum(v[k]); const cobrado=(!v.carta_porte||v
   const mant=cobrado==null?0:Math.round(cobrado*logNum(v.mantenimiento_pct))/100; const costo=directo+mant;
   return { cobrado, efectivo, directo, mant, costo, utilidad:cobrado==null?null:cobrado-costo, margen:cobrado? (cobrado-costo)/cobrado*100 : null }; }
 const logPesos = n => (n<0?'−':'')+fmtMXN(Math.abs(n));
+// «Permiso de PEMEX» se retiró del expediente de las unidades el 17-dic-2026 (decisión de Mauricio: quedaba ambiguo, no se entendía qué documento era).
+const LOG_TIPOS_RETIRADOS=['permiso_pemex'];
 async function logCargar(){ const [cfg, unidades, operadores, clientes] = await Promise.all([
     sel(sb.from('log_config').select('*').limit(1)), sel(sb.from('log_unidades').select('*').order('nombre')),
     sel(sb.from('log_operadores').select('*').order('nombre')), sel(sb.from('log_clientes').select('*').order('nombre')) ]);
   let lineas=[]; try{ lineas=await sel(sb.from('log_lineas').select('*').order('nombre')); }catch(e){}
   let polizas=[]; try{ polizas=await sel(sb.from('log_polizas').select('*').order('creado_en',{ascending:false})); }catch(e){}
   let documentos=[], tipos=[]; try{ tipos=await sel(sb.from('log_tipos_documento').select('*').order('orden')); documentos=await sel(sb.from('log_documentos').select('*').eq('actual',true).order('creado_en',{ascending:false})); }catch(e){}
+  // Tipos de documento retirados del producto: para la app están fuera aunque la base todavía los tenga activos (no se piden, no se enseñan y no salen en Ajustes).
+  for(const t of tipos) if(LOG_TIPOS_RETIRADOS.includes(t.clave)){ t.activo=false; t.retirado=true; }
   return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas, documentos, tipos }; }
 // Lee el XML de la carta porte (CFDI). Lo cobrado es el subtotal menos el descuento, sin IVA.
 function leerCartaPorteXml(txt){ const doc=new DOMParser().parseFromString(txt,'application/xml'); const c=doc.documentElement;
@@ -4088,7 +4092,7 @@ async function logUnidadForma(){
   if(ed && tipo0!=='corto') d.tanques.forEach((t,i)=>{ t.poliza=polActual('tanque'+(i+1)); });
   // Pantalla nueva (NV): solo cuando la base ya trae el catálogo de tipos de documento. Sin él, todo queda como estaba.
   const NV=(cat.tipos||[]).length>0; const tipoDe=c=>(cat.tipos||[]).find(x=>x.clave===c); const tiposDoc=(cat.tipos||[]).filter(x=>x.activo!==false && x.clave!=='tarjeta' && x.clave!=='poliza');
-  d.niv= ed? (ed.niv||''):''; d.docs= ed? (cat.documentos||[]).filter(r=>r.unidad_id===ed.id).map(logDocDe):[]; d.tanques.forEach(t=>{ if(t.niv===undefined) t.niv=''; });
+  d.niv= ed? (ed.niv||''):''; d.docs= ed? (cat.documentos||[]).filter(r=>r.unidad_id===ed.id && (tipoDe(r.tipo)||{}).activo!==false).map(logDocDe):[];   // un documento de un tipo pausado en Ajustes no se enseña ni se manda al guardar (el servidor lo rechazaría); sigue guardado y vuelve si el tipo se reactiva d.tanques.forEach(t=>{ if(t.niv===undefined) t.niv=''; });
   const origen={}, fuente={}, srcs={}, avisos=[]; let visto=!!ed, leidos=0, zTarjeta=null, zPoliza=null;
   const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el);
   const falta=h('p',{class:'small',id:'lu-falta',style:'margin:0'}); const pend=h('p',{class:'small muted',id:'lu-pend',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lu-guardar'}, ed?'Guardar cambios':'Guardar unidad');
@@ -4176,7 +4180,7 @@ async function logUnidadForma(){
       if(v.orden && v.orden!==i+1 && d.tanques.length>1) avisa(`El certificado de calibración llama tanque ${v.orden} al de placas ${v.placas||t.matricula}; aquí está como tanque ${i+1}.`); } };
   // ¿El archivo leído sirve para su renglón? Devuelve el problema, o nada si está bien. La tarjeta de circulación manda.
   const revisaSlot=x=>{ const L=x.a._lectura; if(!L) return 'No se pudo leer. Sube otra vez el archivo, más claro.';
-    if(L.tipo!==x.tipo){ const t2=tipoDe(L.tipo); return t2? `Este archivo parece ser «${t2.nombre}», no «${x.nombre}».` : `Este archivo no parece ser «${x.nombre}».`; }
+    if(L.tipo!==x.tipo){ const t2=tipoDe(L.tipo); return (t2 && t2.activo!==false)? `Este archivo parece ser «${t2.nombre}», no «${x.nombre}».` : `Este archivo no parece ser «${x.nombre}».`; }
     const vs=L.vehiculos||[], v0=vs[0]||{}; const nivs=vs.map(v=>logLimpia(v.niv)).filter(Boolean);
     if(x.tipo==='tarjeta'){ const esTanque=x.parte!=='tracto', i=idxParte(x.parte);
       if(esTanque && v0.rol && v0.rol!=='tanque') return 'Esta tarjeta no es de un tanque de arrastre.';
@@ -4411,7 +4415,7 @@ async function logAjustes(){
       b.addEventListener('click', async()=>{ if(fN.value.trim().length<3){ toast('Escribe el nombre del documento.'); fN.focus(); return; } if(fV.value==='desde_emision' && !(logNum(fY.value)>=1)){ toast('Escribe cuántos años dura.'); fY.focus(); return; } b.dataset.ocupado='Guardando…'; b.disabled=true;
         try{ await rpc('log_guardar_tipo_documento',{p_id:edT?edT.id:null, p_d:{nombre:fN.value, aplica:fA.value, vencimiento:fV.value, anios:fY.value, activo:edT?edT.activo!==false:true}}); toast(edT?'Cambios guardados.':'Tipo agregado.'); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } });
       forma.append(h('p',{class:'small muted',style:'margin:0'}, edT? 'Corrigiendo: '+edT.nombre : 'Agregar un documento nuevo'), h('div',{class:'grid2'}, campo('Documento',fN), campo('Se pide a',fA), campo('Vencimiento',fV), cY), h('div',{class:'row',style:'gap:8px'}, b, edT? h('button',{class:'btn ghost',onclick:()=>{ edT=null; pintaForma(); }},'Cancelar'):null)); };
-    for(const t of cat.tipos) tabla.append(h('div',{class:'item',onclick:()=>{ edT=t; pintaForma(); if(forma.scrollIntoView) forma.scrollIntoView({block:'center'}); }}, h('div',{class:'l'}, h('b',{},t.nombre), h('span',{class:'small muted'},[APL[t.aplica], t.vencimiento==='desde_emision'? `Vence a los ${t.anios} años de su fecha`:VENC[t.vencimiento], t.activo===false?'en pausa':null].filter(Boolean).join(' · '))),
+    for(const t of cat.tipos.filter(t=>!t.retirado)) tabla.append(h('div',{class:'item',onclick:()=>{ edT=t; pintaForma(); if(forma.scrollIntoView) forma.scrollIntoView({block:'center'}); }}, h('div',{class:'l'}, h('b',{},t.nombre), h('span',{class:'small muted'},[APL[t.aplica], t.vencimiento==='desde_emision'? `Vence a los ${t.anios} años de su fecha`:VENC[t.vencimiento], t.activo===false?'en pausa':null].filter(Boolean).join(' · '))),
       (t.clave==='tarjeta'||t.clave==='poliza')? null : h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_guardar_tipo_documento',{p_id:t.id, p_d:{nombre:t.nombre, aplica:t.aplica, vencimiento:t.vencimiento, anios:t.anios, activo:t.activo===false}}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, t.activo===false?'Reactivar':'Pausar')));
     app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Tipos de documento de las unidades'), tabla, forma); pintaForma(); }
 }
