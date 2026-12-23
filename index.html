@@ -1650,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.42.0';
+const OM_VERSION='2.43.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3436,7 +3436,7 @@ async function renderAdmin(){
     ['gpagos','pagos','Pagos',[['pmes','acumulado','Pagos del mes'],['lpagos','liga','Ligar pagos'],['comprobantes','comprobantes','Comprobantes de pago']]],
     ['gcli','clientes','Clientes',[['pclientes','pagos','Pagos de clientes'],['clientes','clientes','Clientes marcados']]],
     ['ipagar','impuesto','Impuestos'],
-    ['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],['lajustes','config','Ajustes']]],
+    ['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],['lterminales','pin','Terminales'],['lajustes','config','Ajustes']]],
     tareasDueno(),
     ['calendario','calendario','Calendario'],
     ['gconfig','config','Configuración',[['precios','precio','Precio de combustibles'],['desp','desp','Despachadores'],['aceites','aceites','Aceites'],['terminales','pagos','Terminales bancarias'],['proveedores','proveedores','Proveedores'],['satcert','candado','Certificados del SAT'],['ajustes','config','Ajustes avanzados'],...(S.config.escanerTickets?[['escaner','camara','Prueba del escáner']]:[])]],
@@ -3446,7 +3446,7 @@ async function renderAdmin(){
     ...(conta?[]:[['descargas','descarga','Descargas']]),
     navTareas(),
     ['calendario','calendario','Calendario'],   // 9-dic-2026: para todos los perfiles; cada quien ve lo suyo
-    ...(conta?[]:[['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes']]]]),
+    ...(conta?[]:[['glog','viaje','Logística',[['lviajes','viaje','Viajes'],['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],['lterminales','pin','Terminales']]]]),
     ['gfacturas','factura','Facturas',[['facturas','facturamas','Agregar factura'],['cfacturas','buscar','Consultar facturas']]],
     ...(conta?[]:[['gpagos','pagos','Pagos',[['apago','pagosmas','Agregar pago'],['comprobantes','comprobantes','Comprobantes de pago'],['proveedores','proveedores','Lista de proveedores'],['pmes','acumulado','Pagos del mes'],['pclientes','clientes','Pagos de clientes']]]]),
     ['gimp','impuesto','Impuestos',[['isubir','subir','Subir impuesto'],['ipagar','hoy','Por pagar']]],   // 9-dic-2026: Contabilidad sube la guía; el dueño paga y sube el comprobante
@@ -3854,7 +3854,11 @@ async function logCargar(){ const [cfg, unidades, operadores, clientes] = await 
   for(const t of tipos) if(LOG_TIPOS_RETIRADOS.includes(t.clave)){ t.activo=false; t.retirado=true; }
   // Expediente del operador (migración 084): su catálogo de documentos y los documentos vigentes de cada operador. Sin la migración quedan vacíos y Operadores sigue como antes.
   let opTipos=[], opDocs=[]; try{ opTipos=await sel(sb.from('log_operador_tipos').select('*').order('orden')); opDocs=await sel(sb.from('log_operador_documentos').select('*').eq('actual',true).order('creado_en',{ascending:false})); }catch(e){ opTipos=[]; opDocs=[]; }
-  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas, documentos, tipos, opTipos:opTipos||[], opDocs:opDocs||[] }; }
+  // Terminales (puntos de carga) y puntos de entrega de cada cliente (migración 087). Sin la migración, con087 queda en false: Clientes sigue como antes y Terminales pide correr el SQL.
+  let terminales=[], destinos=[], con087=false; try{ terminales=await sel(sb.from('log_terminales').select('*').order('nombre')); destinos=await sel(sb.from('log_cliente_destinos').select('*').order('creado_en'));
+    // La base ya trae la 087 si las tablas nuevas contestan y los clientes ya traen sus columnas nuevas (o no hay clientes y sí terminales, o no hay ni unos ni otras).
+    con087= (clientes||[]).length? ('tipo_persona' in clientes[0]) || (terminales||[]).length>0 : true; }catch(e){ terminales=[]; destinos=[]; con087=false; }
+  return LOG.cat={ cfg:(cfg&&cfg[0])||{nombre:'Logística', mantenimiento_pct:0, origen_habitual:null}, unidades, operadores, clientes, lineas, polizas, documentos, tipos, opTipos:opTipos||[], opDocs:opDocs||[], terminales:terminales||[], destinos:destinos||[], con087 }; }
 // Lee el XML de la carta porte (CFDI). Lo cobrado es el subtotal menos el descuento, sin IVA.
 function leerCartaPorteXml(txt){ const doc=new DOMParser().parseFromString(txt,'application/xml'); const c=doc.documentElement;
   if(!c || c.localName!=='Comprobante') throw new Error('Ese archivo no es el XML de un CFDI.');
@@ -4010,7 +4014,7 @@ async function logSubir(file, clase, referencia, etiqueta, placas){
   const j=await fnOficina({ accion:'subir', clase, referencia:referencia||'', etiqueta:etiqueta||'', nombre:file.name, mime, base64:await archivoABase64(f), placas:placas||'' }, FN_LOG);
   if(!j.ok) throw new Error(j.error||'No se pudo subir el archivo.');
   const a={ drive_id:j.drive_id, nombre:j.nombre }; if(/_poliza$/.test(clase)){ a._lectura=j.lectura||null; a._aviso=j.aviso||null; }
-  if(clase==='unidad_documento' || clase==='operador_documento'){ a.clase=j.clase||clase; a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
+  if(clase==='unidad_documento' || clase==='operador_documento' || clase==='terminal_archivo' || clase==='cliente_constancia'){ a.clase=j.clase||clase; a._lectura=j.lectura||null; a._aviso=j.aviso||null; } return a;
 }
 const logVer = a => verArchivo(a.drive_id, {fn:FN_LOG, nombre:a.nombre});
 // Unidades: expediente completo. Tipos y lo que lleva cada uno (decisión de Mauricio, 16-nov-2026):
@@ -4589,6 +4593,318 @@ async function logOperadorForma(){
     h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, pend, btn));
   pintaDocs(); pintaFoto(); revisa();
 }
+// ============ Ubicaciones de Google Maps (terminales y puntos de entrega) · 22-dic-2026 ============
+// No se usa ningún servicio de pago de Google: se guarda el enlace que da «Compartir» en Google Maps, o las coordenadas, y se abre con Maps.
+// Lee lo que la persona pegó: un enlace de Google Maps (corto o largo) o unas coordenadas «19.7059, -101.1949».
+function logMapaLee(txt){ const t=String(txt==null?'':txt).trim(); if(!t) return {vacio:true};
+  const par=(a,b)=>{ const lat=Number(a), lng=Number(b); return (Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!(lat===0&&lng===0))? {lat:Math.round(lat*1e6)/1e6, lng:Math.round(lng*1e6)/1e6}:null; };
+  const c=t.match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/); if(c){ const p=par(c[1],c[2]); return p? Object.assign(p,{url:''}) : {error:'Esas coordenadas no existen. Revisa que sean latitud y longitud, como 19.7059, -101.1949.'}; }
+  const u=(t.match(/https?:\/\/\S+/i)||[])[0]; if(!u) return {error:'Pega el enlace de Google Maps (botón «Compartir») o las coordenadas.'};
+  let host=''; try{ host=new URL(u).hostname.toLowerCase(); }catch(e){ return {error:'Ese enlace no se entiende. Cópialo otra vez desde Google Maps.'}; }
+  // Solo dominios de Google de verdad (google.com, google.com.mx, google.es, google.co.uk…) o sus enlaces cortos (goo.gl, maps.app.goo.gl).
+  if(!/^https:\/\//i.test(u) || !/^([a-z0-9-]+\.)*google\.(com|[a-z]{2}|com\.[a-z]{2}|co\.[a-z]{2})$|^([a-z0-9-]+\.)*goo\.gl$/.test(host) || !/maps|goo\.gl/.test(u.toLowerCase())) return {error:'Ese enlace no es de Google Maps.'};
+  const m=u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  const p=m? par(m[1],m[2]):null; return Object.assign({url:u.slice(0,600)}, p||{}); }
+const logMapaTiene = x => !!(x && (x.maps_url || (x.lat!=null && x.lng!=null)));
+const logMapaUrl = x => !logMapaTiene(x)? '' : (x.maps_url || `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}`);
+const logMapaAbrir = x => { const u=logMapaUrl(x); if(u) window.open(u,'_blank','noopener'); };
+// Campo de ubicación: pegar el enlace o las coordenadas, o tomar la ubicación del teléfono. Escribe en o.maps_url, o.lat y o.lng y avisa con alCambiar().
+function logMapaCampo(o, id, alCambiar){ const caja=h('div',{class:'stack lm-campo',id,style:'gap:6px'}); const ent=h('input',{type:'text',id:id+'-in',placeholder:'Enlace de Google Maps o coordenadas',autocomplete:'off'});
+  const info=h('p',{class:'small',id:id+'-info',style:'margin:0'}); const abrir=h('button',{class:'btn sm ghost',type:'button',id:id+'-abrir',onclick:()=>logMapaAbrir(o)}, ico('pin',16),' Abrir en Google Maps');
+  const quitar=h('button',{class:'btn sm ghost',type:'button',id:id+'-quitar',onclick:()=>{ o.maps_url=''; o.lat=null; o.lng=null; ent.value=''; pinta(); alCambiar&&alCambiar(); }},'Quitar ubicación');
+  const aqui=h('button',{class:'btn sm ghost',type:'button',id:id+'-aqui'},'Usar mi ubicación');
+  const pinta=(err)=>{ const hay=logMapaTiene(o); abrir.hidden=!hay; quitar.hidden=!hay;
+    info.textContent= err? err : hay? ('Ubicación guardada'+(o.lat!=null&&o.lng!=null? `: ${o.lat}, ${o.lng}`:' (enlace de Google Maps)')+'.') : 'Sin ubicación. En Google Maps busca el lugar, toca «Compartir» y pega aquí el enlace.';
+    info.style.color= err? 'var(--warn)' : hay? 'var(--ok)':'var(--muted)'; };
+  ent.addEventListener('input',()=>{ const r=logMapaLee(ent.value); if(r.vacio){ pinta(); return; } if(r.error){ pinta(r.error); return; } o.maps_url=r.url||''; o.lat=r.lat==null?null:r.lat; o.lng=r.lng==null?null:r.lng; pinta(); alCambiar&&alCambiar(); });
+  aqui.addEventListener('click',()=>{ if(!navigator.geolocation){ pinta('Este equipo no puede dar su ubicación. Pega el enlace de Google Maps.'); return; } aqui.disabled=true; aqui.textContent='Buscando…';
+    navigator.geolocation.getCurrentPosition(p=>{ aqui.disabled=false; aqui.textContent='Usar mi ubicación'; const r=logMapaLee(p.coords.latitude+', '+p.coords.longitude); if(r.error){ pinta(r.error); return; } o.maps_url=''; o.lat=r.lat; o.lng=r.lng; ent.value=''; pinta(); alCambiar&&alCambiar(); },
+      ()=>{ aqui.disabled=false; aqui.textContent='Usar mi ubicación'; pinta('No se pudo obtener la ubicación. Revisa el permiso de ubicación o pega el enlace de Google Maps.'); }, {enableHighAccuracy:true, timeout:15000}); });
+  caja.append(ent, h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, aqui, abrir, quitar), info); pinta(); return caja; }
+// ============ Terminales: expediente vivo de cada punto de carga (decisiones de Mauricio, 22-dic-2026) ============
+// Cada terminal (una TAD u otro lugar donde se carga producto) tiene su ficha con ubicación de Google Maps, los archivos que pide o entrega
+// (la IA los lee y saca qué exige), las notas de lo que ha pasado ahí, y arriba el «Antes de ir»: lo importante, que la IA arma con archivos y notas.
+// Nada se borra: los archivos se retiran, las notas las anula solo el dueño y las terminales se pausan. Necesita la migración 087.
+const LT_TIPOS={ requisito:['Requisito',''], incidente:['Ya pasó','warn'], consejo:['Consejo','ok'] };
+async function logTerminales(){
+  if(LOG.edita && LOG.edita.tipo==='terminales') return logTerminalForma();
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat; try{ cat=await logCargar(); }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  cont.innerHTML='';
+  if(!cat.con087){ cont.append(h('div',{class:'card empty',id:'lt-sin-base'}, h('b',{},'Terminales todavía no está encendido'), h('p',{class:'small muted',style:'margin:6px 0 0'},'A la base le falta un paso (el SQL 087). En cuanto se corra, aquí se dan de alta las terminales.'))); return; }
+  accionTitulo(h('button',{class:'btn primary',id:'lt-nueva',onclick:()=>{ LOG.edita={tipo:'terminales', id:null}; render(); }},'Nueva terminal'));
+  const list=h('div',{class:'list',id:'lt-lista',style:'margin-top:14px'});
+  if(!cat.terminales.length) list.append(h('div',{class:'card empty'}, h('b',{},'Todavía no hay terminales'), h('p',{class:'small muted',style:'margin:6px 0 0'},'Agrega la primera: por ejemplo, la TAD donde cargan tus unidades.')));
+  for(const t of cat.terminales){ const act=t.activo!==false; const n=((t.resumen&&t.resumen.puntos)||[]).length;
+    const chips=[]; if(!logMapaTiene(t)) chips.push(h('span',{class:'chip warn'},'sin ubicación')); if(n) chips.push(h('span',{class:'chip'}, n===1?'1 recordatorio':`${n} recordatorios`)); if(!act) chips.push(h('span',{class:'chip'},'en pausa'));
+    list.append(h('div',{class:'item',style:'flex-wrap:wrap;row-gap:8px',onclick:()=>{ LOG.edita={tipo:'terminales', id:t.id}; render(); }}, h('div',{class:'l',style:'flex:1 1 220px;min-width:0'}, h('b',{},t.nombre), t.direccion? h('span',{class:'small muted'},t.direccion):null),
+      h('div',{class:'row',style:'gap:8px;align-items:center;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end'}, ...chips,
+        logMapaTiene(t)? h('button',{class:'btn sm ghost',title:'Abrir en Google Maps',onclick:ev=>{ ev.stopPropagation(); logMapaAbrir(t); }}, ico('pin',16),' Mapa'):null))); }
+  cont.append(list);
+}
+async function logTerminalForma(){
+  const volver=()=>{ LOG.edita=null; render(); };
+  app.append(h('button',{class:'btn sm ghost',id:'lt-volver',style:'margin-top:10px',onclick:volver}, ico('volver',16),' Terminales'));
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat, archivos=[], notas=[]; const idT=LOG.edita.id;
+  const traeNotas=async()=>{ notas=await sel(sb.from('log_terminal_notas').select('*').eq('terminal_id',idT).order('fecha',{ascending:false}).order('creado_en',{ascending:false})); };
+  const traeArchivos=async()=>{ archivos=await sel(sb.from('log_terminal_archivos').select('*').eq('terminal_id',idT).eq('activo',true).order('creado_en',{ascending:false})); };
+  try{ cat=await logCargar(); if(idT){ await traeArchivos(); await traeNotas(); } }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  cont.innerHTML=''; const ed=idT? cat.terminales.find(t=>t.id===idT):null; if(idT && !ed){ volver(); return; }
+  const dueno=S.rol==='dueno'; const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el); const v=x=>String(x==null?'':x).trim();
+  const d={ nombre: ed? ed.nombre||'':'', direccion: ed? ed.direccion||'':'', horario: ed? ed.horario||'':'', contacto: ed? ed.contacto||'':'', telefono: ed? ed.telefono||'':'', maps_url: ed? ed.maps_url||'':'', lat: ed&&ed.lat!=null? Number(ed.lat):null, lng: ed&&ed.lng!=null? Number(ed.lng):null };
+  // --- «Antes de ir»: lo arma la IA con los archivos y las notas; se vuelve a armar solo cuando cambia algo.
+  const antes=h('div',{class:'card stack',id:'lt-antes',style:'margin-top:12px;gap:10px;border-left:4px solid var(--mod)'}); let armando=false;
+  const pintaAntes=()=>{ antes.innerHTML=''; const r=ed&&ed.resumen; const ps=(r&&r.puntos)||[];
+    antes.append(h('div',{class:'row',style:'justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap'}, h('p',{class:'eyebrow',style:'margin:0'},'Antes de ir'),
+      h('button',{class:'btn sm ghost',id:'lt-antes-actualizar',disabled:armando,onclick:()=>armaResumen(false)}, armando? 'Armando…':'Actualizar')));
+    if(armando && !ps.length) antes.append(h('p',{class:'small muted',style:'margin:0'},'La IA está leyendo los archivos y las notas…'));
+    else if(!ps.length) antes.append(h('p',{class:'small muted',id:'lt-antes-vacio',style:'margin:0'},'Todavía no hay recordatorios. Sube los archivos de la terminal o escribe una nota, y aquí aparece lo importante.'));
+    else { const ul=h('div',{class:'stack',id:'lt-antes-puntos',style:'gap:8px'}); for(const p of ps){ const tp=LT_TIPOS[p.tipo]||LT_TIPOS.consejo;
+        ul.append(h('div',{class:'row lt-punto',style:'gap:8px;align-items:flex-start'}, h('span',{class:'chip '+tp[1],style:'flex:none'},tp[0]), h('span',{style:'flex:1'}, p.texto, logFechaOk(p.fecha)? h('span',{class:'small muted'},' · '+logFechaCorta(p.fecha)):null))); }
+      antes.append(ul); if(r.generado_en) antes.append(h('p',{class:'small muted',style:'margin:0'},'Armado por la IA con los archivos y las notas · '+logFechaCorta(String(r.generado_en).slice(0,10)))); } };
+  const armaResumen=async(callado)=>{ if(!ed || armando) return; armando=true; pintaAntes();
+    try{ const j=await fnOficina({accion:'terminal_resumen', terminal_id:ed.id}, FN_LOG); if(j && j.ok){ ed.resumen=j.resumen; } else if(!callado) toast((j&&j.error)||'No se pudo armar el resumen. Inténtalo otra vez.',6000); }
+    catch(e){ if(!callado) toast('No se pudo armar el resumen. Inténtalo otra vez.',6000); }
+    armando=false; pintaAntes(); };
+  // --- notas: lo que pasó o lo que hay que recordar. No se borran; las anula solo el dueño.
+  const notasBox=h('div',{class:'stack',id:'lt-notas-lista',style:'gap:8px'});
+  const fTexto=h('textarea',{id:'lt-nota-texto',rows:'3',placeholder:'Qué pasó o qué hay que recordar. Por ejemplo: No dejaron entrar una unidad por faros rotos.'});
+  const fFecha=h('input',{type:'date',id:'lt-nota-fecha',value:nowMX().fecha,max:nowMX().fecha});
+  const fUni=h('select',{id:'lt-nota-unidad'}, h('option',{value:''},'Ninguna'), ...cat.unidades.filter(u=>u.activa!==false).map(u=>h('option',{value:u.id},u.nombre)));
+  const fOpe=h('select',{id:'lt-nota-operador'}, h('option',{value:''},'Ninguno'), ...cat.operadores.filter(o=>o.activo!==false).map(o=>h('option',{value:o.id},o.nombre)));
+  const bNota=h('button',{class:'btn',id:'lt-nota-guardar'},'Agregar nota');
+  const pintaNotas=()=>{ notasBox.innerHTML=''; if(!notas.length) notasBox.append(h('p',{class:'small muted',style:'margin:0'},'Todavía no hay notas de esta terminal.'));
+    for(const n of notas){ const u=n.unidad_id&&cat.unidades.find(x=>x.id===n.unidad_id), o=n.operador_id&&cat.operadores.find(x=>x.id===n.operador_id); const b=h('button',{class:'btn sm ghost'},'Anular');
+      b.addEventListener('click', async()=>{ if(b.dataset.seguro!=='1'){ b.dataset.seguro='1'; b.textContent='Sí, anular'; setTimeout(()=>{ b.dataset.seguro=''; b.textContent='Anular'; },4000); return; }
+        b.disabled=true; try{ await rpc('log_terminal_anular_nota',{p_id:n.id}); await traeNotas(); pintaNotas(); armaResumen(true); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } });
+      notasBox.append(h('div',{class:'lu-doc lt-nota'+(n.anulada?' anulada':''),style:n.anulada?'opacity:.55':''}, h('div',{class:'cab',style:'flex-wrap:nowrap;align-items:flex-start'}, h('div',{class:'q',style:'flex:1;min-width:0'}, h('b',{style:'white-space:normal;'+(n.anulada?'text-decoration:line-through':'')},n.texto),
+        h('small',{}, [logFechaCorta(n.fecha), u? 'Unidad '+u.nombre:null, o? o.nombre:null, n.capturo_nombre? 'la escribió '+n.capturo_nombre:null, n.anulada? 'anulada'+(n.anulada_por_nombre? ' por '+n.anulada_por_nombre:''):null].filter(Boolean).join(' · '))),
+        (dueno && !n.anulada)? h('div',{class:'acc',style:'flex:none'}, b):null))); } };
+  bNota.addEventListener('click', async()=>{ const t=v(fTexto.value); if(t.length<3){ toast('Escribe la nota.'); fTexto.focus(); return; } bNota.dataset.ocupado='Guardando…'; bNota.disabled=true;
+    try{ await rpc('log_terminal_agregar_nota',{p_terminal:ed.id, p_d:{texto:t, fecha:fFecha.value||nowMX().fecha, unidad_id:fUni.value||null, operador_id:fOpe.value||null}}); fTexto.value=''; fUni.value=''; fOpe.value=''; await traeNotas(); pintaNotas(); toast('Nota guardada.'); armaResumen(true); }
+    catch(e){ toast('No se pudo guardar la nota: '+(e.message||e.code),6000); } bNota.disabled=false; delete bNota.dataset.ocupado; });
+  // --- archivos: lo que la terminal pide o entrega (reglamentos, formatos, listas de requisitos). La IA los lee y saca qué exige.
+  const archBox=h('div',{class:'stack',id:'lt-archivos-lista',style:'gap:8px'}); const zona=h('div',{class:'lu-archivo',id:'lt-zona'}); const inZona=h('input',{type:'file',accept:'application/pdf,image/*',multiple:true,hidden:true,id:'lt-zona-in'}); let subiendo=0;
+  const pintaArchivos=()=>{ zona.innerHTML='';
+    if(subiendo) zona.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},'Guardando y leyendo…'), h('small',{},'La IA saca lo que esta terminal exige.'))), inZona);
+    else zona.append(h('button',{class:'lu-zona',type:'button',id:'lt-zona-btn',onclick:()=>inZona.click()}, h('span',{class:'ic'},ico('subir',22)), h('span',{class:'tx'}, h('b',{},'Sube lo que pide esta terminal'), h('small',{},'PDF o foto · puedes elegir varios')), h('span',{class:'cta'},'Elegir archivos')), inZona);
+    archBox.innerHTML=''; if(!archivos.length) archBox.append(h('p',{class:'small muted',style:'margin:0'},'Todavía no hay archivos de esta terminal.'));
+    for(const a of archivos){ const L=a.lectura||{}; const reqs=(L.requisitos||[]).filter(Boolean); const b=h('button',{class:'btn sm ghost'},'Retirar');
+      b.addEventListener('click', async()=>{ if(b.dataset.seguro!=='1'){ b.dataset.seguro='1'; b.textContent='Sí, retirar'; setTimeout(()=>{ b.dataset.seguro=''; b.textContent='Retirar'; },4000); return; }
+        b.disabled=true; try{ await rpc('log_terminal_retirar_archivo',{p_id:a.id}); await traeArchivos(); pintaArchivos(); armaResumen(true); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } });
+      const fila=h('div',{class:'lu-doc lt-archivo'}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{},a.titulo||a.nombre), h('small',{title:a.nombre}, [L.resumen||(a.lectura? null:'No se pudo leer: escribe una nota con lo importante.'), 'subido el '+logFechaCorta(String(a.creado_en||'').slice(0,10))+(a.capturo_nombre? ' por '+a.capturo_nombre:'')].filter(Boolean).join(' · '))),
+        h('div',{class:'acc'}, h('button',{class:'btn sm ghost',onclick:()=>logVer(a)},'Ver'), b)));
+      if(reqs.length) fila.append(h('ul',{class:'small lt-requisitos',style:'margin:0;padding-left:18px'}, ...reqs.map(r=>h('li',{},r))));
+      archBox.append(fila); } };
+  inZona.addEventListener('change', async()=>{ const fs=[...(inZona.files||[])]; inZona.value=''; if(!fs.length) return; let alguno=false;
+    for(const file of fs){ subiendo++; pintaArchivos();
+      try{ const a=await logSubir(file,'terminal_archivo',ed.nombre); const L=a._lectura; await rpc('log_terminal_agregar_archivo',{p_terminal:ed.id, p_d:{drive_id:a.drive_id, nombre:a.nombre, titulo:(L&&L.titulo)||file.name, lectura:L||null}}); alguno=true; if(a._aviso) toast(a._aviso,7000); }
+      catch(e){ toast('No se guardó «'+file.name+'»: '+(e.message||e.code),7000); }
+      subiendo--; }
+    try{ await traeArchivos(); }catch(e){} pintaArchivos(); if(alguno) armaResumen(true); });
+  // --- datos de la terminal
+  const ent=(k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:d[k]||'',placeholder:ph||'',autocomplete:'off'},o||{})); e.addEventListener('input',()=>{ d[k]=e.value; }); return e; };
+  const btn=h('button',{class:'btn primary big block',id:'lt-guardar'}, ed?'Guardar cambios':'Guardar terminal');
+  btn.addEventListener('click', async()=>{ if(v(d.nombre).length<2){ toast('Escribe el nombre de la terminal.'); const n=cont.querySelector('#lt-nombre'); if(n) n.focus(); return; }
+    if(v(d.telefono) && String(d.telefono).replace(/\D/g,'').length!==10){ toast('El teléfono lleva 10 dígitos.'); return; }
+    btn.dataset.ocupado='Guardando…'; btn.disabled=true;
+    try{ const id=await rpc('log_guardar_terminal',{p_id:ed?ed.id:null, p_d:{nombre:v(d.nombre), direccion:v(d.direccion), maps_url:d.maps_url||'', lat:d.lat, lng:d.lng, horario:v(d.horario), contacto:v(d.contacto), telefono:String(d.telefono||'').replace(/\D/g,''), activo: ed? ed.activo!==false:true}});
+      toast(ed?'Cambios guardados.':'Terminal guardada. Ahora agrega sus archivos y notas.'); LOG.edita={tipo:'terminales', id: ed? ed.id : (typeof id==='string'? id : (id&&id.id)||null)}; if(!LOG.edita.id) LOG.edita=null; render(); }
+    catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; delete btn.dataset.ocupado; } });
+  const datos=h('div',{class:'card stack',id:'lt-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Datos de la terminal'),
+    campo('Nombre', ent('nombre','lt-nombre','TAD Morelia',{maxlength:'80'})), campo('Dirección', ent('direccion','lt-direccion','')),
+    h('div',{class:'f'}, h('span',{class:'l'},'Ubicación'), logMapaCampo(d,'lt-mapa')),
+    campo('Horario de carga', ent('horario','lt-horario','Lunes a sábado, 6 a 18 h')),
+    h('div',{class:'grid2'}, campo('Contacto', ent('contacto','lt-contacto','Nombre')), campo('Teléfono', ent('telefono','lt-telefono','10 dígitos',{inputmode:'numeric',maxlength:'14'}))), btn,
+    ed? h('button',{class:'btn ghost',id:'lt-pausar',onclick:async ev=>{ const b=ev.currentTarget; b.disabled=true; try{ await rpc('log_guardar_terminal',{p_id:ed.id, p_d:{nombre:ed.nombre, direccion:ed.direccion||'', maps_url:ed.maps_url||'', lat:ed.lat==null?null:Number(ed.lat), lng:ed.lng==null?null:Number(ed.lng), horario:ed.horario||'', contacto:ed.contacto||'', telefono:ed.telefono||'', activo:ed.activo===false}}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } }}, ed.activo===false?'Reactivar terminal':'Pausar terminal'):null);
+  if(!ed){ cont.append(h('h2',{style:'margin:6px 0 0'},'Nueva terminal'), h('p',{class:'small muted',style:'margin:6px 0 0'},'Primero guarda la terminal. Después podrás subir sus archivos y escribir notas.'), datos); return; }
+  cont.append(h('div',{class:'row',style:'justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px'}, h('h2',{style:'margin:0'}, ed.nombre, ed.activo===false? h('span',{class:'chip',style:'margin-left:8px'},'en pausa'):null),
+      logMapaTiene(ed)? h('button',{class:'btn',id:'lt-abrir-mapa',onclick:()=>logMapaAbrir(ed)}, ico('pin',16),' Abrir en Google Maps') : h('span',{class:'chip warn'},'sin ubicación')),
+    antes,
+    h('div',{class:'card stack',id:'lt-notas',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Notas'), fTexto, h('div',{class:'grid2'}, campo('Cuándo pasó',fFecha), campo('Unidad, si aplica',fUni), campo('Operador, si aplica',fOpe)), bNota, notasBox),
+    h('div',{class:'card stack',id:'lt-archivos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Archivos de la terminal'), zona, archBox),
+    datos);
+  pintaAntes(); pintaNotas(); pintaArchivos();
+}
+// ---- TERMINALES_AQUI ----
+//
+// ============ Clientes de Logística ============
+// El alta se llena sola con la constancia de situación fiscal; después se agregan el contacto y los puntos de entrega, cada uno con su ubicación.
+// (Decisiones de Mauricio, 22-dic-2026.)
+//
+// Revisa un RFC: 12 letras y números si es persona moral, 13 si es persona física.
+function logRfc(txt){ const t=String(txt==null?'':txt).toUpperCase().replace(/[\s.\-_/]/g,''); if(!t) return {vacio:true};
+  if(t.length!==12 && t.length!==13) return {error:`El RFC lleva 12 o 13 letras y números: van ${t.length}.`, rfc:t};
+  if(!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(t)) return {error:'El RFC no tiene la forma correcta. Revísalo contra la constancia.', rfc:t};
+  return {ok:true, rfc:t, tipo:t.length===12?'moral':'fisica'}; }
+const LOG_DOM=[['calle','Calle','lk-calle'],['numero_ext','Número exterior','lk-numext'],['numero_int','Número interior','lk-numint'],['colonia','Colonia','lk-colonia'],['localidad','Localidad','lk-localidad'],['municipio','Municipio','lk-municipio'],['estado','Estado','lk-estado'],['cp','Código postal','lk-cp']];
+const logTxtIgual = (a,b) => { const n=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9Ñ&]+/g,' ').trim(); return n(a)===n(b); };
+// El domicilio fiscal en un renglón, como se escribe en una dirección.
+function logDomTexto(dm){ const v=x=>String(x==null?'':x).trim(); dm=dm||{}; const calle=[v(dm.calle), v(dm.numero_ext), v(dm.numero_int)? 'int. '+v(dm.numero_int):''].filter(Boolean).join(' ');
+  const loc= v(dm.localidad) && !logTxtIgual(dm.localidad, dm.municipio)? v(dm.localidad):'';
+  return [calle, v(dm.colonia), loc, v(dm.municipio), v(dm.estado), v(dm.cp)? 'C.P. '+v(dm.cp):''].filter(Boolean).join(', '); }
+// La fecha de hace n meses (para saber si una constancia ya es vieja).
+const logMesesAtras = n => { const [y,m,dd]=nowMX().fecha.split('-').map(Number); const ult=new Date(Date.UTC(y,m-n,0)).getUTCDate(); return new Date(Date.UTC(y,m-1-n,Math.min(dd,ult))).toISOString().slice(0,10); };
+// Cómo está el expediente de un cliente ya guardado (para las marcas de la lista).
+function logClienteEstado(c, cat){ const puntos=(cat.destinos||[]).filter(x=>x.cliente_id===c.id && x.activo!==false);
+  return { sinRfc:!c.rfc, sinConstancia:!(c.constancia&&c.constancia.drive_id), puntos, sinUbicacion:puntos.some(x=>!logMapaTiene(x)) }; }
+async function logClientes(){
+  if(LOG.edita && LOG.edita.tipo==='clientes' && LOG.edita.forma) return logClienteForma();
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat; try{ cat=await logCargar(); }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  if(!cat.con087){ cont.remove(); return logCatalogo('clientes', cat); }
+  LOG.edita=null; cont.innerHTML='';
+  accionTitulo(h('button',{class:'btn primary',id:'lk-nuevo',onclick:()=>{ LOG.edita={tipo:'clientes', id:null, forma:true}; render(); }},'Nuevo cliente'));
+  const list=h('div',{class:'list',id:'lk-lista',style:'margin-top:14px'});
+  if(!cat.clientes.length) list.append(h('div',{class:'card empty'},h('b',{},'Todavía no hay clientes')));
+  for(const c of cat.clientes){ const st=logClienteEstado(c,cat); const act=c.activo!==false; const dm=c.domicilio||{}; const n=st.puntos.length;
+    const sub=[c.rfc, [dm.municipio, dm.estado].filter(Boolean).join(', '), n? (n===1? '1 punto de entrega':`${n} puntos de entrega`):null].filter(Boolean).join(' · ');
+    const chips=[];
+    if(st.sinRfc) chips.push(h('span',{class:'chip warn',title:'Se dio de alta solo con su nombre: falta su RFC y su expediente.'},'faltan datos'));
+    else { if(st.sinConstancia) chips.push(h('span',{class:'chip'},'sin constancia'));
+      if(!n) chips.push(h('span',{class:'chip'},'sin puntos de entrega'));
+      else if(st.sinUbicacion) chips.push(h('span',{class:'chip warn',title:'Sin ubicación: '+st.puntos.filter(x=>!logMapaTiene(x)).map(x=>x.nombre).join(', ')},'falta ubicación')); }
+    if(!act) chips.push(h('span',{class:'chip'},'en pausa'));
+    list.append(h('div',{class:'item',style:'flex-wrap:wrap;row-gap:8px',onclick:()=>{ LOG.edita={tipo:'clientes', id:c.id, forma:true}; render(); }}, h('div',{class:'l',style:'flex:1 1 220px;min-width:0'}, h('b',{},c.nombre), sub? h('span',{class:'small muted'},sub):null),
+      h('div',{class:'row',style:'gap:8px;align-items:center;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end'}, ...chips,
+        h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await rpc('log_guardar_cliente',{p_id:c.id,p_nombre:c.nombre,p_rfc:c.rfc,p_destino:c.destino,p_activo:!act}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, act?'Pausar':'Reactivar')))); }
+  cont.append(list);
+}
+async function logClienteForma(){
+  const volver=()=>{ LOG.edita=null; render(); };
+  app.append(h('button',{class:'btn sm ghost',id:'lk-volver',style:'margin-top:10px',onclick:volver}, ico('volver',16),' Clientes'));
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat; try{ cat=await logCargar(); }catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  cont.innerHTML=''; const ed=LOG.edita.id? cat.clientes.find(c=>c.id===LOG.edita.id):null; const s=x=>x==null?'':String(x); const v=x=>s(x).trim();
+  const viejo=!!ed && !ed.rfc;   // dado de alta antes, solo con su nombre
+  const puntoDe=r=>({id:r.id||null, nombre:s(r.nombre), direccion:s(r.direccion), maps_url:s(r.maps_url), lat:r.lat==null?null:Number(r.lat), lng:r.lng==null?null:Number(r.lng), notas:s(r.notas), activo:r.activo!==false});
+  const d={ nombre: ed? s(ed.nombre):'', rfc: ed? s(ed.rfc):'', razon_social: ed? s(ed.razon_social):'', nombre_comercial: ed? s(ed.nombre_comercial):'', regimen_capital: ed? s(ed.regimen_capital):'', regimen_fiscal: ed? s(ed.regimen_fiscal):'',
+    estatus_padron: ed? s(ed.estatus_padron):'', inicio_operaciones: ed? s(ed.inicio_operaciones):'', dom:Object.fromEntries(LOG_DOM.map(([k])=>[k, ed&&ed.domicilio? s(ed.domicilio[k]):''])),
+    contacto_nombre: ed? s(ed.contacto_nombre):'', contacto_telefono: ed? s(ed.contacto_telefono):'', contacto_correo: ed? s(ed.contacto_correo):'', terminal_id: ed? s(ed.terminal_id):'',
+    constancia: ed&&ed.constancia&&ed.constancia.drive_id? {drive_id:ed.constancia.drive_id, nombre:ed.constancia.nombre, emision:s(ed.constancia.emision)}:null,
+    destinos: ed? (cat.destinos||[]).filter(x=>x.cliente_id===ed.id).map(puntoDe):[] };
+  // Un cliente de antes traía su destino como texto: se propone como su primer punto de entrega (se puede quitar).
+  if(ed && !d.destinos.length && v(ed.destino)) d.destinos.push(puntoDe({nombre:v(ed.destino)}));
+  const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el); const campos={}; let subiendo=false, noEs=false;
+  const falta=h('p',{class:'small',id:'lk-falta',style:'margin:0'}); const pend=h('p',{class:'small muted',id:'lk-pend',style:'margin:0'}); const btn=h('button',{class:'btn primary big block',id:'lk-guardar'}, ed?'Guardar cambios':'Guardar cliente');
+  const rfcInfo=h('p',{class:'small',id:'lk-rfc-info',style:'margin:0'}); const avisosBox=h('div',{class:'card stack',id:'lk-avisos',style:'gap:6px',hidden:true});
+  const tel=()=>s(d.contacto_telefono).replace(/\D/g,''); const correoOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v(d.contacto_correo)); const activos=()=>d.destinos.filter(x=>x.activo);
+  // Lo que impide guardar: el nombre, el RFC, y lo que esté mal escrito.
+  const faltaDe=()=>{ const f=[]; if(!v(d.nombre)) f.push('el nombre'); const r=logRfc(d.rfc); if(r.vacio) f.push('el RFC'); else if(r.error) f.push('corregir el RFC');
+    if(v(d.contacto_correo) && !correoOk()) f.push('corregir el correo'); if(v(d.contacto_telefono) && tel().length!==10) f.push('corregir el teléfono (son 10 dígitos)');
+    if(v(d.dom.cp) && !/^\d{5}$/.test(v(d.dom.cp))) f.push('corregir el código postal (son 5 dígitos)');
+    if(d.destinos.some(x=>!v(x.nombre))) f.push('el nombre de un punto de entrega');
+    const ns=d.destinos.map(x=>v(x.nombre).toLowerCase()).filter(Boolean); if(ns.some((n,i)=>ns.indexOf(n)!==i)) f.push('distinguir dos puntos de entrega que tienen el mismo nombre');
+    return f; };
+  // Lo que queda por completar y NO impide guardar.
+  const pendDe=()=>{ const p=[]; if(!d.constancia) p.push('la constancia de situación fiscal'); if(!v(d.razon_social)) p.push('la razón social'); if(!v(d.dom.calle) || !v(d.dom.municipio) || !v(d.dom.cp)) p.push('el domicilio fiscal');
+    if(!activos().length) p.push('un punto de entrega'); for(const x of activos()) if(!logMapaTiene(x)) p.push('la ubicación de '+(v(x.nombre)||'un punto de entrega'));
+    if(!v(d.contacto_nombre) || (!v(d.contacto_telefono) && !v(d.contacto_correo))) p.push('el contacto para pedidos'); return p; };
+  // Avisos: constancia vieja, estatus en el padrón y datos que no coinciden con la constancia. Ninguno impide guardar.
+  const avisosDe=()=>{ const a=[]; const c=d.constancia, L=c&&c._lectura;
+    if(c && c._aviso && !L) a.push(c._aviso);
+    if(noEs) a.push('Ese archivo no parece una constancia de situación fiscal.');
+    if(c && logFechaOk(c.emision) && c.emision<logMesesAtras(3)) a.push(`La constancia es del ${logFechaCorta(c.emision)}: pide una reciente.`);
+    if(v(d.estatus_padron) && !logTxtIgual(d.estatus_padron,'ACTIVO')) a.push(`En el padrón del SAT el cliente aparece como «${v(d.estatus_padron)}», no como ACTIVO. Revísalo antes de trabajar con él.`);
+    if(L){ const r=logRfc(d.rfc); const rz=razonLeida(L);
+      if(L.rfc && !r.vacio && L.rfc!==r.rfc) a.push(`La constancia trae otro RFC (${L.rfc}). Revisa que sea de este cliente.`);
+      if(rz && v(d.razon_social) && !logTxtIgual(rz, d.razon_social)) a.push(`La constancia trae otra razón social (${rz}).`); }
+    return a; };
+  const razonLeida=L=>v(L.razon_social) || [L.nombres, L.apellido_paterno, L.apellido_materno].map(v).filter(Boolean).join(' ');
+  const revisa=()=>{ const r=logRfc(d.rfc);
+    rfcInfo.textContent= r.vacio? 'Son 12 letras y números si es persona moral y 13 si es persona física.' : r.error? r.error : (r.tipo==='moral'? 'Persona moral':'Persona física');
+    rfcInfo.style.color= r.error? 'var(--warn)' : r.ok? 'var(--ok)':'var(--muted)';
+    const f=faltaDe(), p=pendDe(), a=avisosDe();
+    falta.textContent=f.length? 'Falta '+f.join(', ')+'.' : (p.length? 'Ya se puede guardar.':'Expediente completo.'); falta.style.color=f.length?'var(--warn)':'var(--ok)';
+    pend.textContent=p.length? 'Expediente incompleto. Falta: '+p.join(', ')+'.':''; pend.hidden=!p.length;
+    avisosBox.innerHTML=''; avisosBox.hidden=!a.length; if(a.length){ avisosBox.append(h('p',{class:'eyebrow',style:'margin:0'},'Avisos')); for(const t of a) avisosBox.append(h('p',{class:'small lk-aviso',style:'margin:0;color:var(--warn)'},t)); } };
+  // Campos de texto: «k» es la llave en d; las del domicilio van como «dom.calle».
+  const lee=k=>k.startsWith('dom.')? d.dom[k.slice(4)] : d[k]; const escribe=(k,val)=>{ if(k.startsWith('dom.')) d.dom[k.slice(4)]=val; else d[k]=val; };
+  const ent=(k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:s(lee(k)),placeholder:ph||'',autocomplete:'off'}, o||{})); e.addEventListener('input',()=>{ escribe(k,e.value); revisa(); }); campos[k]=e; return e; };
+  // Lo que leyó la IA llena los campos vacíos (o los que ella misma había llenado con la constancia anterior); lo escrito a mano no se pisa: si no coincide, sale en Avisos.
+  const deIA={}; const pon=(k,val)=>{ val=v(val); if(!val || (v(lee(k)) && v(lee(k))!==deIA[k])) return; escribe(k,val); deIA[k]=val; if(campos[k]) campos[k].value=val; };
+  const llena=L=>{ if(!L) return; const r=logRfc(L.rfc); if(r.ok) pon('rfc',r.rfc);
+    const rz=razonLeida(L); pon('razon_social',rz); pon('nombre_comercial',L.nombre_comercial); pon('nombre', v(L.nombre_comercial)||rz);
+    pon('regimen_capital',L.regimen_capital); pon('regimen_fiscal',L.regimen_fiscal); pon('estatus_padron',L.estatus_padron); if(logFechaOk(L.inicio_operaciones)) pon('inicio_operaciones',L.inicio_operaciones);
+    const dm=L.domicilio||{}; for(const [k] of LOG_DOM) pon('dom.'+k, dm[k]);
+    // Cliente nuevo: se propone su primer punto de entrega con su nombre y su domicilio fiscal (sin ubicación). Se puede corregir o quitar.
+    if(!ed){ const prop={nombre:v(d.nombre), direccion:logDomTexto(d.dom)}; const x=d.destinos[0];
+      if(!d.destinos.length && prop.nombre) d.destinos.push(Object.assign(puntoDe(prop),{_prop:prop}));
+      else if(d.destinos.length===1 && x._prop && x.nombre===x._prop.nombre && x.direccion===x._prop.direccion && !logMapaTiene(x) && !v(x.notas) && prop.nombre) Object.assign(x, prop, {_prop:prop});
+      pintaDestinos(); } };
+  // --- constancia de situación fiscal
+  const zona=h('div',{class:'lu-archivo',id:'lk-zona'}); const inZona=h('input',{type:'file',accept:'application/pdf,image/*',hidden:true,id:'lk-zona-in'});
+  const pintaConstancia=()=>{ zona.innerHTML=''; const c=d.constancia;
+    if(subiendo) zona.append(h('div',{class:'lu-zona espera'}, h('span',{class:'spin'}), h('span',{class:'tx'}, h('b',{},'Guardando y leyendo…'), h('small',{},'La IA lee la constancia y llena los datos del cliente.'))));
+    else if(c){ zona.append(h('div',{class:'lu-zona lista',id:'lk-constancia-archivo'}, h('span',{class:'ic'},ico('palomita',22)),
+        h('span',{class:'tx'}, h('b',{},'Constancia de situación fiscal'), h('small',{class:'n',id:'lk-constancia-info',title:c.nombre}, logFechaOk(c.emision)? 'Emitida el '+logFechaCorta(c.emision) : c.nombre)),
+        h('span',{class:'acc'}, h('button',{class:'btn sm ghost',type:'button',id:'lk-constancia-ver',onclick:()=>logVer(c)},'Ver'), h('button',{class:'btn sm ghost',type:'button',id:'lk-constancia-cambiar',onclick:()=>inZona.click()},'Cambiar'))));
+      if(!logFechaOk(c.emision) && c._nueva) zona.append(h('p',{class:'small muted',id:'lk-constancia-mano',style:'margin:0'},'Quedó guardada. Escribe los datos del cliente viéndola.')); }
+    else zona.append(h('button',{class:'lu-zona',type:'button',id:'lk-zona-btn',onclick:()=>inZona.click()}, h('span',{class:'ic'},ico('subir',22)),
+      h('span',{class:'tx'}, h('b',{},'Sube la constancia de situación fiscal'), h('small',{},'PDF o foto · llena los datos sola')), h('span',{class:'cta'},'Elegir archivo')));
+    zona.append(inZona); };
+  inZona.addEventListener('change', async()=>{ const file=inZona.files&&inZona.files[0]; inZona.value=''; if(!file || subiendo) return; subiendo=true; pintaConstancia();
+    try{ const r=logRfc(d.rfc); const a=await logSubir(file,'cliente_constancia', r.ok? r.rfc : v(d.nombre).slice(0,60)); const L=a._lectura||null;
+      // Si la IA dice que no es una constancia, el archivo no se liga al cliente: se avisa y se puede subir otro. Si no pudo leerlo, sí queda como su constancia y los datos se escriben a mano.
+      noEs=!!L && L.es_constancia===false;
+      if(!noEs){ d.constancia={drive_id:a.drive_id, nombre:a.nombre, emision:(L&&logFechaOk(L.emision))? L.emision:'', _lectura:L, _aviso:a._aviso||null, _nueva:true}; llena(L); }
+    }catch(e){ toast('No se guardó: '+(e.message||e.code),7000); }
+    subiendo=false; pintaConstancia(); revisa(); });
+  // --- punto de carga habitual
+  const terms=(cat.terminales||[]).filter(t=>t.activo!==false || t.id===d.terminal_id); let cargaEl;
+  if(terms.length){ const st=h('select',{id:'lk-terminal'}, h('option',{value:''},'Sin terminal habitual'), ...terms.map(t=>h('option',{value:t.id}, t.nombre+(t.activo===false?' (en pausa)':'')))); st.value=d.terminal_id; if(st.value!==d.terminal_id) d.terminal_id='';
+    st.addEventListener('change',()=>{ d.terminal_id=st.value; }); cargaEl=campo('Terminal donde se carga para este cliente', st); }
+  else { d.terminal_id=''; cargaEl=h('p',{class:'small muted',id:'lk-terminal-sin',style:'margin:0'},'Todavía no hay terminales. Se agregan en Logística ▸ Terminales.'); }
+  // --- puntos de entrega: cada uno con su dirección, su ubicación de Google Maps y notas para el operador
+  const destinosBox=h('div',{id:'lk-destinos-lista'});
+  const pintaDestinos=()=>{ destinosBox.innerHTML='';
+    if(!d.destinos.length) destinosBox.append(h('p',{class:'small muted',id:'lk-destinos-vacio',style:'margin:0'},'Todavía no hay puntos de entrega. Agrega a dónde se le lleva el producto.'));
+    d.destinos.forEach((x,i)=>{ const id='lk-destino-'+i; const cab=h('small',{}); const tit=()=>{ cab.textContent= !x.activo? 'En pausa' : !x.id? 'Nuevo: se guarda con el cliente' : logMapaTiene(x)? 'Con ubicación':'Sin ubicación'; }; const cambia=()=>{ tit(); revisa(); };
+      const en=(k,l,ph,area)=>{ const e= area? h('textarea',{rows:'2',id:id+'-'+k,placeholder:ph}) : h('input',{type:'text',id:id+'-'+k,placeholder:ph,autocomplete:'off'}); e.value=x[k]; e.addEventListener('input',()=>{ x[k]=e.value; revisa(); }); return campo(l,e); };
+      const fDir=en('direccion','Dirección','Calle, número, colonia y municipio');
+      const fila=h('div',{class:'lu-doc',id,style:x.activo?'':'opacity:.62'}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{},'Punto de entrega '+(i+1)), cab),
+          h('div',{class:'acc'}, h('button',{class:'btn sm ghost',type:'button',id:id+'-fiscal',onclick:()=>{ const t=logDomTexto(d.dom); if(!t){ toast('Escribe primero el domicilio fiscal.'); return; } x.direccion=t; fDir.querySelector('input').value=t; revisa(); }},'Usar el domicilio fiscal'),
+            x.id? h('button',{class:'btn sm ghost',type:'button',id:id+'-pausa',onclick:()=>{ x.activo=!x.activo; pintaDestinos(); revisa(); }}, x.activo?'Pausar':'Reactivar')
+                : h('button',{class:'btn sm ghost',type:'button',id:id+'-quitar',onclick:()=>{ d.destinos=d.destinos.filter(y=>y!==x); pintaDestinos(); revisa(); }},'Quitar'))),
+        en('nombre','Nombre','Nombre de la estación'), fDir,
+        campo('Ubicación', logMapaCampo(x, id+'-mapa', cambia)), en('notas','Notas para el operador','Por dónde se entra, horario, con quién preguntar…',true));
+      tit(); destinosBox.append(fila); }); };
+  const mas=h('button',{class:'btn',type:'button',id:'lk-destino-mas',onclick:()=>{ if(d.destinos.length>=40){ toast('Un cliente puede tener hasta 40 puntos de entrega.'); return; }
+    d.destinos.push(puntoDe({})); pintaDestinos(); revisa(); const e=destinosBox.querySelector('#lk-destino-'+(d.destinos.length-1)+'-nombre'); if(e) e.focus(); }},'Agregar punto de entrega');
+  btn.addEventListener('click', async()=>{ const f=faltaDe(); if(f.length){ toast('Falta '+f[0]+(f.length>1?` y ${f.length-1} dato${f.length>2?'s':''} más`:'')+'.',5000); falta.scrollIntoView&&falta.scrollIntoView({block:'center'}); return; }
+    if(subiendo){ toast('Espera a que termine de guardarse la constancia.'); return; }
+    btn.dataset.ocupado='Guardando…'; btn.disabled=true; const n=x=>v(x)||null; const r=logRfc(d.rfc); const c=d.constancia;
+    const p={ nombre:v(d.nombre), tipo_persona:r.tipo, razon_social:n(d.razon_social), nombre_comercial:n(d.nombre_comercial), regimen_capital:n(d.regimen_capital), regimen_fiscal:n(d.regimen_fiscal), rfc:r.rfc,
+      domicilio:Object.fromEntries(LOG_DOM.map(([k])=>[k, n(d.dom[k])])), inicio_operaciones: logFechaOk(d.inicio_operaciones)? d.inicio_operaciones:null, estatus_padron:n(d.estatus_padron),
+      constancia: c? {drive_id:c.drive_id, nombre:c.nombre, emision:logFechaOk(c.emision)? c.emision:null}:null,
+      contacto_nombre:n(d.contacto_nombre), contacto_telefono:tel()||null, contacto_correo:n(d.contacto_correo), terminal_id:d.terminal_id||null, activo: ed? ed.activo!==false : true,
+      destinos:d.destinos.map(x=>({id:x.id||null, nombre:v(x.nombre), direccion:n(x.direccion), maps_url:n(x.maps_url), lat:x.lat==null?null:x.lat, lng:x.lng==null?null:x.lng, notas:n(x.notas), activo:x.activo!==false})) };
+    try{ await rpc('log_guardar_cliente_expediente',{p_id:ed?ed.id:null, p_d:p}); toast(ed?'Cambios guardados.':'Cliente guardado.'); volver(); }catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; } });
+  const may={autocapitalize:'characters',style:'text-transform:uppercase'};
+  cont.append(h('h2',{style:'margin:6px 0 0'}, ed? ed.nombre:'Nuevo cliente'),
+    viejo? h('p',{class:'small',id:'lk-viejo',style:'margin:8px 0 0;color:var(--warn)'},'Este cliente se dio de alta solo con su nombre. Sube su constancia de situación fiscal para llenar sus datos.'):null,
+    h('div',{class:'card stack',id:'lk-constancia',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Constancia de situación fiscal'),
+      h('p',{class:'small muted',style:'margin:0'},'Con ella se llenan solos el RFC, la razón social y el domicilio. Lo que ya esté escrito no se cambia.'), zona),
+    h('div',{class:'card stack',id:'lk-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Datos del cliente'),
+      h('div',{class:'grid2',style:'grid-template-columns:repeat(auto-fit,minmax(240px,1fr))'}, campo('Nombre (como se le conoce)', ent('nombre','lk-nombre','',{maxlength:'80'})), h('div',{class:'stack',style:'gap:4px'}, campo('RFC', ent('rfc','lk-rfc','12 o 13 caracteres',Object.assign({maxlength:'13'},may))), rfcInfo)),
+      campo('Razón social', ent('razon_social','lk-razon','Como viene en la constancia')),
+      h('div',{class:'grid2',style:'grid-template-columns:repeat(auto-fit,minmax(240px,1fr))'}, campo('Nombre comercial', ent('nombre_comercial','lk-comercial','Opcional')), campo('Régimen de capital', ent('regimen_capital','lk-capital','S.A. de C.V.'))),
+      campo('Régimen fiscal', ent('regimen_fiscal','lk-regimen','')),
+      h('div',{class:'grid2',style:'grid-template-columns:repeat(auto-fit,minmax(240px,1fr))'}, campo('Estatus en el padrón', ent('estatus_padron','lk-estatus','ACTIVO')), campo('Inicio de operaciones', ent('inicio_operaciones','lk-inicio','',{type:'date'}))),
+      h('h3',{style:'margin:14px 0 0;font-size:16px'},'Domicilio fiscal'),
+      h('div',{class:'grid2',id:'lk-domicilio',style:'grid-template-columns:repeat(auto-fit,minmax(200px,1fr))'}, ...LOG_DOM.map(([k,l,id])=>campo(l, ent('dom.'+k, id, '', k==='cp'? {inputmode:'numeric',maxlength:'5'}:null))))),
+    h('div',{class:'card stack',id:'lk-contacto',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Contacto para pedidos'),
+      h('div',{class:'grid2'}, campo('Nombre', ent('contacto_nombre','lk-contacto-nombre','')), campo('Teléfono', ent('contacto_telefono','lk-contacto-telefono','10 dígitos',{inputmode:'numeric',maxlength:'16'})),
+        campo('Correo', ent('contacto_correo','lk-contacto-correo','Opcional',{type:'email',inputmode:'email',autocapitalize:'none'})))),
+    h('div',{class:'card stack',id:'lk-carga',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Punto de carga habitual'), cargaEl),
+    h('div',{class:'card stack',id:'lk-destinos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Puntos de entrega'),
+      h('p',{class:'small muted',style:'margin:0'},'A dónde se le lleva el producto. Con su ubicación de Google Maps, el operador sabe a dónde va.'), destinosBox, h('div',{}, mas)),
+    h('div',{style:'margin-top:12px'}, avisosBox),
+    h('div',{class:'stack',style:'margin-top:14px;gap:10px'}, falta, pend, btn));
+  pintaConstancia(); pintaDestinos(); revisa();
+}
+// ---- CLIENTES_AQUI ----
 // Catálogos sencillos de Logística: operadores y clientes. Se agregan, se corrigen y se pausan; no se borran.
 async function logCatalogo(tipo, ya){
   const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
@@ -4665,12 +4981,12 @@ async function logAjustes(){
       (t.clave==='curp'||t.clave==='licencia')? null : h('button',{class:'btn sm ghost',onclick:async ev=>{ ev.stopPropagation(); try{ await manda(t,{nombre:t.nombre, vencimiento:t.vencimiento, anios:t.anios, obligatorio:!!t.obligatorio, activo:t.activo===false}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),5000); } }}, t.activo===false?'Reactivar':'Pausar')));
     app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Documentos del expediente del operador'), tabla, forma); pintaForma(); }
 }
-const LOG_PANTALLAS={ lviajes:logViajes, lunidades:logUnidades, loperadores:logOperadores, lclientes:()=>logCatalogo('clientes'), lajustes:logAjustes };
-const LOG_TITULOS={ lviajes:'Viajes', lunidades:'Unidades', loperadores:'Operadores', lclientes:'Clientes', lajustes:'Ajustes de Logística' };
+const LOG_PANTALLAS={ lviajes:logViajes, lunidades:logUnidades, loperadores:logOperadores, lclientes:logClientes, lterminales:logTerminales, lajustes:logAjustes };
+const LOG_TITULOS={ lviajes:'Viajes', lunidades:'Unidades', loperadores:'Operadores', lclientes:'Clientes', lterminales:'Terminales', lajustes:'Ajustes de Logística' };
 const logAlElegir = k => { if(k==='lviajes'){ LOG.vista='lista'; LOG.viaje=null; } LOG.edita=null; };
 async function renderLogistica(){
   if(!esLogistica()){ go(S.rol==='oficina'?'oficina':S.rol==='encargado'?'encargado':esTablero()?'admin':'login'); return; }
-  const items=[['lviajes','viaje','Viajes'],['tareas','tarea','Mis tareas'],['calendario','calendario','Calendario'],['gcat','catalogo','Catálogos',[['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes']]]];
+  const items=[['lviajes','viaje','Viajes'],['tareas','tarea','Mis tareas'],['calendario','calendario','Calendario'],['gcat','catalogo','Catálogos',[['lunidades','unidad','Unidades'],['loperadores','desp','Operadores'],['lclientes','clientes','Clientes'],['lterminales','pin','Terminales']]]];
   const titulos=Object.assign({tareas:'Mis tareas', calendario:'Calendario'}, LOG_TITULOS); delete titulos.lajustes;
   if(!titulos[logTab]) logTab='lviajes';
   const shell=h('div',{class:'om-shell'}); const main=h('div',{class:'om-main'});
@@ -4841,6 +5157,7 @@ async function kioscoAvisos(cont){ if(esApk()) return;
 
 // ---- Iconos de línea minimalistas (stroke, currentColor)
 const ICONS={
+  pin:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>',
   impuesto:'<path d="M6 3h9l4 4v14H6V3Z"/><path d="M15 3v4h4"/><path d="M9.5 17.5l5.5-6"/><circle cx="10" cy="12" r="1.1"/><circle cx="14.5" cy="17" r="1.1"/>',
   izq:'<path d="M15 5l-7 7 7 7"/>', der:'<path d="M9 5l7 7-7 7"/>',
@@ -4891,6 +5208,8 @@ const ICONS={
   facturamas:'<path d="M7 3h7l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4h4M12 10v6M9 13h6"/>',
   pagosmas:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 9v6M9 12h6"/>',
 };
+// El append() del navegador escribe la palabra «null» (o «false») si se le pasa null: en esta app un hijo vacío siempre significa «nada».
+for(const P of [Element.prototype, DocumentFragment.prototype]){ const orig=P.append; P.append=function(...xs){ return orig.apply(this, xs.filter(x=>x!=null && x!==false)); }; }
 function ico(nombre, tam){ const sp=h('span',{class:'ic'}); sp.innerHTML=`<svg viewBox="0 0 24 24" width="${tam||20}" height="${tam||20}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[nombre]||''}</svg>`; return sp; }
 
 const MODULOS={central:['Central','<path d="M12 3.2 21 8l-9 4.8L3 8l9-4.8Z" fill="currentColor" stroke="none"/><path d="M3.6 12.3 12 16.8l8.4-4.5"/><path d="M3.6 16.4 12 20.9l8.4-4.5"/>'], oficina:['Oficina',null], kiosko:['Kiosko',null],
