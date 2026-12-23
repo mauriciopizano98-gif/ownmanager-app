@@ -268,6 +268,11 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-g3 input[id$="niv"]{font-size:14.5px;padding-left:10px;padding-right:10px}
 .lu-leido .lu-nota.bien{color:var(--ok);background:var(--ok-soft);padding:12px 14px;border-radius:var(--r)}
 .lu-doc{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lm-vista{height:220px;border-radius:12px;overflow:hidden;background:var(--line2);border:1px solid var(--line)}
+.lm-vista[data-estado=cargando]{animation:lmlat 1.2s ease-in-out infinite alternate}
+@keyframes lmlat{from{opacity:.55}to{opacity:1}}
+input.lm-lleno,textarea.lm-lleno{border-color:var(--ok)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 28%,transparent);transition:box-shadow .3s}
+@media (prefers-reduced-motion:reduce){.lm-vista[data-estado=cargando]{animation:none}}
 .lu-doc:last-child{border-bottom:0}
 .lu-doc .cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 .lu-doc .q{display:flex;flex-direction:column;min-width:0}
@@ -1650,7 +1655,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.44.1';
+const OM_VERSION='2.45.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -4609,7 +4614,7 @@ const logMapaTiene = x => !!(x && (x.maps_url || (x.lat!=null && x.lng!=null)));
 const logMapaUrl = x => !logMapaTiene(x)? '' : (x.maps_url || `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}`);
 const logMapaAbrir = x => { const u=logMapaUrl(x); if(u) window.open(u,'_blank','noopener'); };
 // ---- Mapa de Google dentro de OwnManager (opcional; lo pidió Mauricio el 22-dic-2026) ----
-// Si el dueño guardó su llave de Google Maps en Logística ▸ Ajustes, el campo de ubicación ofrece «Poner en el mapa»: se busca el lugar
+// Si el dueño guardó su llave de Google Maps en Logística ▸ Ajustes, el campo de ubicación ofrece «Elegir en el mapa»: se busca el lugar
 // con el buscador de Google o se toca el mapa, y el pin se puede arrastrar. Sin llave, todo sigue igual (enlace o coordenadas).
 let LM_GOOGLE=null; const LM_CENTRO={lat:19.8936, lng:-100.4430};   // Maravatío, Michoacán: donde abre el mapa cuando todavía no hay punto
 // Cuando Google no acepta el mapa, escribe el motivo en la consola del navegador con un nombre en inglés (…MapError). Aquí se atrapa ese nombre
@@ -4653,30 +4658,61 @@ async function logMapaElegir(o, alElegir){
     busca, mapaEl, info, h('div',{class:'row',style:'gap:8px;justify-content:flex-end'}, usar)));
   document.body.append(capa); document.addEventListener('lm-falla',falla);
   let punto= (o.lat!=null && o.lng!=null)? {lat:Number(o.lat), lng:Number(o.lng)} : null;
-  const pinta=()=>{ usar.disabled=!punto; if(window.__lmRechazada || LM_MOTIVO){ falla(); return; } info.style.color='var(--muted)'; info.textContent= punto? `Punto elegido: ${punto.lat.toFixed(6)}, ${punto.lng.toFixed(6)}. Puedes arrastrar el pin para afinarlo.` : 'Busca el lugar por su nombre o toca el mapa para poner el pin.'; };
-  usar.addEventListener('click',()=>{ if(!punto) return; const r=logMapaLee(punto.lat+', '+punto.lng); if(r.error){ info.textContent=r.error; info.style.color='var(--warn)'; return; } o.maps_url=''; o.lat=r.lat; o.lng=r.lng; cerrar(); if(alElegir) alElegir(); });
+  let lugar=null;   // {nombre, direccion, lat, lng} del lugar elegido con el buscador; se suelta si el pin se mueve lejos de ahí
+  const lejos=()=> lugar && punto && (Math.abs(lugar.lat-punto.lat)>0.003 || Math.abs(lugar.lng-punto.lng)>0.003);   // unos 300 metros
+  const pinta=()=>{ usar.disabled=!punto; if(lejos()) lugar=null; if(window.__lmRechazada || LM_MOTIVO){ falla(); return; } info.style.color='var(--muted)'; info.dataset.lugar= lugar? '1':'';
+    info.textContent= !punto? 'Busca el lugar por su nombre o toca el mapa para poner el pin.' : lugar? `${lugar.nombre||'Lugar elegido'}${lugar.direccion? ' · '+lugar.direccion:''}. Puedes arrastrar el pin para afinarlo.` : `Punto elegido: ${punto.lat.toFixed(6)}, ${punto.lng.toFixed(6)}. Puedes arrastrar el pin para afinarlo.`; };
+  usar.addEventListener('click',()=>{ if(!punto) return; const r=logMapaLee(punto.lat+', '+punto.lng); if(r.error){ info.textContent=r.error; info.style.color='var(--warn)'; return; } o.maps_url=''; o.lat=r.lat; o.lng=r.lng; cerrar(); if(alElegir) alElegir(lugar? {nombre:lugar.nombre, direccion:lugar.direccion}:null); });
   try{ const gm=await logMapaCargar(); const {Map}=await gm.importLibrary('maps'); const {Marker}=await gm.importLibrary('marker'); const lugares=await gm.importLibrary('places');
     const mapa=new Map(mapaEl,{center:punto||LM_CENTRO, zoom:punto?17:11, mapTypeId:'hybrid', streetViewControl:false, fullscreenControl:false, gestureHandling:'greedy'});
     const pin=new Marker({map:punto?mapa:null, position:punto||LM_CENTRO, draggable:true});
     const num=x=>typeof x==='function'? x() : x; const pon=(ll,acerca)=>{ punto={lat:num(ll.lat), lng:num(ll.lng)}; pin.setPosition(punto); pin.setMap(mapa); if(acerca){ mapa.setCenter(punto); mapa.setZoom(18); } pinta(); };
-    mapa.addListener('click',e=>pon(e.latLng)); pin.addListener('dragend',e=>pon(e.latLng));
+    const ponLugar=x=>{ lugar=x; }; mapa.addListener('click',e=>pon(e.latLng)); pin.addListener('dragend',e=>pon(e.latLng));
     const ac=new lugares.PlaceAutocompleteElement({includedRegionCodes:['mx']}); ac.id='lm-buscador'; busca.append(ac);
-    ac.addEventListener('gmp-select', async ev=>{ try{ const lugar=ev.placePrediction.toPlace(); await lugar.fetchFields({fields:['displayName','formattedAddress','location']}); if(lugar.location) pon(lugar.location,true); else { info.textContent='Ese lugar no trae ubicación. Toca el mapa para poner el pin.'; info.style.color='var(--warn)'; } }
+    ac.addEventListener('gmp-select', async ev=>{ try{ const lugar=ev.placePrediction.toPlace(); await lugar.fetchFields({fields:['displayName','formattedAddress','location']}); if(lugar.location){ const ll=lugar.location; ponLugar({nombre:String(lugar.displayName||'').slice(0,80), direccion:String(lugar.formattedAddress||'').slice(0,300), lat:num(ll.lat), lng:num(ll.lng)}); pon(ll,true); } else { info.textContent='Ese lugar no trae ubicación. Toca el mapa para poner el pin.'; info.style.color='var(--warn)'; } }
       catch(e){ info.textContent='No se pudo traer ese lugar. Toca el mapa para poner el pin.'; info.style.color='var(--warn)'; } });
     pinta();
   }catch(e){ info.style.color='var(--warn)'; info.textContent= (e&&e.message)==='sin_llave'? 'Falta la llave de Google Maps. Se pone en Logística ▸ Ajustes.' : 'No se pudo cargar el mapa de Google. Revisa la conexión o la llave del mapa en Logística ▸ Ajustes.'; }
 }
-// Campo de ubicación: poner el pin en el mapa (si hay llave de Google Maps), o pegar el enlace o las coordenadas. Escribe en o.maps_url, o.lat y o.lng y avisa con alCambiar().
-// (Mauricio pidió quitar «Usar mi ubicación» el 22-dic-2026: la forma nunca se llena estando en el lugar.)
-function logMapaCampo(o, id, alCambiar){ const caja=h('div',{class:'stack lm-campo',id,style:'gap:6px'}); const ent=h('input',{type:'text',id:id+'-in',placeholder:'Enlace de Google Maps o coordenadas',autocomplete:'off'});
+// Campo de ubicación. Con llave de Google Maps el mapa va primero (lo pidió Mauricio el 22-dic-2026): un botón grande «Elegir en el mapa»; al elegir
+// un lugar con el buscador se llenan solos el nombre y la dirección (alLugar), y queda a la vista la imagen de satélite del punto con su pin.
+// Pegar el enlace o las coordenadas sigue disponible como segunda opción; sin llave es la única. Escribe en o.maps_url, o.lat y o.lng y avisa con alCambiar().
+// La imagen no se guarda como archivo: se pide a Google cada vez con el punto guardado (así siempre es la actual).
+// («Usar mi ubicación» se quitó el 22-dic-2026: la forma nunca se llena estando en el lugar.)
+function logMapaVista(el, p){ el.dataset.estado='cargando';
+  const arma=()=>logMapaCargar().then(async gm=>{ const {Map}=await gm.importLibrary('maps'); const {Marker}=await gm.importLibrary('marker');
+      const m=new Map(el,{center:p, zoom:18, mapTypeId:'hybrid', disableDefaultUI:true, zoomControl:true, gestureHandling:'none', keyboardShortcuts:false, clickableIcons:false}); new Marker({map:m, position:p});
+      // si Google no acepta la llave, la vista se esconde en vez de dejar el recuadro gris de error de Google
+      const fuera=()=>{ el.dataset.estado='sin'; el.hidden=true; document.removeEventListener('lm-falla',fuera); }; if(window.__lmRechazada || LM_MOTIVO){ fuera(); return; }
+      el.dataset.estado='listo'; document.addEventListener('lm-falla',fuera); })
+    .catch(()=>{ el.dataset.estado='sin'; el.hidden=true; });
+  // se arma hasta que se ve en pantalla, para no pedirle a Google mapas que nadie mira (un cliente puede tener muchos puntos de entrega)
+  if(typeof IntersectionObserver==='function'){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); arma(); } },{rootMargin:'200px'}); io.observe(el); } else arma(); }
+function logMapaDestaca(el){ if(!el) return; el.classList.add('lm-lleno'); setTimeout(()=>el.classList.remove('lm-lleno'),2200); }
+function logMapaCampo(o, id, alCambiar, alLugar){ const caja=h('div',{class:'stack lm-campo',id,style:'gap:8px'}); const conMapa=!!logMapaLlave();
+  const ent=h('input',{type:'text',id:id+'-in',placeholder:'Enlace de Google Maps o coordenadas',autocomplete:'off'});
   const info=h('p',{class:'small',id:id+'-info',style:'margin:0'}); const abrir=h('button',{class:'btn sm ghost',type:'button',id:id+'-abrir',onclick:()=>logMapaAbrir(o)}, ico('pin',16),' Abrir en Google Maps');
   const quitar=h('button',{class:'btn sm ghost',type:'button',id:id+'-quitar',onclick:()=>{ o.maps_url=''; o.lat=null; o.lng=null; ent.value=''; pinta(); alCambiar&&alCambiar(); }},'Quitar ubicación');
-  const pinta=(err)=>{ const hay=logMapaTiene(o); abrir.hidden=!hay; quitar.hidden=!hay;
-    info.textContent= err? err : hay? ('Ubicación guardada'+(o.lat!=null&&o.lng!=null? `: ${o.lat}, ${o.lng}`:' (enlace de Google Maps)')+'.') : (logMapaLlave()? 'Sin ubicación. Toca «Poner en el mapa», o pega aquí el enlace de Google Maps.' : 'Sin ubicación. En Google Maps busca el lugar, toca «Compartir» y pega aquí el enlace.');
+  const vistaBox=h('div',{id:id+'-vista-caja',hidden:true}); const pegar=h('div',{class:'stack',id:id+'-pegar',style:'gap:6px',hidden:conMapa}, ent);
+  const elegir=()=>logMapaElegir(o,(lugar)=>{ ent.value=''; pinta(); if(lugar && alLugar) alLugar(lugar); alCambiar&&alCambiar(); });
+  const enMapa=h('button',{class:'btn primary block',type:'button',id:id+'-mapa',hidden:!conMapa,onclick:elegir});
+  const otra=h('button',{class:'btn sm ghost',type:'button',id:id+'-otra',hidden:!conMapa,onclick:()=>{ pegar.hidden=!pegar.hidden; otra.textContent= pegar.hidden? 'Pegar un enlace o coordenadas':'Ocultar'; if(!pegar.hidden) ent.focus(); }},'Pegar un enlace o coordenadas');
+  let visto='';
+  const pinta=(err)=>{ const hay=logMapaTiene(o); const conPunto= o.lat!=null && o.lng!=null; abrir.hidden=!hay; quitar.hidden=!hay;
+    enMapa.innerHTML=''; enMapa.append(ico('pin',18), hay? ' Cambiar en el mapa':' Elegir en el mapa'); enMapa.className= hay? 'btn sm':'btn primary block';
+    const clave= conMapa && conPunto? o.lat+','+o.lng : '';
+    const fallo=vistaBox.firstChild && vistaBox.firstChild.dataset.estado==='sin';   // si la vista no cargó (sin red), se vuelve a intentar al repintar
+    if(clave!==visto || (clave && fallo)){ visto=clave; vistaBox.innerHTML=''; vistaBox.hidden=!clave;
+      if(clave){ const v=h('div',{class:'lm-vista',id:id+'-vista',title:'Imagen de satélite del punto guardado'}); vistaBox.append(v); logMapaVista(v,{lat:Number(o.lat), lng:Number(o.lng)}); } }
+    info.textContent= err? err : hay? ('Ubicación guardada'+(conPunto? `: ${o.lat}, ${o.lng}`:' (enlace de Google Maps)')+'.') : (conMapa? 'Sin ubicación. Elige el lugar en el mapa y se llenan solos el nombre y la dirección.' : 'Sin ubicación. En Google Maps busca el lugar, toca «Compartir» y pega aquí el enlace.');
     info.style.color= err? 'var(--warn)' : hay? 'var(--ok)':'var(--muted)'; };
   ent.addEventListener('input',()=>{ const r=logMapaLee(ent.value); if(r.vacio){ pinta(); return; } if(r.error){ pinta(r.error); return; } o.maps_url=r.url||''; o.lat=r.lat==null?null:r.lat; o.lng=r.lng==null?null:r.lng; pinta(); alCambiar&&alCambiar(); });
-  const enMapa=h('button',{class:'btn sm',type:'button',id:id+'-mapa',hidden:!logMapaLlave(),onclick:()=>logMapaElegir(o,()=>{ ent.value=''; pinta(); alCambiar&&alCambiar(); })}, ico('pin',16),' Poner en el mapa');
-  caja.append(ent, h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, enMapa, abrir, quitar), info); pinta(); return caja; }
+  caja.append(vistaBox, h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, enMapa, abrir, quitar, otra), info, pegar); pinta(); return caja; }
+// Llena el nombre (solo si está vacío) y la dirección con lo que trajo el buscador del mapa, y lo marca un momento en verde para que se note.
+function logMapaLlena(lugar, x, inNombre, inDir){ const puestos=[];
+  if(lugar.direccion && inDir){ x.direccion=lugar.direccion; inDir.value=lugar.direccion; logMapaDestaca(inDir); puestos.push('la dirección'); }
+  if(lugar.nombre && inNombre && !String(x.nombre||'').trim()){ x.nombre=lugar.nombre; inNombre.value=lugar.nombre; logMapaDestaca(inNombre); puestos.unshift('el nombre'); }
+  if(puestos.length) toast('Se llenó '+puestos.join(' y ')+' con lo que encontró el mapa. Revísalo.',5000); return puestos.length; }
 // ============ Terminales: expediente vivo de cada punto de carga (decisiones de Mauricio, 22-dic-2026) ============
 // Cada terminal (una TAD u otro lugar donde se carga producto) tiene su ficha con ubicación de Google Maps, los archivos que pide o entrega
 // (la IA los lee y saca qué exige), las notas de lo que ha pasado ahí, y arriba el «Antes de ir»: lo importante, que la IA arma con archivos y notas.
@@ -4769,8 +4805,8 @@ async function logTerminalForma(){
       toast(ed?'Cambios guardados.':'Terminal guardada. Ahora agrega sus archivos y notas.'); LOG.edita={tipo:'terminales', id: ed? ed.id : (typeof id==='string'? id : (id&&id.id)||null)}; if(!LOG.edita.id) LOG.edita=null; render(); }
     catch(e){ toast('No se pudo guardar: '+(e.message||e.code),7000); btn.disabled=false; delete btn.dataset.ocupado; } });
   const datos=h('div',{class:'card stack',id:'lt-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Datos de la terminal'),
+    h('div',{class:'f'}, h('span',{class:'l'},'Ubicación'), logMapaCampo(d,'lt-mapa',null,lugar=>logMapaLlena(lugar,d,cont.querySelector('#lt-nombre'),cont.querySelector('#lt-direccion')))),
     campo('Nombre', ent('nombre','lt-nombre','TAD Morelia',{maxlength:'80'})), campo('Dirección', ent('direccion','lt-direccion','')),
-    h('div',{class:'f'}, h('span',{class:'l'},'Ubicación'), logMapaCampo(d,'lt-mapa')),
     campo('Horario de carga', ent('horario','lt-horario','Lunes a sábado, 6 a 18 h')),
     h('div',{class:'grid2'}, campo('Contacto', ent('contacto','lt-contacto','Nombre')), campo('Teléfono', ent('telefono','lt-telefono','10 dígitos',{inputmode:'numeric',maxlength:'14'}))), btn,
     ed? h('button',{class:'btn ghost',id:'lt-pausar',onclick:async ev=>{ const b=ev.currentTarget; b.disabled=true; try{ await rpc('log_guardar_terminal',{p_id:ed.id, p_d:{nombre:ed.nombre, direccion:ed.direccion||'', maps_url:ed.maps_url||'', lat:ed.lat==null?null:Number(ed.lat), lng:ed.lng==null?null:Number(ed.lng), horario:ed.horario||'', contacto:ed.contacto||'', telefono:ed.telefono||'', activo:ed.activo===false}}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } }}, ed.activo===false?'Reactivar terminal':'Pausar terminal'):null);
@@ -4923,8 +4959,8 @@ async function logClienteForma(){
           h('div',{class:'acc'}, h('button',{class:'btn sm ghost',type:'button',id:id+'-fiscal',onclick:()=>{ const t=logDomTexto(d.dom); if(!t){ toast('Escribe primero el domicilio fiscal.'); return; } x.direccion=t; fDir.querySelector('input').value=t; revisa(); }},'Usar el domicilio fiscal'),
             x.id? h('button',{class:'btn sm ghost',type:'button',id:id+'-pausa',onclick:()=>{ x.activo=!x.activo; pintaDestinos(); revisa(); }}, x.activo?'Pausar':'Reactivar')
                 : h('button',{class:'btn sm ghost',type:'button',id:id+'-quitar',onclick:()=>{ d.destinos=d.destinos.filter(y=>y!==x); pintaDestinos(); revisa(); }},'Quitar'))),
-        en('nombre','Nombre','Nombre de la estación'), fDir,
-        campo('Ubicación', logMapaCampo(x, id+'-mapa', cambia)), en('notas','Notas para el operador','Por dónde se entra, horario, con quién preguntar…',true));
+        h('div',{class:'f'}, h('span',{class:'l'},'Ubicación'), logMapaCampo(x, id+'-mapa', cambia, lugar=>{ logMapaLlena(lugar,x,fila.querySelector('#'+id+'-nombre'),fDir.querySelector('input')); revisa(); })),
+        en('nombre','Nombre','Nombre de la estación'), fDir, en('notas','Notas para el operador','Por dónde se entra, horario, con quién preguntar…',true));
       tit(); destinosBox.append(fila); }); };
   const mas=h('button',{class:'btn',type:'button',id:'lk-destino-mas',onclick:()=>{ if(d.destinos.length>=40){ toast('Un cliente puede tener hasta 40 puntos de entrega.'); return; }
     d.destinos.push(puntoDe({})); pintaDestinos(); revisa(); const e=destinosBox.querySelector('#lk-destino-'+(d.destinos.length-1)+'-nombre'); if(e) e.focus(); }},'Agregar punto de entrega');
@@ -5045,7 +5081,7 @@ async function logAjustes(){
     const bG=h('button',{class:'btn',id:'la-mapa-guardar'},'Guardar llave'); bG.addEventListener('click',()=>{ const t=fK.value.trim(); if(!/^AIza[0-9A-Za-z_-]{30,50}$/.test(t)){ toast('Esa no parece una llave de Google Maps. Cópiala completa: empieza con AIza.',6000); fK.focus(); return; } guarda(t,bG); });
     const bQ=hay? h('button',{class:'btn ghost',id:'la-mapa-quitar'},'Quitar llave'):null; if(bQ) bQ.addEventListener('click',()=>guarda('',bQ));
     app.append(h('p',{class:'eyebrow',style:'margin:22px 0 8px'},'Mapa de Google'), h('div',{class:'card stack',id:'la-mapa'},
-      h('p',{class:'small',id:'la-mapa-estado',style:'margin:0;color:'+(hay?'var(--ok)':'var(--muted)')}, hay? 'Hay una llave guardada (termina en '+hay.slice(-4)+'). En Terminales y en los puntos de entrega aparece «Poner en el mapa».' : 'Sin llave. La ubicación se pone pegando el enlace de Google Maps o las coordenadas.'),
+      h('p',{class:'small',id:'la-mapa-estado',style:'margin:0;color:'+(hay?'var(--ok)':'var(--muted)')}, hay? 'Hay una llave guardada (termina en '+hay.slice(-4)+'). En Terminales y en los puntos de entrega aparece «Elegir en el mapa».' : 'Sin llave. La ubicación se pone pegando el enlace de Google Maps o las coordenadas.'),
       h('label',{class:'f'}, h('span',{class:'l'},'Llave de Google Maps'), fK), h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, bG, bQ))); }
 }
 const LOG_PANTALLAS={ lviajes:logViajes, lunidades:logUnidades, loperadores:logOperadores, lclientes:logClientes, lterminales:logTerminales, lajustes:logAjustes };
