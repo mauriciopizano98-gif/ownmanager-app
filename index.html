@@ -268,9 +268,6 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-g3 input[id$="niv"]{font-size:14.5px;padding-left:10px;padding-right:10px}
 .lu-leido .lu-nota.bien{color:var(--ok);background:var(--ok-soft);padding:12px 14px;border-radius:var(--r)}
 .lu-doc{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.vj-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.vj-ficha{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}
-.vj-ficha.ocupada{cursor:pointer;border-color:var(--warn)}
 .vj-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .vj-dato{display:flex;flex-direction:column;gap:2px}
 .lm-vista{height:220px;border-radius:12px;overflow:hidden;background:var(--line2);border:1px solid var(--line)}
@@ -1660,7 +1657,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.46.0';
+const OM_VERSION='2.46.1';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -4028,21 +4025,10 @@ async function logProgramacion(){
   catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
   vivos=vivos.filter(lpVivo); const pasados=mes.filter(v=>v.carga_en && !lpVivo(v));
   cont.innerHTML=''; const nom=(lista,id)=>((lista.find(x=>x.id===id)||{}).nombre)||'—'; const ahora=lpAhora();
-  const unis=cat.unidades.filter(u=>u.activa!==false), ops=cat.operadores.filter(o=>o.activo!==false);
-  const ocuU=u=>lpOcupa(vivos,'unidad_id',u.id,ahora,ahora+1), ocuO=o=>lpOcupa(vivos,'operador_id',o.id,ahora,ahora+1);
   const dato=(k,val,id)=>h('div',{id}, h('span',{class:'small muted'},k), h('b',{},val));
-  cont.append(h('div',{class:'tot',id:'vj-tot',style:'margin-top:12px'}, dato('Programados',fmtInt(vivos.filter(v=>v.etapa==='programado').length),'vj-tot-prog'), dato('En curso',fmtInt(vivos.filter(v=>v.etapa==='en_curso').length),'vj-tot-curso'),
-    dato('Unidades libres ahora',`${unis.filter(u=>!ocuU(u)).length} de ${unis.length}`,'vj-tot-unidades'), dato('Operadores libres ahora',`${ops.filter(o=>!ocuO(o)).length} de ${ops.length}`,'vj-tot-operadores')));
-  // --- tablero: cada unidad y cada operador, libre u ocupado en este momento, y su siguiente viaje
-  const sig=(k,id)=>vivos.filter(v=>v[k]===id && v.etapa==='programado' && lpMs(v.carga_en)>ahora).sort((a,b)=>lpMs(a.carga_en)-lpMs(b.carga_en))[0];
-  const ficha=(x,k,oc,sub)=>{ const s=sig(k,x.id); return h('div',{class:'vj-ficha'+(oc?' ocupada':''),'data-id':x.id,onclick: oc? ()=>{ LOG.viaje=oc; LOG.vista='detalle'; render(); } : null},
-      h('b',{},x.nombre), sub? h('span',{class:'small muted'},sub):null,
-      h('span',{class:'chip '+(oc?'warn':'ok')}, oc? (oc.etapa==='en_curso'? 'En viaje '+oc.folio : 'Programada · viaje '+oc.folio) : 'Libre'),
-      (!oc && s)? h('span',{class:'small muted'},'Siguiente: '+lpCuando(s.carga_en)) : oc? h('span',{class:'small muted'},'Regreso: '+lpCuando(oc.regreso_en)) : null); };
-  const tablero=h('div',{class:'card stack',id:'vj-tablero',style:'margin-top:12px;gap:12px'});
-  tablero.append(h('p',{class:'eyebrow',style:'margin:0'},'Unidades'), unis.length? h('div',{class:'vj-fichas',id:'vj-unidades'}, ...unis.map(u=>ficha(u,'unidad_id',ocuU(u),LP_TIPOS[u.tipo]||''))) : h('p',{class:'small muted',style:'margin:0'},'Todavía no hay unidades. Se agregan en Logística ▸ Unidades.'),
-    h('p',{class:'eyebrow',style:'margin:0'},'Operadores'), ops.length? h('div',{class:'vj-fichas',id:'vj-operadores'}, ...ops.map(o=>{ const f=ficha(o,'operador_id',ocuO(o),''); const c=f.querySelector('.chip'); const oc=ocuO(o); if(oc) c.textContent= oc.etapa==='en_curso'? 'En viaje '+oc.folio : 'Programado · viaje '+oc.folio; return f; })) : h('p',{class:'small muted',style:'margin:0'},'Todavía no hay operadores. Se agregan en Logística ▸ Operadores.'));
-  cont.append(tablero);
+  cont.append(h('div',{class:'tot',id:'vj-tot',style:'margin-top:12px'}, dato('Programados',fmtInt(vivos.filter(v=>v.etapa==='programado').length),'vj-tot-prog'), dato('En curso',fmtInt(vivos.filter(v=>v.etapa==='en_curso').length),'vj-tot-curso')));
+  // (El tablero de unidades y operadores libres se quitó el 23-dic-2026, lo pidió Mauricio: la disponibilidad se ve al programar, donde los ocupados en ese horario salen apagados.)
+
   const fila=v=>h('div',{class:'item vj-fila',style:'flex-wrap:wrap;row-gap:6px','data-id':v.id,onclick:()=>{ LOG.viaje=v; LOG.vista='detalle'; render(); }},
     h('div',{class:'l',style:'flex:1 1 260px;min-width:0'}, h('b',{},`Viaje ${v.folio} · ${nom(cat.unidades,v.unidad_id)} · ${nom(cat.operadores,v.operador_id)}`),
       h('span',{class:'small muted'}, [v.origen, v.destino].filter(Boolean).join(' → ') || '—')),
@@ -4202,7 +4188,7 @@ function ordenViajePDF(D){
     ['Tractocamión', [u.nombre, u.placas&&('placas '+u.placas), [u.marca,u.modelo].filter(Boolean).join(' ')].filter(Boolean).join(' · '), true],
     ...D.cargas.map(c=>[c.etiqueta, [c.economico, c.fisico.matricula&&('placas '+c.fisico.matricula), c.capacidad_litros? fmtInt(c.capacidad_litros)+' litros':''].filter(Boolean).join(' · ')]),
     (v.sencillo_tanque && todas.length===2)? ['Configuración','Sencillo: la unidad viaja con un solo tanque.'] : null]);
-  bloque('Carga', [['Terminal', t.nombre||v.origen, true], ['Domicilio', t.direccion], ['Fecha y hora', larga(v.carga_en), true], ['Regreso estimado', larga(v.regreso_en)], ['Horario', t.horario], ['Contacto', [t.contacto, t.telefono].filter(Boolean).join(' · ')]], lpUrlQR(t));
+  bloque('Carga', [['Terminal', t.nombre||v.origen, true], ['Domicilio', t.direccion], ['Fecha y hora', larga(v.carga_en), true], ['Regreso estimado', larga(v.regreso_en)]], lpUrlQR(t));
   // Entregas: las cargas que van al mismo punto se juntan en un solo bloque.
   const grupos=[]; for(const c of D.cargas){ let g=grupos.find(x=>x.id===c.destino_id); if(!g){ g={id:c.destino_id, c, lista:[]}; grupos.push(g); } g.lista.push(c); }
   grupos.forEach((g,i)=>{ const d=g.c.destino, k=g.c.cliente;
@@ -5146,7 +5132,6 @@ async function logTerminalForma(){
   const ent=(k,id,ph,o)=>{ const e=h('input',Object.assign({type:'text',id,value:d[k]||'',placeholder:ph||'',autocomplete:'off'},o||{})); e.addEventListener('input',()=>{ d[k]=e.value; }); return e; };
   const btn=h('button',{class:'btn primary big block',id:'lt-guardar'}, ed?'Guardar cambios':'Guardar terminal');
   btn.addEventListener('click', async()=>{ if(v(d.nombre).length<2){ toast('Escribe el nombre de la terminal.'); const n=cont.querySelector('#lt-nombre'); if(n) n.focus(); return; }
-    if(v(d.telefono) && String(d.telefono).replace(/\D/g,'').length!==10){ toast('El teléfono lleva 10 dígitos.'); return; }
     btn.dataset.ocupado='Guardando…'; btn.disabled=true;
     try{ const id=await rpc('log_guardar_terminal',{p_id:ed?ed.id:null, p_d:{nombre:v(d.nombre), direccion:v(d.direccion), maps_url:d.maps_url||'', lat:d.lat, lng:d.lng, horario:v(d.horario), contacto:v(d.contacto), telefono:String(d.telefono||'').replace(/\D/g,''), activo: ed? ed.activo!==false:true}});
       toast(ed?'Cambios guardados.':'Terminal guardada. Ahora agrega sus archivos y notas.'); LOG.edita={tipo:'terminales', id: ed? ed.id : (typeof id==='string'? id : (id&&id.id)||null)}; if(!LOG.edita.id) LOG.edita=null; render(); }
@@ -5154,8 +5139,7 @@ async function logTerminalForma(){
   const datos=h('div',{class:'card stack',id:'lt-datos',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Datos de la terminal'),
     h('div',{class:'f'}, h('span',{class:'l'},'Ubicación'), logMapaCampo(d,'lt-mapa',null,lugar=>logMapaLlena(lugar,d,cont.querySelector('#lt-nombre'),cont.querySelector('#lt-direccion')))),
     campo('Nombre', ent('nombre','lt-nombre','TAD Morelia',{maxlength:'80'})), campo('Dirección', ent('direccion','lt-direccion','')),
-    campo('Horario de carga', ent('horario','lt-horario','Lunes a sábado, 6 a 18 h')),
-    h('div',{class:'grid2'}, campo('Contacto', ent('contacto','lt-contacto','Nombre')), campo('Teléfono', ent('telefono','lt-telefono','10 dígitos',{inputmode:'numeric',maxlength:'14'}))), btn,
+    btn,   /* Horario de carga, Contacto y Teléfono se quitaron de la forma (lo pidió Mauricio el 23-dic-2026); lo que una terminal ya tuviera guardado se conserva */
     ed? h('button',{class:'btn ghost',id:'lt-pausar',onclick:async ev=>{ const b=ev.currentTarget; b.disabled=true; try{ await rpc('log_guardar_terminal',{p_id:ed.id, p_d:{nombre:ed.nombre, direccion:ed.direccion||'', maps_url:ed.maps_url||'', lat:ed.lat==null?null:Number(ed.lat), lng:ed.lng==null?null:Number(ed.lng), horario:ed.horario||'', contacto:ed.contacto||'', telefono:ed.telefono||'', activo:ed.activo===false}}); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } }}, ed.activo===false?'Reactivar terminal':'Pausar terminal'):null);
   if(!ed){ cont.append(h('h2',{style:'margin:6px 0 0'},'Nueva terminal'), h('p',{class:'small muted',style:'margin:6px 0 0'},'Primero guarda la terminal. Después podrás subir sus archivos y escribir notas.'), datos); return; }
   cont.append(h('div',{class:'row',style:'justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px'}, h('h2',{style:'margin:0'}, ed.nombre, ed.activo===false? h('span',{class:'chip',style:'margin-left:8px'},'en pausa'):null),
