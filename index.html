@@ -1650,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.43.0';
+const OM_VERSION='2.43.1';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -4608,19 +4608,16 @@ function logMapaLee(txt){ const t=String(txt==null?'':txt).trim(); if(!t) return
 const logMapaTiene = x => !!(x && (x.maps_url || (x.lat!=null && x.lng!=null)));
 const logMapaUrl = x => !logMapaTiene(x)? '' : (x.maps_url || `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}`);
 const logMapaAbrir = x => { const u=logMapaUrl(x); if(u) window.open(u,'_blank','noopener'); };
-// Campo de ubicación: pegar el enlace o las coordenadas, o tomar la ubicación del teléfono. Escribe en o.maps_url, o.lat y o.lng y avisa con alCambiar().
+// Campo de ubicación: pegar el enlace o las coordenadas. Escribe en o.maps_url, o.lat y o.lng y avisa con alCambiar().
+// (Mauricio pidió quitar «Usar mi ubicación» el 22-dic-2026: la forma nunca se llena estando en el lugar.)
 function logMapaCampo(o, id, alCambiar){ const caja=h('div',{class:'stack lm-campo',id,style:'gap:6px'}); const ent=h('input',{type:'text',id:id+'-in',placeholder:'Enlace de Google Maps o coordenadas',autocomplete:'off'});
   const info=h('p',{class:'small',id:id+'-info',style:'margin:0'}); const abrir=h('button',{class:'btn sm ghost',type:'button',id:id+'-abrir',onclick:()=>logMapaAbrir(o)}, ico('pin',16),' Abrir en Google Maps');
   const quitar=h('button',{class:'btn sm ghost',type:'button',id:id+'-quitar',onclick:()=>{ o.maps_url=''; o.lat=null; o.lng=null; ent.value=''; pinta(); alCambiar&&alCambiar(); }},'Quitar ubicación');
-  const aqui=h('button',{class:'btn sm ghost',type:'button',id:id+'-aqui'},'Usar mi ubicación');
   const pinta=(err)=>{ const hay=logMapaTiene(o); abrir.hidden=!hay; quitar.hidden=!hay;
     info.textContent= err? err : hay? ('Ubicación guardada'+(o.lat!=null&&o.lng!=null? `: ${o.lat}, ${o.lng}`:' (enlace de Google Maps)')+'.') : 'Sin ubicación. En Google Maps busca el lugar, toca «Compartir» y pega aquí el enlace.';
     info.style.color= err? 'var(--warn)' : hay? 'var(--ok)':'var(--muted)'; };
   ent.addEventListener('input',()=>{ const r=logMapaLee(ent.value); if(r.vacio){ pinta(); return; } if(r.error){ pinta(r.error); return; } o.maps_url=r.url||''; o.lat=r.lat==null?null:r.lat; o.lng=r.lng==null?null:r.lng; pinta(); alCambiar&&alCambiar(); });
-  aqui.addEventListener('click',()=>{ if(!navigator.geolocation){ pinta('Este equipo no puede dar su ubicación. Pega el enlace de Google Maps.'); return; } aqui.disabled=true; aqui.textContent='Buscando…';
-    navigator.geolocation.getCurrentPosition(p=>{ aqui.disabled=false; aqui.textContent='Usar mi ubicación'; const r=logMapaLee(p.coords.latitude+', '+p.coords.longitude); if(r.error){ pinta(r.error); return; } o.maps_url=''; o.lat=r.lat; o.lng=r.lng; ent.value=''; pinta(); alCambiar&&alCambiar(); },
-      ()=>{ aqui.disabled=false; aqui.textContent='Usar mi ubicación'; pinta('No se pudo obtener la ubicación. Revisa el permiso de ubicación o pega el enlace de Google Maps.'); }, {enableHighAccuracy:true, timeout:15000}); });
-  caja.append(ent, h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, aqui, abrir, quitar), info); pinta(); return caja; }
+  caja.append(ent, h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'}, abrir, quitar), info); pinta(); return caja; }
 // ============ Terminales: expediente vivo de cada punto de carga (decisiones de Mauricio, 22-dic-2026) ============
 // Cada terminal (una TAD u otro lugar donde se carga producto) tiene su ficha con ubicación de Google Maps, los archivos que pide o entrega
 // (la IA los lee y saca qué exige), las notas de lo que ha pasado ahí, y arriba el «Antes de ir»: lo importante, que la IA arma con archivos y notas.
