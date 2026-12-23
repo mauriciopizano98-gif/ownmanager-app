@@ -1650,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.44.0';
+const OM_VERSION='2.44.1';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -4612,8 +4612,27 @@ const logMapaAbrir = x => { const u=logMapaUrl(x); if(u) window.open(u,'_blank',
 // Si el dueño guardó su llave de Google Maps en Logística ▸ Ajustes, el campo de ubicación ofrece «Poner en el mapa»: se busca el lugar
 // con el buscador de Google o se toca el mapa, y el pin se puede arrastrar. Sin llave, todo sigue igual (enlace o coordenadas).
 let LM_GOOGLE=null; const LM_CENTRO={lat:19.8936, lng:-100.4430};   // Maravatío, Michoacán: donde abre el mapa cuando todavía no hay punto
+// Cuando Google no acepta el mapa, escribe el motivo en la consola del navegador con un nombre en inglés (…MapError). Aquí se atrapa ese nombre
+// para decirle a la persona, en español, qué hay que arreglar en Google Cloud, sin tener que abrir la consola.
+const LM_MOTIVOS={
+  RefererNotAllowedMapError:d=>`Google rechazó la llave porque esta dirección no está entre sus sitios permitidos. En Google Cloud ▸ Credenciales ▸ tu llave ▸ «Restricciones de sitios web» agrega: ${d}`,
+  ApiNotActivatedMapError:()=>'A tu proyecto de Google Cloud le falta habilitar «Maps JavaScript API» (APIs y servicios ▸ Biblioteca).',
+  ApiTargetBlockedMapError:()=>'La llave no tiene permitida «Maps JavaScript API». En Google Cloud ▸ Credenciales ▸ tu llave ▸ restricciones de API, márcala junto con «Places API (New)».',
+  BillingNotEnabledMapError:()=>'El proyecto de Google Cloud no tiene la facturación activa. Revísala en Google Cloud ▸ Facturación.',
+  InvalidKeyMapError:()=>'Google no reconoce esa llave. Cópiala otra vez completa desde Google Cloud ▸ Credenciales ▸ «Mostrar clave» y guárdala en Logística ▸ Ajustes.',
+  ExpiredKeyMapError:()=>'La llave de Google Maps venció o es muy reciente. Espera unos minutos o crea otra en Google Cloud ▸ Credenciales.',
+  DeletedApiProjectMapError:()=>'El proyecto de Google Cloud de esa llave ya no existe. Crea otra llave.',
+  OverQuotaMapError:()=>'Se llegó al tope de uso del mapa en Google Cloud (Cuotas). Vuelve a intentarlo más tarde o sube el tope.',
+};
+let LM_MOTIVO=null;   // {clave, texto} del último rechazo de Google en esta página
+function logMapaEscucha(){ if(window.__lmEscucha) return; window.__lmEscucha=true;
+  for(const nivel of ['error','warn']){ const orig=console[nivel]; console[nivel]=function(...xs){ try{ const t=xs.map(x=>typeof x==='string'? x : (x&&x.message)||'').join(' ');
+        if(/Google Maps|Places API|maps\.googleapis/i.test(t)){ const m=t.match(/\b([A-Z][A-Za-z]+(?:MapError|Error))\b/); const clave= m? m[1] : (/Places API \(New\)|places\.googleapis\.com/i.test(t) && /not been used|disabled|not enabled|PERMISSION_DENIED|blocked/i.test(t)? 'LugaresBloqueado':null);
+          if(clave && clave!=='Error'){ const dir=location.origin+'/*'; const f=LM_MOTIVOS[clave];
+            LM_MOTIVO={clave, texto: f? f(dir) : clave==='LugaresBloqueado'? 'El buscador de lugares no está permitido para esta llave. En Google Cloud revisa que «Places API (New)» esté habilitada y marcada en las restricciones de API de la llave.' : `Google no dejó usar el mapa (${clave}). Mándale este nombre a quien te ayuda con OwnManager.`};
+            document.dispatchEvent(new Event('lm-falla')); } } }catch(e){} return orig.apply(this, xs); }; } }
 const logMapaLlave = () => (LOG.cat && LOG.cat.cfg && LOG.cat.cfg.maps_llave) || '';
-function logMapaCargar(){ const k=logMapaLlave(); if(!k) return Promise.reject(new Error('sin_llave')); if(LM_GOOGLE) return LM_GOOGLE;
+function logMapaCargar(){ const k=logMapaLlave(); if(!k) return Promise.reject(new Error('sin_llave')); logMapaEscucha(); if(LM_GOOGLE) return LM_GOOGLE;
   LM_GOOGLE=new Promise((ok,no)=>{ if(window.google && google.maps && google.maps.importLibrary){ ok(google.maps); return; }
     window.gm_authFailure=()=>{ window.__lmRechazada=true; document.dispatchEvent(new Event('lm-falla')); };   // Google avisa así cuando no acepta la llave
     let reloj=null; window.__lmListo=()=>{ clearTimeout(reloj); ok(google.maps); };
@@ -4627,14 +4646,14 @@ async function logMapaElegir(o, alElegir){
   const capa=h('div',{id:'lm-capa',style:'position:fixed;inset:0;z-index:9000;background:rgba(8,11,15,.6);display:flex;align-items:center;justify-content:center;padding:12px'});
   const mapaEl=h('div',{id:'lm-mapa',style:'flex:1;min-height:240px;border-radius:12px;overflow:hidden;background:var(--line2)'}); const busca=h('div',{id:'lm-busca'}); const info=h('p',{class:'small',id:'lm-info',style:'margin:0;color:var(--muted)'},'Cargando el mapa…');
   const usar=h('button',{class:'btn primary',id:'lm-usar',disabled:true},'Usar este punto');
-  const falla=()=>{ info.textContent='Google no aceptó la llave del mapa. Revísala en Logística ▸ Ajustes.'; info.style.color='var(--warn)'; };
+  const falla=()=>{ info.textContent= LM_MOTIVO? LM_MOTIVO.texto : 'Google no aceptó la llave del mapa. Revísala en Logística ▸ Ajustes.'; info.id='lm-info'; info.dataset.motivo=LM_MOTIVO? LM_MOTIVO.clave:'rechazada'; info.style.color='var(--warn)'; };
   const cerrar=()=>{ capa.remove(); document.removeEventListener('lm-falla',falla); };
   capa.append(h('div',{class:'card',style:'width:min(920px,100%);height:min(86vh,720px);display:flex;flex-direction:column;gap:10px'},
     h('div',{class:'row',style:'justify-content:space-between;align-items:center;gap:8px'}, h('b',{},'Elige el punto en el mapa'), h('button',{class:'btn sm ghost',id:'lm-cerrar',onclick:cerrar},'Cerrar')),
     busca, mapaEl, info, h('div',{class:'row',style:'gap:8px;justify-content:flex-end'}, usar)));
   document.body.append(capa); document.addEventListener('lm-falla',falla);
   let punto= (o.lat!=null && o.lng!=null)? {lat:Number(o.lat), lng:Number(o.lng)} : null;
-  const pinta=()=>{ usar.disabled=!punto; if(window.__lmRechazada){ falla(); return; } info.style.color='var(--muted)'; info.textContent= punto? `Punto elegido: ${punto.lat.toFixed(6)}, ${punto.lng.toFixed(6)}. Puedes arrastrar el pin para afinarlo.` : 'Busca el lugar por su nombre o toca el mapa para poner el pin.'; };
+  const pinta=()=>{ usar.disabled=!punto; if(window.__lmRechazada || LM_MOTIVO){ falla(); return; } info.style.color='var(--muted)'; info.textContent= punto? `Punto elegido: ${punto.lat.toFixed(6)}, ${punto.lng.toFixed(6)}. Puedes arrastrar el pin para afinarlo.` : 'Busca el lugar por su nombre o toca el mapa para poner el pin.'; };
   usar.addEventListener('click',()=>{ if(!punto) return; const r=logMapaLee(punto.lat+', '+punto.lng); if(r.error){ info.textContent=r.error; info.style.color='var(--warn)'; return; } o.maps_url=''; o.lat=r.lat; o.lng=r.lng; cerrar(); if(alElegir) alElegir(); });
   try{ const gm=await logMapaCargar(); const {Map}=await gm.importLibrary('maps'); const {Marker}=await gm.importLibrary('marker'); const lugares=await gm.importLibrary('places');
     const mapa=new Map(mapaEl,{center:punto||LM_CENTRO, zoom:punto?17:11, mapTypeId:'hybrid', streetViewControl:false, fullscreenControl:false, gestureHandling:'greedy'});
