@@ -190,7 +190,7 @@ body[data-om-login] .foot{display:none}
 label.f{display:block}
 label.f span.l{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
 .passwrap{position:relative}.passwrap input{width:100%;padding-right:46px;box-sizing:border-box}.passwrap .ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);cursor:pointer;padding:6px;line-height:0;border-radius:8px}.passwrap .ojo:hover{color:var(--fg)}
-input[type=text],input[type=search],input[type=email],input[type=number],input[type=password],input[type=date],input[type=month],select,textarea{width:100%;font:500 15.5px var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:11px 12px;min-height:46px;transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=search],input[type=email],input[type=number],input[type=password],input[type=date],input[type=time],input[type=month],select,textarea{width:100%;font:500 15.5px var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:11px 12px;min-height:46px;transition:border-color .15s,box-shadow .15s}
 input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--fg) 28%,var(--line2))}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);border-color:var(--focus)}
@@ -268,6 +268,11 @@ button.lu-zona:hover{border-color:var(--z);background:color-mix(in srgb,var(--z)
 .lu-g3 input[id$="niv"]{font-size:14.5px;padding-left:10px;padding-right:10px}
 .lu-leido .lu-nota.bien{color:var(--ok);background:var(--ok-soft);padding:12px 14px;border-radius:var(--r)}
 .lu-doc{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vj-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.vj-ficha{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}
+.vj-ficha.ocupada{cursor:pointer;border-color:var(--warn)}
+.vj-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.vj-dato{display:flex;flex-direction:column;gap:2px}
 .lm-vista{height:220px;border-radius:12px;overflow:hidden;background:var(--line2);border:1px solid var(--line)}
 .lm-vista[data-estado=cargando]{animation:lmlat 1.2s ease-in-out infinite alternate}
 @keyframes lmlat{from{opacity:.55}to{opacity:1}}
@@ -803,7 +808,7 @@ td.r{font-size:15px;font-weight:600}
 
 /* Campos: rótulo visible encima, 48 px, borde gris */
 label.f span.l{font-size:14px;font-weight:600;color:var(--fg);letter-spacing:0}
-input[type=text],input[type=search],input[type=email],input[type=number],input[type=password],input[type=date],input[type=month],select,textarea{min-height:48px;border-width:1.5px;border-color:var(--line2);border-radius:var(--r-sm)}
+input[type=text],input[type=search],input[type=email],input[type=number],input[type=password],input[type=date],input[type=time],input[type=month],select,textarea{min-height:48px;border-width:1.5px;border-color:var(--line2);border-radius:var(--r-sm)}
 input:hover,select:hover,textarea:hover{border-color:var(--fg)}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--focus-soft);border-color:var(--focus)}
 
@@ -1655,7 +1660,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.45.0';
+const OM_VERSION='2.46.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -3879,7 +3884,349 @@ function logChip(v){ const c=logCuenta(v);
   return h('span',{class:'chip '+(c.utilidad<0?'err':'ok')}, logPesos(c.utilidad)+' · '+c.margen.toFixed(0)+' %'); }
 // Botón de crear de una pantalla de lista: va en el renglón del título, a la derecha, ocupando su lugar (no flota).
 function accionTitulo(btn){ const cab=app.firstElementChild; if(cab && cab.querySelector('h1')){ cab.classList.add('cab-acc'); cab.append(btn); } else app.append(btn); return btn; }
+// ---- QR_INICIO ----
+// Código QR (solo generar): modo byte en UTF-8, corrección de errores nivel M, versiones 1 a 10 (hasta 213 bytes). Sin dependencias.
+// omQR(texto) → {n, m}: n = módulos por lado; m[fila][columna] = true si es oscuro. No trae el margen blanco: al dibujar hay que dejar 4 módulos.
+var omQR = (function () {
+  var EC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5], TOT = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346];   // nivel M, por versión
+  var EXP = [], LOG = [], i, x;   // campo de Galois GF(256), polinomio 0x11D
+  for (i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  function mul(a, b) { return a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0; }
+  function utf8(t) {   // texto → bytes UTF-8 (un sustituto suelto se vuelve U+FFFD)
+    var b = [], i, c, d;
+    for (i = 0; i < t.length; i++) {
+      c = t.charCodeAt(i);
+      if (c >= 0xD800 && c < 0xE000) { d = t.charCodeAt(i + 1); if (c < 0xDC00 && d >= 0xDC00 && d < 0xE000) { c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00); i++; } else c = 0xFFFD; }
+      if (c < 0x80) b.push(c);
+      else if (c < 0x800) b.push(0xC0 | c >> 6, 0x80 | c & 63);
+      else if (c < 0x10000) b.push(0xE0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+      else b.push(0xF0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+    }
+    return b;
+  }
+  function rs(datos, k) {   // Reed–Solomon: k bytes de corrección para un bloque
+    var g = [1], r = [], i, j, f;
+    for (i = 0; i < k; i++) { g.push(0); for (j = g.length - 1; j > 0; j--) g[j] ^= mul(g[j - 1], EXP[i]); r.push(0); }
+    for (i = 0; i < datos.length; i++) { f = datos[i] ^ r.shift(); r.push(0); for (j = 0; j < k; j++) r[j] ^= mul(g[j + 1], f); }
+    return r;
+  }
+  function bch(d, gen, k) { var r = d, i; for (i = 0; i < k; i++) r = (r << 1) ^ ((r >>> (k - 1)) * gen); return d << k | r; }
+  function palabras(bytes, v) {   // bytes del texto → todas las palabras del símbolo, ya con corrección e intercaladas
+    var nb = NB[v - 1], ec = EC[v - 1], nd = TOT[v - 1] - nb * ec, bits = [], d = [], i, j, k, p = 0, bl = [], sal = [];
+    function pon(val, n) { for (var q = n - 1; q >= 0; q--) bits.push(val >> q & 1); }
+    pon(4, 4); pon(bytes.length, v < 10 ? 8 : 16);   // modo byte y cuántos bytes
+    for (i = 0; i < bytes.length; i++) pon(bytes[i], 8);
+    pon(0, Math.min(4, nd * 8 - bits.length));   // terminador
+    while (bits.length % 8) bits.push(0);
+    for (i = 0; i < bits.length; i += 8) { for (k = 0, j = 0; j < 8; j++) k = k << 1 | bits[i + j]; d.push(k); }
+    for (i = 0; d.length < nd; i++) d.push(i % 2 ? 0x11 : 0xEC);   // relleno
+    for (i = 0; i < nb; i++) { k = Math.floor(nd / nb) + (i >= nb - nd % nb ? 1 : 0); j = d.slice(p, p + k); p += k; bl.push({ d: j, e: rs(j, ec) }); }   // los bloques largos van al final
+    for (i = 0; i <= Math.floor(nd / nb); i++) for (j = 0; j < nb; j++) if (i < bl[j].d.length) sal.push(bl[j].d[i]);
+    for (i = 0; i < ec; i++) for (j = 0; j < nb; j++) sal.push(bl[j].e[i]);
+    return sal;
+  }
+  function pena(q, n) {   // castigo de una máscara según las 4 reglas de la norma
+    var p = 0, osc = 0, a, y, x, k, l, s;
+    function suma(t) { p += t.length - 2; return t; }
+    for (a = 0; a < 2; a++) for (y = 0; y < n; y++) {   // a=0 filas, a=1 columnas
+      for (l = '', x = 0; x < n; x++) l += (a ? q[x][y] : q[y][x]) ? '1' : '0';
+      l.replace(/0{5,}|1{5,}/g, suma);   // regla 1: 5 o más seguidos del mismo color
+      for (k = 0; k + 11 <= n; k++) { s = l.substr(k, 11); if (s === '10111010000' || s === '00001011101') p += 40; }   // regla 3: parece un localizador
+    }
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      if (q[y][x]) osc++;
+      if (y && x && q[y][x] === q[y - 1][x] && q[y][x] === q[y][x - 1] && q[y][x] === q[y - 1][x - 1]) p += 3;   // regla 2: cuadros de 2×2
+    }
+    return p + Math.floor(Math.abs(osc * 100 / (n * n) - 50) / 5) * 10;   // regla 4: proporción de oscuros
+  }
+  return function (texto) {
+    var bytes = utf8(String(texto)), v = 1, n, m = [], f = [], i, j, y, x, d, k, al, cw, bit = 0, sube, mejor = null, mp = Infinity, q, p;
+    while (v <= 10 && bytes.length > TOT[v - 1] - NB[v - 1] * EC[v - 1] - (v < 10 ? 2 : 3)) v++;   // la versión más chica en la que cabe
+    if (v > 10) throw new Error('qr_muy_largo');
+    n = 17 + 4 * v;
+    for (y = 0; y < n; y++) { m.push([]); f.push([]); for (x = 0; x < n; x++) { m[y].push(false); f[y].push(false); } }
+    function fija(t, y, x, osc) { if (y >= 0 && y < n && x >= 0 && x < n) { t[y][x] = !!osc; f[y][x] = true; } }   // módulo de función (no lleva datos ni máscara)
+    function formato(t, mascara) {   // 15 bits: nivel M (00) + máscara, dos copias, y el módulo siempre oscuro
+      var b = bch(mascara, 0x537, 10) ^ 0x5412, i, o;
+      for (i = 0; i < 15; i++) {
+        o = b >> i & 1;
+        if (i < 6) fija(t, i, 8, o); else if (i < 8) fija(t, i + 1, 8, o); else fija(t, 8, i === 8 ? 7 : 14 - i, o);
+        if (i < 8) fija(t, 8, n - 1 - i, o); else fija(t, n - 15 + i, 8, o);
+      }
+      fija(t, n - 8, 8, 1);
+    }
+    for (i = 0; i < n; i++) { fija(m, 6, i, i % 2 === 0); fija(m, i, 6, i % 2 === 0); }   // líneas de sincronía
+    for (k = 0; k < 3; k++) for (y = -4; y <= 4; y++) for (x = -4; x <= 4; x++) {   // 3 localizadores con su separador
+      d = Math.max(Math.abs(x), Math.abs(y)); fija(m, (k === 2 ? n - 4 : 3) + y, (k === 1 ? n - 4 : 3) + x, d !== 2 && d !== 4);
+    }
+    al = v < 2 ? [] : v < 7 ? [6, n - 7] : [6, (n - 1) / 2, n - 7];   // centros de los patrones de alineación
+    for (i = 0; i < al.length; i++) for (j = 0; j < al.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) continue;   // ahí están los localizadores
+      for (y = -2; y <= 2; y++) for (x = -2; x <= 2; x++) fija(m, al[i] + y, al[j] + x, Math.max(Math.abs(x), Math.abs(y)) !== 1);
+    }
+    formato(m, 0);   // aparta el lugar del formato
+    if (v >= 7) for (k = bch(v, 0x1F25, 12), i = 0; i < 18; i++) { y = n - 11 + i % 3; x = Math.floor(i / 3); fija(m, y, x, k >> i & 1); fija(m, x, y, k >> i & 1); }   // versión (7 en adelante)
+    cw = palabras(bytes, v);
+    for (x = n - 1; x >= 1; x -= 2) {   // datos en zigzag, de dos columnas en dos, desde abajo a la derecha
+      if (x === 6) x = 5;
+      for (i = 0; i < n; i++) for (j = 0; j < 2; j++) {
+        sube = ((x + 1) & 2) === 0; y = sube ? n - 1 - i : i;
+        if (!f[y][x - j] && bit < cw.length * 8) { m[y][x - j] = !!(cw[bit >> 3] >> (7 - (bit & 7)) & 1); bit++; }
+      }
+    }
+    for (k = 0; k < 8; k++) {   // prueba las 8 máscaras y se queda con la de menor castigo
+      q = [];
+      for (y = 0; y < n; y++) { q.push([]); for (x = 0; x < n; x++) {
+        d = [(x + y) % 2, y % 2, x % 3, (x + y) % 3, (Math.floor(x / 3) + Math.floor(y / 2)) % 2, x * y % 2 + x * y % 3, (x * y % 2 + x * y % 3) % 2, ((x + y) % 2 + x * y % 3) % 2][k] === 0;
+        q[y].push(f[y][x] ? m[y][x] : m[y][x] !== d);
+      } }
+      formato(q, k); p = pena(q, n);
+      if (p < mp) { mp = p; mejor = q; }
+    }
+    return { n: n, m: mejor };
+  };
+})();
+// ---- QR_FIN ----
+// ============ Viajes: programación y Orden de viaje (decisiones de Mauricio, 22-dic-2026) ============
+// Viajes deja de ser de dinero: aquí se programa el viaje para saber qué unidades y qué operadores están libres. Se elige cuándo se carga,
+// la unidad, el operador, la terminal de carga y, por cada tanque, su producto y su punto de entrega (un full puede descargar en dos destinos).
+// Los litros no se capturan: son la capacidad guardada de cada tanque. Un full puede «ir sencillo» (un solo tanque).
+// El viaje queda vivo: Programado → En curso → Entregado; se cerrará con la evidencia de la descarga (otra sección, después).
+// De cada viaje sale la «Orden de viaje» en PDF para el operador. Necesita la migración 091; sin ella sigue la pantalla anterior.
+const LP_ETAPAS={ programado:['Programado',''], en_curso:['En curso','warn'], entregado:['Entregado','ok'], cerrado:['Cerrado','ok'] };
+const LP_TIPOS={ full:'Full', sencillo:'Sencillo', compartido:'Compartido', patona:'Compartido', corto:'Corto', otro:'Otro' };
+const lpNum = x => { const n=Number(String(x==null?'':x).replace(/[^\d.]/g,'')); return Number.isFinite(n)&&n>0? Math.round(n):null; };
+// Las cargas de una unidad (igual que las calcula el servidor): un renglón por tanque o compartimiento, con su capacidad guardada.
+function logCargasDe(u, sencillo){ if(!u) return []; const ts=Array.isArray(u.tanques)? u.tanques:[]; const t0=ts[0]||{};
+  if(u.tipo==='full'){ const todas=[0,1].map(i=>({numero:i+1, etiqueta:'Tanque '+(i+1), economico:(ts[i]||{}).numero_economico||'', matricula:(ts[i]||{}).matricula||'', capacidad:lpNum((ts[i]||{}).capacidad)})); return (sencillo===1||sencillo===2)? todas.filter(c=>c.numero===sencillo) : todas; }
+  if(u.tipo==='compartido'||u.tipo==='patona'){ const cs=Array.isArray(t0.compartimientos)? t0.compartimientos:[]; return [0,1].map(i=>({numero:i+1, etiqueta:'Compartimiento '+(i+1), economico:(cs[i]||{}).numero_economico||'', matricula:t0.matricula||'', capacidad:lpNum((cs[i]||{}).capacidad)})); }
+  return [{numero:1, etiqueta:'Tanque', economico:t0.numero_economico||'', matricula:t0.matricula||'', capacidad:lpNum(t0.capacidad)||(u.tipo==='sencillo'? null : lpNum(u.capacidad_litros))}]; }
+const lpISO = (f,hm) => (f&&hm)? `${f}T${hm}:00-06:00` : '';   // el centro de México ya no cambia de horario: siempre UTC-6
+const lpMs = x => x? new Date(x).getTime() : NaN;
+function lpPartes(ts){ if(!ts || !Number.isFinite(lpMs(ts))) return {fecha:'',hhmm:''}; const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ts)); const g=t=>p.find(x=>x.type===t).value;
+  return {fecha:`${g('year')}-${g('month')}-${g('day')}`, hhmm:`${String(Number(g('hour'))%24).padStart(2,'0')}:${g('minute')}`}; }
+const lpCuando = ts => { const p=lpPartes(ts); return p.fecha? fmtFecha(p.fecha)+' · '+p.hhmm+' h' : '—'; };
+const lpAhora = () => { const n=nowMX(); return lpMs(lpISO(n.fecha,n.hhmm)); };
+// El tiempo que un viaje ocupa a su unidad y a su operador: de la carga al regreso estimado; si ya salió y no ha entregado, sigue ocupando aunque el regreso ya haya pasado.
+function lpPeriodo(v){ const a=lpMs(v.carga_en); let b=lpMs(v.regreso_en); if(v.etapa==='en_curso') b=Math.max(b, lpAhora()+60000); return [a,b]; }
+const lpVivo = v => v.estado==='abierto' && (v.etapa==='programado'||v.etapa==='en_curso') && !!v.carga_en;
+function lpOcupa(viajes, k, id, ini, fin, menos){ return viajes.find(v=>v.id!==menos && lpVivo(v) && v[k]===id && (()=>{ const [a,b]=lpPeriodo(v); return a<fin && ini<b; })()) || null; }
+const lpVivos = () => sel(sb.from('log_viajes').select('*').eq('estado','abierto').in('etapa',['programado','en_curso']).order('carga_en').limit(400));
+const lpChip = v => v.estado==='cancelado'? h('span',{class:'chip'},'Cancelado') : h('span',{class:'chip '+(LP_ETAPAS[v.etapa]||LP_ETAPAS.programado)[1]}, (LP_ETAPAS[v.etapa]||LP_ETAPAS.programado)[0]);
+// El enlace que va en el código QR: de preferencia el corto de coordenadas (un código chico, fácil de leer con el teléfono).
+const lpUrlQR = x => !x? '' : (x.lat!=null && x.lng!=null)? `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}` : (x.maps_url||'');
+const lpQR = url => { if(!url || typeof omQR!=='function') return null; try{ return omQR(url); }catch(e){ return null; } };   // un enlace demasiado largo no cabe: la orden sale sin ese código
+const lpLitros = n => n? fmtInt(n)+' L' : 'capacidad sin registrar';
+async function logProgramacion(){
+  if(LOG.vista==='forma') return logViajePrograma();
+  if(LOG.vista==='detalle' && LOG.viaje) return logViajeDetalle();
+  LOG.vista='lista'; LOG.viaje=null; if(!LOG.mes) LOG.mes=nowMX().fecha.slice(0,7);
+  accionTitulo(h('button',{class:'btn primary',id:'vj-nuevo',onclick:()=>{ LOG.viaje=null; LOG.vista='forma'; render(); }},'Programar viaje'));
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando viajes…']));
+  let cat, vivos=[], mes=[];
+  try{ cat=await logCargar(); [vivos, mes]=await Promise.all([ lpVivos(), sel(sb.from('log_viajes').select('*').gte('fecha',LOG.mes+'-01').lt('fecha',logMesMas(LOG.mes,1)+'-01').order('fecha',{ascending:false}).order('folio',{ascending:false}).limit(400)) ]); }
+  catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  vivos=vivos.filter(lpVivo); const pasados=mes.filter(v=>v.carga_en && !lpVivo(v));
+  cont.innerHTML=''; const nom=(lista,id)=>((lista.find(x=>x.id===id)||{}).nombre)||'—'; const ahora=lpAhora();
+  const unis=cat.unidades.filter(u=>u.activa!==false), ops=cat.operadores.filter(o=>o.activo!==false);
+  const ocuU=u=>lpOcupa(vivos,'unidad_id',u.id,ahora,ahora+1), ocuO=o=>lpOcupa(vivos,'operador_id',o.id,ahora,ahora+1);
+  const dato=(k,val,id)=>h('div',{id}, h('span',{class:'small muted'},k), h('b',{},val));
+  cont.append(h('div',{class:'tot',id:'vj-tot',style:'margin-top:12px'}, dato('Programados',fmtInt(vivos.filter(v=>v.etapa==='programado').length),'vj-tot-prog'), dato('En curso',fmtInt(vivos.filter(v=>v.etapa==='en_curso').length),'vj-tot-curso'),
+    dato('Unidades libres ahora',`${unis.filter(u=>!ocuU(u)).length} de ${unis.length}`,'vj-tot-unidades'), dato('Operadores libres ahora',`${ops.filter(o=>!ocuO(o)).length} de ${ops.length}`,'vj-tot-operadores')));
+  // --- tablero: cada unidad y cada operador, libre u ocupado en este momento, y su siguiente viaje
+  const sig=(k,id)=>vivos.filter(v=>v[k]===id && v.etapa==='programado' && lpMs(v.carga_en)>ahora).sort((a,b)=>lpMs(a.carga_en)-lpMs(b.carga_en))[0];
+  const ficha=(x,k,oc,sub)=>{ const s=sig(k,x.id); return h('div',{class:'vj-ficha'+(oc?' ocupada':''),'data-id':x.id,onclick: oc? ()=>{ LOG.viaje=oc; LOG.vista='detalle'; render(); } : null},
+      h('b',{},x.nombre), sub? h('span',{class:'small muted'},sub):null,
+      h('span',{class:'chip '+(oc?'warn':'ok')}, oc? (oc.etapa==='en_curso'? 'En viaje '+oc.folio : 'Programada · viaje '+oc.folio) : 'Libre'),
+      (!oc && s)? h('span',{class:'small muted'},'Siguiente: '+lpCuando(s.carga_en)) : oc? h('span',{class:'small muted'},'Regreso: '+lpCuando(oc.regreso_en)) : null); };
+  const tablero=h('div',{class:'card stack',id:'vj-tablero',style:'margin-top:12px;gap:12px'});
+  tablero.append(h('p',{class:'eyebrow',style:'margin:0'},'Unidades'), unis.length? h('div',{class:'vj-fichas',id:'vj-unidades'}, ...unis.map(u=>ficha(u,'unidad_id',ocuU(u),LP_TIPOS[u.tipo]||''))) : h('p',{class:'small muted',style:'margin:0'},'Todavía no hay unidades. Se agregan en Logística ▸ Unidades.'),
+    h('p',{class:'eyebrow',style:'margin:0'},'Operadores'), ops.length? h('div',{class:'vj-fichas',id:'vj-operadores'}, ...ops.map(o=>{ const f=ficha(o,'operador_id',ocuO(o),''); const c=f.querySelector('.chip'); const oc=ocuO(o); if(oc) c.textContent= oc.etapa==='en_curso'? 'En viaje '+oc.folio : 'Programado · viaje '+oc.folio; return f; })) : h('p',{class:'small muted',style:'margin:0'},'Todavía no hay operadores. Se agregan en Logística ▸ Operadores.'));
+  cont.append(tablero);
+  const fila=v=>h('div',{class:'item vj-fila',style:'flex-wrap:wrap;row-gap:6px','data-id':v.id,onclick:()=>{ LOG.viaje=v; LOG.vista='detalle'; render(); }},
+    h('div',{class:'l',style:'flex:1 1 260px;min-width:0'}, h('b',{},`Viaje ${v.folio} · ${nom(cat.unidades,v.unidad_id)} · ${nom(cat.operadores,v.operador_id)}`),
+      h('span',{class:'small muted'}, [v.origen, v.destino].filter(Boolean).join(' → ') || '—')),
+    h('div',{class:'row',style:'gap:8px;align-items:center;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end'}, h('span',{class:'small'},'Carga: '+lpCuando(v.carga_en)), lpChip(v)));
+  const porSalir=h('div',{class:'list',id:'vj-vivos',style:'margin-top:14px'});
+  cont.append(h('h3',{style:'margin:18px 0 0'},'Programados y en curso'));
+  if(!vivos.length) porSalir.append(h('div',{class:'card empty',id:'vj-vivos-vacio'}, h('b',{},'No hay viajes programados'), h('p',{class:'small muted',style:'margin:6px 0 0'},'Toca «Programar viaje» para apartar una unidad y un operador.')));
+  for(const v of vivos) porSalir.append(fila(v)); cont.append(porSalir);
+  const ir=d=>()=>{ LOG.mes=logMesMas(LOG.mes,d); render(); };
+  cont.append(h('h3',{style:'margin:22px 0 0'},'Entregados y cancelados'),
+    h('div',{class:'per-nav',style:'margin-top:8px'}, h('button',{class:'btn sm',id:'vj-mes-ant',title:'Mes anterior','aria-label':'Mes anterior',onclick:ir(-1)},'‹'), h('b',{id:'vj-mes'},logMes(LOG.mes)), h('button',{class:'btn sm',id:'vj-mes-sig',title:'Mes siguiente','aria-label':'Mes siguiente',onclick:ir(1)},'›')));
+  const hist=h('div',{class:'list',id:'vj-pasados',style:'margin-top:10px'}); if(!pasados.length) hist.append(h('div',{class:'card empty'}, h('b',{},'Sin viajes entregados ni cancelados en este mes'))); for(const v of pasados) hist.append(fila(v)); cont.append(hist);
+}
+// --- Programar (o cambiar la programación de) un viaje
+async function logViajePrograma(){
+  const ed=LOG.viaje; const volver=()=>{ LOG.vista= ed? 'detalle':'lista'; render(); };
+  app.append(h('button',{class:'btn sm ghost',id:'vj-volver',style:'margin-top:10px',onclick:volver}, ico('volver',16), ed? ' Viaje '+ed.folio : ' Viajes'));
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat, vivos=[], cargasEd=[];
+  try{ cat=await logCargar(); vivos=(await lpVivos()).filter(lpVivo); if(ed) cargasEd=await sel(sb.from('log_viaje_cargas').select('*').eq('viaje_id',ed.id).order('numero')); }
+  catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  cont.innerHTML='';
+  const unis=cat.unidades.filter(u=>u.activa!==false || (ed&&ed.unidad_id===u.id)), ops=cat.operadores.filter(o=>o.activo!==false || (ed&&ed.operador_id===o.id));
+  const terms=cat.terminales.filter(t=>t.activo!==false || (ed&&ed.terminal_id===t.id)), clis=cat.clientes.filter(c=>c.activo!==false || cargasEd.some(x=>x.cliente_id===c.id));
+  const destinosDe=(cid,incl)=>cat.destinos.filter(x=>x.cliente_id===cid && (x.activo!==false || x.id===incl));
+  const faltan=[!unis.length&&'una unidad (Logística ▸ Unidades)', !ops.length&&'un operador (Logística ▸ Operadores)', !terms.length&&'una terminal de carga (Logística ▸ Terminales)', !clis.some(c=>destinosDe(c.id).length)&&'un cliente con su punto de entrega (Logística ▸ Clientes)'].filter(Boolean);
+  if(!ed && faltan.length){ cont.append(h('div',{class:'card empty',id:'vj-faltan'}, h('b',{},'Antes de programar el primer viaje'), h('p',{class:'small muted',style:'margin:6px 0 0'},'Falta dar de alta: '+faltan.join('; ')+'.'))); return; }
+  const campo=(l,el)=>h('label',{class:'f'},h('span',{class:'l'},l),el);
+  const n=nowMX(); const c0=ed? lpPartes(ed.carga_en) : {fecha:n.fecha, hhmm:''}; const r0=ed? lpPartes(ed.regreso_en) : {fecha:'', hhmm:''};
+  const d={ unidad_id: ed? ed.unidad_id:'', operador_id: ed? ed.operador_id:'', terminal_id: ed? (ed.terminal_id||'') : (terms.length===1? terms[0].id:''), sencillo: ed&&ed.sencillo_tanque? Number(ed.sencillo_tanque):null, notas: ed? (ed.notas||''):'', cargas:{} };
+  for(const x of cargasEd) d.cargas[x.numero]={producto:x.producto||'', cliente_id:x.cliente_id||'', destino_id:x.destino_id||''};
+  const fFecha=h('input',{type:'date',id:'vj-fecha',value:c0.fecha}), fHora=h('input',{type:'time',id:'vj-hora',value:c0.hhmm});
+  const fRFecha=h('input',{type:'date',id:'vj-regreso-fecha',value:r0.fecha}), fRHora=h('input',{type:'time',id:'vj-regreso-hora',value:r0.hhmm}); let regresoTocado=!!ed;
+  const ini=()=>lpMs(lpISO(fFecha.value,fHora.value)), fin=()=>lpMs(lpISO(fRFecha.value,fRHora.value));
+  const fTerm=h('select',{id:'vj-terminal'}, h('option',{value:''},'Elige la terminal'), ...terms.map(t=>h('option',{value:t.id},t.nombre+(t.activo===false?' (en pausa)':'')))); fTerm.value=d.terminal_id;
+  const fUni=h('select',{id:'vj-unidad'}), fOpe=h('select',{id:'vj-operador'});
+  const avisoU=h('p',{class:'small',id:'vj-unidad-aviso',style:'margin:0;color:var(--warn)',hidden:true}), avisoO=h('p',{class:'small',id:'vj-operador-aviso',style:'margin:0;color:var(--warn)',hidden:true});
+  const sencilloBox=h('div',{id:'vj-sencillo-caja',class:'stack',style:'gap:8px',hidden:true}); const cargasBox=h('div',{class:'stack',id:'vj-cargas',style:'gap:12px'}); const antes=h('div',{id:'vj-antes',hidden:true});
+  const total=h('p',{class:'small muted',id:'vj-total',style:'margin:0'});
+  // unidades y operadores: los ocupados en ese horario salen apagados, con el viaje que los ocupa
+  const llena=(selEl,lista,k,vacio,txt)=>{ const a=ini(), b=fin(); const hayHorario=Number.isFinite(a)&&Number.isFinite(b)&&b>a; const val=d[k]; selEl.innerHTML=''; selEl.append(h('option',{value:''},vacio));
+    for(const x of lista){ const oc= hayHorario? lpOcupa(vivos,k,x.id,a,b,ed&&ed.id):null; selEl.append(h('option',{value:x.id,disabled:!!oc}, txt(x)+(oc? ` — ${k==='unidad_id'?'ocupada':'ocupado'} (viaje ${oc.folio})`:''))); }
+    const op=[...selEl.options].find(o=>o.value===val && !o.disabled);   // una opción apagada (ocupada) no cuenta como elegida
+    if(val && !op){ d[k]=''; selEl.value=''; } else selEl.value=val||''; return hayHorario; };
+  const txtU=u=>{ const cs=logCargasDe(u,null); const t=cs.reduce((s,c)=>s+(c.capacidad||0),0); return `${u.nombre} · ${LP_TIPOS[u.tipo]||'Unidad'}${t? ' · '+fmtInt(t)+' L':''}${u.activa===false?' (en pausa)':''}`; };
+  const pintaListas=()=>{ const antesU=d.unidad_id, antesO=d.operador_id; llena(fUni,unis,'unidad_id','Elige la unidad',txtU); llena(fOpe,ops,'operador_id','Elige el operador',o=>o.nombre+(o.activo===false?' (en pausa)':''));
+    avisoU.hidden=true; if(antesU && !d.unidad_id){ avisoU.textContent='La unidad que estaba elegida ya está ocupada en ese horario. Elige otra o cambia la fecha.'; avisoU.hidden=false; pintaCargas(); }
+    const lic=logAvisoLicencia(cat.operadores.find(o=>o.id===d.operador_id), cat).replace(' Es solo un aviso: el viaje se puede guardar.',' Es solo un aviso: el viaje se puede programar.');
+    avisoO.textContent= (antesO && !d.operador_id)? 'El operador que estaba elegido ya está ocupado en ese horario. Elige otro o cambia la fecha.' : lic; avisoO.hidden=!avisoO.textContent; };
+  // cargas: un renglón por tanque o compartimiento de la unidad elegida
+  const pintaCargas=()=>{ const u=cat.unidades.find(x=>x.id===d.unidad_id); cargasBox.innerHTML=''; sencilloBox.innerHTML=''; sencilloBox.hidden=!(u&&u.tipo==='full'); if(!(u&&u.tipo==='full')) d.sencillo=null;
+    if(u&&u.tipo==='full'){ const chk=h('input',{type:'checkbox',id:'vj-sencillo',checked:!!d.sencillo}); chk.addEventListener('change',()=>{ d.sencillo= chk.checked? 1:null; pintaCargas(); });
+      sencilloBox.append(h('label',{class:'row',style:'gap:8px;align-items:center;cursor:pointer'}, chk, h('span',{},'Va sencillo (un solo tanque)')));
+      if(d.sencillo){ const st=h('select',{id:'vj-sencillo-tanque'}, ...logCargasDe(u,null).map(c=>h('option',{value:String(c.numero)}, `${c.etiqueta}${c.economico? ' · '+c.economico:''} · ${lpLitros(c.capacidad)}`))); st.value=String(d.sencillo); st.addEventListener('change',()=>{ d.sencillo=Number(st.value); pintaCargas(); }); sencilloBox.append(campo('Qué tanque lleva', st)); } }
+    if(!u){ cargasBox.append(h('p',{class:'small muted',id:'vj-cargas-vacio',style:'margin:0'},'Elige la unidad y aquí aparecen sus tanques, con su capacidad.')); total.textContent=''; return; }
+    const cs=logCargasDe(u,d.sencillo); cs.forEach((c,i)=>{ const x=d.cargas[c.numero]||(d.cargas[c.numero]={producto:'',cliente_id:'',destino_id:''}); const id='vj-carga-'+c.numero;
+      const fP=h('select',{id:id+'-producto'}, h('option',{value:''},'Producto'), ...[...new Set([...PRODUCTOS_LOG, x.producto].filter(Boolean))].map(p=>h('option',{value:p},p))); fP.value=x.producto; fP.addEventListener('change',()=>{ x.producto=fP.value; });
+      const fC=h('select',{id:id+'-cliente'}, h('option',{value:''},'Elige el cliente'), ...clis.map(k=>h('option',{value:k.id},(k.nombre_comercial||k.nombre)+(k.activo===false?' (en pausa)':'')))); fC.value=x.cliente_id;
+      const fD=h('select',{id:id+'-destino'}); const pintaD=()=>{ const ds=x.cliente_id? destinosDe(x.cliente_id,x.destino_id):[]; fD.innerHTML=''; fD.append(h('option',{value:''}, !x.cliente_id? 'Primero elige el cliente' : ds.length? 'Elige el punto de entrega':'Este cliente no tiene puntos de entrega'), ...ds.map(k=>h('option',{value:k.id},k.nombre+(k.activo===false?' (en pausa)':''))));
+        if(ds.length===1 && !x.destino_id) x.destino_id=ds[0].id; fD.value=x.destino_id; if(fD.value!==x.destino_id){ x.destino_id=''; fD.value=''; } fD.disabled=!ds.length; };
+      fC.addEventListener('change',()=>{ x.cliente_id=fC.value; x.destino_id=''; pintaD(); }); fD.addEventListener('change',()=>{ x.destino_id=fD.value; }); pintaD();
+      const primera=cs[0]; const igual= i>0? h('button',{class:'btn sm ghost',type:'button',id:id+'-igual',onclick:()=>{ const p=d.cargas[primera.numero]||{}; x.cliente_id=p.cliente_id||''; x.destino_id=p.destino_id||''; pintaCargas(); }},'Mismo destino que el '+primera.etiqueta.toLowerCase()) : null;
+      cargasBox.append(h('div',{class:'lu-doc',id}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{},c.etiqueta+(c.economico? ' · '+c.economico:'')), h('small',{id:id+'-capacidad'}, lpLitros(c.capacidad))), h('div',{class:'acc'}, igual)),
+        h('div',{class:'grid2'}, campo('Producto',fP), campo('Cliente',fC)), campo('Punto de entrega',fD))); });
+    const t=cs.reduce((s,c)=>s+(c.capacidad||0),0); total.textContent= t? `Carga total del viaje: ${fmtInt(t)} L (la capacidad guardada de la unidad).` : 'Esta unidad no tiene capacidad registrada. Se captura en Logística ▸ Unidades.'; };
+  const pintaAntes=()=>{ const t=cat.terminales.find(x=>x.id===d.terminal_id); const ps=((t&&t.resumen&&t.resumen.puntos)||[]); antes.innerHTML=''; antes.hidden=!ps.length; if(!ps.length) return;
+    antes.append(h('div',{class:'card stack',style:'gap:8px;border-left:4px solid var(--mod)'}, h('p',{class:'eyebrow',style:'margin:0'},'Antes de ir a '+t.nombre), ...ps.map(p=>{ const tp=LT_TIPOS[p.tipo]||LT_TIPOS.consejo; return h('div',{class:'row',style:'gap:8px;align-items:flex-start'}, h('span',{class:'chip '+tp[1],style:'flex:none'},tp[0]), h('span',{style:'flex:1'},p.texto)); }))); };
+  const alHorario=()=>{ if(!regresoTocado && fFecha.value && fHora.value){ const p=lpPartes(ini()+24*3600*1000); fRFecha.value=p.fecha; fRHora.value=p.hhmm; } pintaListas(); };
+  fFecha.addEventListener('change',alHorario); fHora.addEventListener('change',alHorario); for(const e of [fRFecha,fRHora]) e.addEventListener('change',()=>{ regresoTocado=true; pintaListas(); });
+  fUni.addEventListener('change',()=>{ d.unidad_id=fUni.value; d.cargas={}; d.sencillo=null; avisoU.hidden=true; pintaCargas(); });   /* otra unidad: sus tanques se capturan de nuevo */ fOpe.addEventListener('change',()=>{ d.operador_id=fOpe.value; pintaListas(); });
+  fTerm.addEventListener('change',()=>{ d.terminal_id=fTerm.value; pintaAntes(); });
+  const fNotas=h('textarea',{rows:'2',id:'vj-notas',placeholder:'Observaciones para la orden de viaje (opcional)',maxlength:'600'}); fNotas.value=d.notas; fNotas.addEventListener('input',()=>{ d.notas=fNotas.value; });
+  const btn=h('button',{class:'btn primary big block',id:'vj-guardar'}, ed? 'Guardar la programación':'Programar viaje');
+  btn.addEventListener('click', async()=>{ const a=ini(), b=fin(); const u=cat.unidades.find(x=>x.id===d.unidad_id);
+    const falta= !Number.isFinite(a)? ['Pon la fecha y la hora de carga.',fHora] : !Number.isFinite(b)? ['Pon el regreso estimado.',fRHora] : b<=a? ['El regreso estimado va después de la carga.',fRFecha] : !d.terminal_id? ['Elige la terminal de carga.',fTerm] : !u? ['Elige la unidad.',fUni] : !d.operador_id? ['Elige el operador.',fOpe] : null;
+    if(falta){ toast(falta[0]); falta[1].focus(); return; }
+    const cs=logCargasDe(u,d.sencillo); for(const c of cs){ const x=d.cargas[c.numero]||{}; const q= !x.producto? 'producto' : !x.cliente_id? 'cliente' : !x.destino_id? 'destino':''; if(q){ toast(`Falta ${q==='producto'?'el producto':q==='cliente'?'el cliente':'el punto de entrega'} del ${c.etiqueta.toLowerCase()}.`); const e=cont.querySelector(`#vj-carga-${c.numero}-${q}`); if(e) e.focus(); return; } }
+    btn.dataset.ocupado='Guardando…'; btn.disabled=true;
+    try{ const id=await rpc('log_programar_viaje',{p_id:ed?ed.id:null, p_d:{carga_en:lpISO(fFecha.value,fHora.value), regreso_en:lpISO(fRFecha.value,fRHora.value), unidad_id:d.unidad_id, operador_id:d.operador_id, terminal_id:d.terminal_id, sencillo_tanque:d.sencillo||null, notas:String(d.notas||'').trim(),
+          cargas:cs.map(c=>({numero:c.numero, producto:d.cargas[c.numero].producto, cliente_id:d.cargas[c.numero].cliente_id, destino_id:d.cargas[c.numero].destino_id}))}});
+      const vid= ed? ed.id : (typeof id==='string'? id : (id&&id.id)||null); toast(ed? 'Programación guardada.':'Viaje programado.');
+      let v=null; try{ v=vid? (await sel(sb.from('log_viajes').select('*').eq('id',vid).limit(1)))[0] : null; }catch(e){}
+      if(v){ LOG.viaje=v; LOG.vista='detalle'; } else { LOG.viaje=null; LOG.vista='lista'; } render(); }
+    catch(e){ toast('No se pudo programar: '+(e.message||e.code),8000); btn.disabled=false; delete btn.dataset.ocupado; try{ vivos=(await lpVivos()).filter(lpVivo); pintaListas(); }catch(_){} } });
+  cont.append(h('h2',{style:'margin:6px 0 0'}, ed? 'Cambiar la programación del viaje '+ed.folio : 'Programar viaje'),
+    h('div',{class:'card stack',id:'vj-cuando',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Cuándo'),
+      h('div',{class:'grid2'}, campo('Fecha de carga',fFecha), campo('Hora de carga',fHora)), h('div',{class:'grid2'}, campo('Regreso estimado',fRFecha), campo('Hora',fRHora)),
+      h('p',{class:'small muted',style:'margin:0'},'La unidad y el operador quedan apartados de la carga al regreso estimado, y siguen ocupados hasta que el viaje se marque como entregado.')),
+    h('div',{class:'card stack',id:'vj-quien',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Unidad y operador'), campo('Unidad',fUni), avisoU, sencilloBox, campo('Operador',fOpe), avisoO),
+    h('div',{class:'card stack',id:'vj-carga',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Lugar de carga'), campo('Terminal',fTerm)), antes,
+    h('div',{class:'card stack',id:'vj-entrega',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Qué lleva y a dónde se entrega'), cargasBox, total),
+    h('div',{class:'card stack',style:'margin-top:12px'}, campo('Observaciones',fNotas), btn));
+  pintaListas(); pintaCargas(); pintaAntes();
+}
+// --- El viaje: su expediente vivo, sus avances y su Orden de viaje
+async function lpDatosViaje(v, cat){ const cargas=await sel(sb.from('log_viaje_cargas').select('*').eq('viaje_id',v.id).order('numero'));
+  const u=cat.unidades.find(x=>x.id===v.unidad_id)||{}, o=cat.operadores.find(x=>x.id===v.operador_id)||{}, t=cat.terminales.find(x=>x.id===v.terminal_id)||{};
+  const lic=(cat.opDocs||[]).find(r=>r.operador_id===o.id && r.tipo==='licencia');
+  return { v, u, o, t, lic, negocio:(cat.cfg&&cat.cfg.nombre)||'Logística', cargas:cargas.map(c=>Object.assign({}, c, { cliente:cat.clientes.find(x=>x.id===c.cliente_id)||{}, destino:cat.destinos.find(x=>x.id===c.destino_id)||{}, fisico:logCargasDe(u,null).find(f=>f.numero===c.numero)||{} })) }; }
+async function logViajeDetalle(){
+  const volver=()=>{ LOG.vista='lista'; LOG.viaje=null; render(); };
+  app.append(h('button',{class:'btn sm ghost',id:'vj-volver',style:'margin-top:10px',onclick:volver}, ico('volver',16),' Viajes'));
+  const cont=h('div',{}); app.append(cont); cont.append(omEsperando(['Cargando…']));
+  let cat, D, v;
+  try{ cat=await logCargar(); v=(await sel(sb.from('log_viajes').select('*').eq('id',LOG.viaje.id).limit(1)))[0]; if(!v){ volver(); return; } LOG.viaje=v; D=await lpDatosViaje(v,cat); }
+  catch(e){ cont.innerHTML=''; cont.append(h('div',{class:'card empty'},'No se pudo cargar: '+(e.message||e.code))); return; }
+  cont.innerHTML=''; const dueno=S.rol==='dueno'; const abierto=v.estado==='abierto';
+  const dato=(k,val,id)=>h('div',{class:'vj-dato',id}, h('span',{class:'small muted'},k), h('b',{},val||'—'));
+  const etapa=async(a,btn,ok)=>{ btn.disabled=true; try{ await rpc('log_viaje_etapa',{p_viaje:v.id,p_etapa:a}); toast(ok); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),7000); btn.disabled=false; } };
+  const acc=h('div',{class:'row',id:'vj-acciones',style:'gap:8px;flex-wrap:wrap;margin-top:12px'});
+  const bPdf=h('button',{class:'btn primary',id:'vj-pdf'}, 'Orden de viaje (PDF)'); bPdf.addEventListener('click',()=>ordenViajeDescargar(D,bPdf)); acc.append(bPdf);
+  if(abierto && v.etapa==='programado') acc.append(h('button',{class:'btn',id:'vj-salio',onclick:ev=>etapa('en_curso',ev.currentTarget,'Viaje en curso.')},'Marcar salida'), h('button',{class:'btn ghost',id:'vj-editar',onclick:()=>{ LOG.vista='forma'; render(); }},'Cambiar programación'));
+  if(abierto && v.etapa==='en_curso') acc.append(h('button',{class:'btn',id:'vj-entregado',onclick:ev=>etapa('entregado',ev.currentTarget,'Viaje entregado. La unidad y el operador quedan libres.')},'Marcar entregado'));
+  if(abierto && dueno && (v.etapa==='en_curso'||v.etapa==='entregado')) acc.append(h('button',{class:'btn ghost',id:'vj-regresar',onclick:ev=>etapa(v.etapa==='en_curso'?'programado':'en_curso',ev.currentTarget,'Listo.')}, v.etapa==='en_curso'? 'Regresar a programado':'Regresar a en curso'));
+  const linea=[['Programado', v.creado_en, v.creado_por_nombre], ['Salida', v.salio_en, v.salio_por_nombre], ['Entregado', v.entregado_en, v.entregado_por_nombre]].filter(x=>x[1]);
+  cont.append(h('div',{class:'row',style:'justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px'}, h('h2',{style:'margin:0',id:'vj-titulo'},'Viaje '+v.folio), lpChip(v)), acc,
+    v.estado==='cancelado'? h('p',{class:'small',id:'vj-cancelado',style:'margin:10px 0 0;color:var(--warn)'},'Cancelado: '+(v.cancelado_motivo||'sin motivo')) : null,
+    h('div',{class:'card stack',id:'vj-resumen',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Programación'),
+      h('div',{class:'vj-datos'}, dato('Carga',lpCuando(v.carga_en),'vj-d-carga'), dato('Regreso estimado',lpCuando(v.regreso_en),'vj-d-regreso'), dato('Unidad',[D.u.nombre, LP_TIPOS[D.u.tipo], v.sencillo_tanque? 'va sencillo':''].filter(Boolean).join(' · '),'vj-d-unidad'), dato('Operador',D.o.nombre,'vj-d-operador'), dato('Terminal de carga',D.t.nombre||v.origen,'vj-d-terminal'))),
+    h('div',{class:'card stack',id:'vj-d-cargas',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Qué lleva y a dónde se entrega'),
+      ...D.cargas.map(c=>h('div',{class:'lu-doc','data-numero':String(c.numero)}, h('div',{class:'cab'}, h('div',{class:'q'}, h('b',{},c.etiqueta+(c.economico? ' · '+c.economico:'')), h('small',{}, lpLitros(c.capacidad_litros))), h('div',{class:'acc'}, etiquetaProducto(c.producto),
+          logMapaTiene(c.destino)? h('button',{class:'btn sm ghost',type:'button',onclick:()=>logMapaAbrir(c.destino)}, ico('pin',16),' Mapa'):null)),
+        h('span',{}, (c.cliente.nombre_comercial||c.cliente.nombre||'—')+' · '+(c.destino.nombre||'—')), c.destino.direccion? h('span',{class:'small muted'},c.destino.direccion):null))),
+    v.notas? h('div',{class:'card stack',id:'vj-d-notas',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Observaciones'), h('p',{style:'margin:0;white-space:pre-wrap'},v.notas)) : null,
+    h('div',{class:'card stack',id:'vj-historia',style:'margin-top:12px;gap:6px'}, h('p',{class:'eyebrow',style:'margin:0'},'Seguimiento'), ...linea.map(x=>h('p',{class:'small',style:'margin:0'}, h('b',{},x[0]+': '), lpCuando(x[1])+(x[2]? ' · '+x[2]:''))),
+      (abierto && v.etapa==='entregado')? h('p',{class:'small muted',style:'margin:0'},'El viaje se cerrará cuando se ligue con la evidencia de la descarga.') : null));
+  if(abierto && (v.etapa==='programado'||v.etapa==='en_curso')){ const motivo=h('input',{type:'text',id:'vj-cancelar-motivo',placeholder:'Por qué se cancela',autocomplete:'off',maxlength:'200'});
+    cont.append(h('div',{class:'card stack',id:'vj-cancelar-caja',style:'margin-top:12px'}, h('p',{class:'eyebrow',style:'margin:0'},'Cancelar el viaje'), h('p',{class:'small muted',style:'margin:0'},'No se borra: queda en la lista como cancelado y libera a la unidad y al operador.'), motivo,
+      h('button',{class:'btn ghost',id:'vj-cancelar',onclick:async ev=>{ if(motivo.value.trim().length<4){ toast('Escribe por qué se cancela.'); motivo.focus(); return; } const b=ev.currentTarget; b.disabled=true;
+        try{ await rpc('log_cancelar_viaje',{p_viaje:v.id,p_motivo:motivo.value.trim()}); toast('Viaje cancelado.'); render(); }catch(e){ toast('No se pudo: '+(e.message||e.code),6000); b.disabled=false; } }},'Cancelar viaje'))); }
+}
+// --- La Orden de viaje en papel: tamaño carta, una sola tinta, redacción formal. Cada lugar lleva su código QR, que abre la ubicación en Google Maps.
+function ordenViajePDF(D){
+  const { jsPDF } = window.jspdf; const doc=new jsPDF({unit:'mm',format:'letter'}); const W=215.9, ALTO=279.4, M=18; const N=[17,17,17], G=[90,90,90]; const v=D.v; let pag=1, y;
+  const txt=(x,yy,t,o={})=>{ doc.setFont('helvetica',o.b?'bold':'normal'); doc.setFontSize(o.s||10); doc.setTextColor(...(o.c||N)); doc.text(String(t??''),x,yy,{align:o.a||'left'}); };
+  const parte=(t,ancho,s,b)=>{ doc.setFont('helvetica',b?'bold':'normal'); doc.setFontSize(s||10); return doc.splitTextToSize(String(t??''),ancho); };
+  const linea=(yy,g,x1,x2)=>{ doc.setDrawColor(...N); doc.setLineWidth(g||0.25); doc.line(x1??M,yy,x2??(W-M),yy); };
+  const folio=String(v.folio).padStart(4,'0');
+  const pie=()=>{ linea(ALTO-17); let px=0; try{ px=pieLogoPdf(doc,M,ALTO-15.4); }catch(e){} txt(M+px,ALTO-12,`Generada por OwnManager · Orden de viaje ${folio} · ${D.negocio}`,{s:7.5,c:G}); txt(W-M,ALTO-12,`Página ${pag}`,{s:7.5,c:G,a:'right'}); };
+  const cabe=alto=>{ if(y+alto>ALTO-20){ pie(); doc.addPage(); pag++; y=24; } };
+  const qr=(url,x,yy,lado)=>{ const q=lpQR(url); if(!q) return false; const m=lado/q.n; doc.setFillColor(...N);
+    for(let r=0;r<q.n;r++){ let c=0; while(c<q.n){ if(!q.m[r][c]){ c++; continue; } let f=c; while(f<q.n && q.m[r][f]) f++; doc.rect(x+c*m, yy+r*m, (f-c)*m+0.02, m+0.02, 'F'); c=f; } } return true; };
+  // Un bloque: título de sección, renglones «rótulo: valor» y, a la derecha, el código QR del lugar.
+  const bloque=(titulo, filas, url0)=>{ const url= lpQR(url0)? url0:''; const LQ=21, anchoTxt= W-2*M-34-(url? LQ+8:0); const cuerpo=filas.filter(f=>f&&f[1]).map(([k,val,b])=>[k, parte(val,anchoTxt,9.5,b), b]);
+    const alto=6.4+cuerpo.reduce((s,f)=>s+f[1].length*4.1+0.8,0); const total=Math.max(alto, url? LQ+9.5:0)+3.6; cabe(total); const y0=y;
+    txt(M,y,titulo.toUpperCase(),{s:8.5,b:true,c:G}); linea(y+1.6,0.5); y+=6.4;
+    for(const [k,ls,b] of cuerpo){ txt(M,y,k,{s:8.5,c:G}); ls.forEach((l,i)=>txt(M+34,y+i*4.1,l,{s:9.5,b})); y+=ls.length*4.1+0.8; }
+    if(url && qr(url, W-M-LQ, y0+4, LQ)) txt(W-M-LQ/2, y0+4+LQ+3, 'Ubicación en Google Maps', {s:6,c:G,a:'center'});
+    y=Math.max(y, y0+(url? LQ+9.5:0))+3.6; };
+  const emitida=new Date().toLocaleString('es-MX',{timeZone:TZ,day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const larga=ts=>{ const p=lpPartes(ts); return p.fecha? `${fmtFechaLarga(p.fecha)}, ${p.hhmm} horas` : ''; };
+  txt(M,24,D.negocio,{s:11,c:G}); txt(M,34,'Orden de viaje',{s:22,b:true}); txt(W-M,24,`N.º ${folio}`,{s:15,b:true,a:'right'}); txt(W-M,30,`Emitida el ${emitida}`,{s:8.5,c:G,a:'right'});
+  if(v.estado==='cancelado') txt(W-M,36,'CANCELADA',{s:11,b:true,a:'right'});
+  y=45;
+  const u=D.u, o=D.o, t=D.t; const todas=logCargasDe(u,null);
+  bloque('Operador y unidad', [['Operador', o.nombre, true], ['Licencia', [o.licencia_numero&&('N.º '+o.licencia_numero), o.licencia_categoria&&('categoría '+o.licencia_categoria), D.lic&&D.lic.vence&&('vigente hasta el '+fmtFechaLarga(String(D.lic.vence).slice(0,10)))].filter(Boolean).join(', ')],
+    ['Tractocamión', [u.nombre, u.placas&&('placas '+u.placas), [u.marca,u.modelo].filter(Boolean).join(' ')].filter(Boolean).join(' · '), true],
+    ...D.cargas.map(c=>[c.etiqueta, [c.economico, c.fisico.matricula&&('placas '+c.fisico.matricula), c.capacidad_litros? fmtInt(c.capacidad_litros)+' litros':''].filter(Boolean).join(' · ')]),
+    (v.sencillo_tanque && todas.length===2)? ['Configuración','Sencillo: la unidad viaja con un solo tanque.'] : null]);
+  bloque('Carga', [['Terminal', t.nombre||v.origen, true], ['Domicilio', t.direccion], ['Fecha y hora', larga(v.carga_en), true], ['Regreso estimado', larga(v.regreso_en)], ['Horario', t.horario], ['Contacto', [t.contacto, t.telefono].filter(Boolean).join(' · ')]], lpUrlQR(t));
+  // Entregas: las cargas que van al mismo punto se juntan en un solo bloque.
+  const grupos=[]; for(const c of D.cargas){ let g=grupos.find(x=>x.id===c.destino_id); if(!g){ g={id:c.destino_id, c, lista:[]}; grupos.push(g); } g.lista.push(c); }
+  grupos.forEach((g,i)=>{ const d=g.c.destino, k=g.c.cliente;
+    bloque(grupos.length>1? `Entrega ${i+1}`:'Entrega', [['Cliente', k.nombre||k.nombre_comercial, true], ['Punto de entrega', d.nombre], ['Domicilio', d.direccion],
+      ['Producto', g.lista.map(c=>`${c.etiqueta}: ${c.producto}${c.capacidad_litros? ', '+fmtInt(c.capacidad_litros)+' litros':''}`).join('; ')], ['Contacto', [k.contacto_nombre, k.contacto_telefono].filter(Boolean).join(' · ')], ['Indicaciones', d.notas]], lpUrlQR(d)); });
+  const req=((t.resumen&&t.resumen.puntos)||[]).filter(p=>p.tipo==='requisito').map(p=>p.texto).filter(Boolean);
+  if(req.length) bloque('Requisitos de acceso de la terminal', req.map((r,i)=>[String(i+1)+'.', r]));
+  if(v.notas) bloque('Observaciones', [['', v.notas]]);
+  cabe(24); const yf=Math.max(y+14, ALTO-40); const ancho=(W-2*M-12)/2;
+  [['Programó', v.creado_por_nombre||''],['Recibe el operador', o.nombre||'']].forEach(([rot,nom],i)=>{ const x=M+i*(ancho+12); linea(yf,0.25,x,x+ancho); txt(x,yf+4.6,rot,{s:8.5,c:G}); if(nom) txt(x,yf+9,parte(nom,ancho,9.5)[0],{s:9.5}); });
+  pie(); return doc.output('blob');
+}
+async function ordenViajeDescargar(D, btn){
+  if(!window.jspdf||!window.jspdf.jsPDF){ toast('No se cargó el generador de PDF; revisa la conexión y vuelve a intentar.',4000); return false; }
+  try{ const bien=await entregarBlob(ordenViajePDF(D), `OrdenDeViaje_${String(D.v.folio).padStart(4,'0')}.pdf`); if(bien && btn) btnHecho(btn,'Listo'); return bien; }
+  catch(e){ toast('No se pudo generar el PDF: '+(e.message||e),5000); return false; }
+}
+window.__ordenViaje={ pdf:ordenViajePDF, cargas:logCargasDe, ocupa:lpOcupa, periodo:lpPeriodo, datos:async id=>{ const cat=await logCargar(); const v=(await sel(sb.from('log_viajes').select('*').eq('id',id).limit(1)))[0]; return lpDatosViaje(v,cat); } };   // gancho para las pruebas
+// Viajes: con la migración 091 es la programación (Orden de viaje); sin ella sigue la pantalla anterior, de costo y utilidad.
 async function logViajes(){
+  if(!LOG.con091){ try{ const c=await sel(sb.from('log_config').select('*').limit(1)); LOG.con091= !!(c && c[0] && ('orden_viaje_desde' in c[0])); }catch(e){ LOG.con091=false; } }
+  if(LOG.con091){ if(LOG.vista==='fin') LOG.vista='lista'; return logProgramacion(); }
+  if(LOG.vista==='detalle') LOG.vista='lista'; return logViajesCosto(); }
+async function logViajesCosto(){
   if(LOG.vista==='forma') return logForma();
   if(LOG.vista==='fin') return app.append(pantallaFin({titulo:'Viaje guardado', boton:'Terminar', onclick:()=>{ LOG.vista='lista'; LOG.viaje=null; render(); }}));
   LOG.vista='lista'; if(!LOG.mes) LOG.mes=nowMX().fecha.slice(0,7);
@@ -5981,7 +6328,7 @@ async function adminEliminados(){
       const it=h('div',{class:'item'+(abre?'':' fija')}, h('div',{class:'l'}, h('b',{},x.titulo), x.detalle? h('span',{class:'small muted'},x.detalle) : null, x.motivo? h('span',{class:'small'},'Motivo: '+x.motivo) : null),
         h('div',{class:'el-cuando'}, h('span',{class:'chip'},x.accion), h('span',{class:'small muted'},`${fmtFecha(dia)} · ${fmtHora(x.cuando)}`), x.por? h('span',{class:'small muted'},x.por) : null));
       if(abre) it.addEventListener('click',async()=>{
-        if(x.viaje){ LOG.viaje=x.viaje; LOG.vista='forma'; adminTab='lviajes'; render(); return; }
+        if(x.viaje){ LOG.viaje=x.viaje; LOG.vista= LOG.con091? 'detalle':'forma'; adminTab='lviajes'; render(); return; }
         if(x.estacion && x.estacion!==S.config.estacionId && (S.estaciones||[]).some(e=>e.id===x.estacion)){ S.estacionElegida=x.estacion; await cargarConfig(); }
         if(x.descarga){ DESC.detalle=x.descarga; adminTab='descargas'; render(); } else verCorte(x.corte); });
       list.append(it); }
