@@ -1650,7 +1650,7 @@ const OM_LOGO=OM_LIMA;
 let ESTACION = 'Estación';
 const TZ = 'America/Mexico_City';
 // Versión de la app (se cambia en cada publicación; se ve en la esquina de la entrada y en el pie)
-const OM_VERSION='2.41.1';
+const OM_VERSION='2.42.0';
 const $ = (s, r=document) => r.querySelector(s);
 const h = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else if(k==='html') e.innerHTML=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v);} for(const k of kids.flat()){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; };
 const fmtL = n => (Math.round(n*1000)/1000).toLocaleString('es-MX',{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -4414,6 +4414,20 @@ function logVigencia(x, tp){ if(!tp || tp.vencimiento==='no_vence') return {txt:
   const n=logDias(v); if(n<0) return {txt:'venció el '+logFechaCorta(v), cls:'warn', vencido:true, vence:v};
   if(n<=30) return {txt: n===0? 'vence hoy' : n===1? 'vence mañana' : `vence en ${n} días`, cls:'warn', porVencer:true, vence:v};
   return {txt:'vigente hasta el '+logFechaCorta(v), cls:'ok', vence:v}; }
+// La foto del operador sale sola de la constancia de licencia federal digital: ese PDF trae guardada la fotografía original como imagen JPEG.
+// Se busca entre las imágenes del PDF la que tiene forma de retrato (más alta que ancha, sin ser una hoja escaneada) y se toma completa: sin recortes y sin pasar por la IA (al subirla se comprime como cualquier foto).
+// Si el PDF no trae una así (una licencia escaneada, por ejemplo), devuelve null y la foto se sube a mano como siempre.
+async function logFotoDePdf(file){ try{ if(!file || !/pdf/i.test(file.type||file.name||'')) return null;
+    const ab= file.arrayBuffer? await file.arrayBuffer() : await new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=no; fr.readAsArrayBuffer(file); });
+    const b=new Uint8Array(ab); if(b.length<1000 || b.length>20e6) return null; let t=''; for(let i=0;i<b.length;i+=32768) t+=String.fromCharCode.apply(null, b.subarray(i,i+32768));
+    let mejor=null; const re=/stream\r?\n/g; let m;
+    while((m=re.exec(t))){ if(t.slice(m.index-3,m.index)==='end') continue; const ini=m.index+m[0].length; const d0=t.lastIndexOf(' obj', m.index); if(d0<0) continue; const dic=t.slice(d0, m.index);
+      if(!/\/Subtype\s*\/Image/.test(dic) || !/\/DCTDecode/.test(dic)) continue; const w=Number((dic.match(/\/Width\s+(\d+)/)||[])[1]), al=Number((dic.match(/\/Height\s+(\d+)/)||[])[1]); if(!(w>=300 && al>=350 && al<=1600)) continue;
+      const r=w/al; if(r<0.74 || r>0.95) continue; const L=dic.match(/\/Length\s+(\d+)(?!\d|\s+\d+\s+R)/); let fin= L? ini+Number(L[1]) : t.indexOf('endstream', ini); if(fin<=ini || fin>b.length) continue;
+      if(!L) while(fin>ini && (b[fin-1]===10 || b[fin-1]===13)) fin--;
+      if(b[ini]!==0xFF || b[ini+1]!==0xD8) continue; if(!mejor || w*al>mejor.w*mejor.al) mejor={w, al, ini, fin}; }
+    if(!mejor) return null; return new File([b.slice(mejor.ini, mejor.fin)], 'foto de la licencia.jpg', {type:'image/jpeg'});
+  }catch(e){ return null; } }
 const logOpDocDe = r => ({ drive_id:r.drive_id, nombre:r.nombre, tipo:r.tipo, numero:r.numero||'', fecha:r.fecha||'', vence:r.vence||'' });
 // Cómo está el expediente de un operador ya guardado (para la lista y para el aviso al capturar un viaje).
 function logOperadorEstado(o, cat){ const tipos=(cat.opTipos||[]).filter(t=>t.activo!==false); const docs=(cat.opDocs||[]).filter(r=>r.operador_id===o.id); const de=c=>docs.find(r=>r.tipo===c);
@@ -4482,6 +4496,11 @@ async function logOperadorForma(){
       if(x.tipo==='licencia' && L.numero && v(d.licencia_numero) && logLimpia(L.numero)!==logLimpia(d.licencia_numero)) a.push(`${t.nombre} trae otro número (${L.numero}). Revisa el número de licencia.`);
       if(x.tipo==='licencia' && L.categoria && v(d.licencia_categoria) && logLimpia(L.categoria)!==logLimpia(d.licencia_categoria)) a.push(`${t.nombre} trae otra categoría (${L.categoria}).`);
       if(x.tipo==='apto_medico' && L.resultado==='no apto') a.push('El apto médico dice «no apto». Revísalo.');
+      // La validación de la SICT trae la vigencia de la licencia y el último examen médico: se cruza con la constancia de la licencia.
+      if(x.tipo==='validacion_licencia'){ const lic=docDe('licencia'); const lv=L.extra&&L.extra.licencia_vence;
+        if(L.resultado==='no apto') a.push('La validación dice que el último examen médico es «no apto». Revísalo.');
+        if(L.numero && v(d.licencia_numero) && logLimpia(L.numero)!==logLimpia(d.licencia_numero)) a.push(`La validación es de otra licencia (${L.numero}). Revisa que sea de este operador.`);
+        if(lic && logFechaOk(lv) && logFechaOk(lic.vence) && lv!==lic.vence) a.push(`La validación dice que la licencia vence el ${logFechaCorta(lv)} y en la licencia está el ${logFechaCorta(lic.vence)}. Revisa cuál es la correcta.`); }
       }
     return a; };
   const revisa=()=>{ const c=logCurp(d.curp);
@@ -4499,13 +4518,17 @@ async function logOperadorForma(){
     d.docs=d.docs.filter(y=>y.tipo!==clave); d.docs.push(x);
     if(L){ pon('curp',L.curp); pon('rfc',L.rfc); pon('nss',L.nss);
       // Número y categoría de la licencia: se llenan si están vacíos o si los había puesto la IA con la licencia anterior; lo escrito a mano no se pisa (si no coincide, sale en Avisos).
+      if(clave==='validacion_licencia'){ pon('licencia_numero',L.numero); pon('licencia_categoria',L.categoria); }
       if(clave==='licencia') for(const [k,val] of [['licencia_numero',L.numero],['licencia_categoria',L.categoria]]){ if(v(val) && (!v(d[k]) || v(d[k])===deIA[k])){ d[k]=v(val); deIA[k]=d[k]; campos[k].value=d[k]; } } } };
   // Subir un documento. Desde un renglón queda en ese renglón, salvo que la IA lo reconozca como otro documento de la lista: entonces queda en el suyo y se avisa.
   const sube=async(file, clave)=>{ if(pideNombre()) return; if(clave) leyendo[clave]=true; subiendo++; pintaDocs();
     try{ const a=await logSubir(file,'operador_documento',ref()); a._url=URL.createObjectURL(file); const L=a._lectura; const visto=L && L.tipo!=='otro' && tipoDe(L.tipo)? L.tipo:null;
-      if(clave && visto && visto!==clave){ coloca(a, visto); toast(`Ese archivo es «${tipoDe(visto).nombre}», no «${tipoDe(clave).nombre}». Quedó en su renglón.`,7000); }
-      else if(clave || visto) coloca(a, clave||visto);
-      else d.sueltos.push({drive_id:a.drive_id, nombre:a.nombre, _lectura:L||null, _aviso:a._aviso||null, _url:a._url});
+      const donde= (clave && visto && visto!==clave)? visto : (clave||visto);   // sin renglón y sin reconocer: queda suelto para que la persona diga cuál es
+      if(clave && visto && visto!==clave) toast(`Ese archivo es «${tipoDe(visto).nombre}», no «${tipoDe(clave).nombre}». Quedó en su renglón.`,7000);
+      if(donde) coloca(a, donde); else d.sueltos.push({drive_id:a.drive_id, nombre:a.nombre, _lectura:L||null, _aviso:a._aviso||null, _url:a._url});
+      // Si la IA lo reconoció como la licencia y el operador todavía no tiene foto, se toma la fotografía que trae el PDF.
+      if(visto==='licencia' && !d.foto && !subiendoFoto){ const ft=await logFotoDePdf(file);
+        if(ft && !d.foto){ subiendoFoto=true; pintaFoto(); try{ const f2=await logSubir(ft,'operador_foto',ref()); f2._url=URL.createObjectURL(ft); f2._deLicencia=true; d.foto=f2; toast('La foto del operador se tomó de la licencia. Puedes cambiarla.',6000); }catch(e){ toast('No se pudo tomar la foto de la licencia. Súbela a mano.',6000); } subiendoFoto=false; pintaFoto(); } }
     }catch(e){ toast('No se guardó: '+(e.message||e.code),7000); }
     if(clave) delete leyendo[clave]; subiendo--; pintaDocs(); revisa(); };
   // --- documentos: un renglón por documento del catálogo, con su vigencia; arriba, un solo lugar para subir varios y que la IA los acomode.
@@ -4540,7 +4563,8 @@ async function logOperadorForma(){
   const pintaFoto=()=>{ fotoBox.innerHTML=''; const f=d.foto;
     if(subiendoFoto) fotoBox.append(h('div',{class:'mas'}, h('span',{class:'spin'}), h('span',{},'Guardando en Drive…')));
     else if(f){ const img=h('img',{alt:'Foto del operador'}); if(f._url) img.src=f._url; else traerArchivo(f.drive_id,false,FN_LOG).then(a=>{ f._url=URL.createObjectURL(a.blob); img.src=f._url; }).catch(()=>{ img.alt='No se pudo cargar'; });
-      fotoBox.append(h('div',{class:'t'}, h('button',{class:'v',title:'Ver',onclick:()=>logVer(f)}, img), h('button',{class:'btn sm ghost',id:'lo-foto-cambiar',onclick:()=>{ if(pideNombre()) return; inFoto.click(); }},'Cambiar'))); }
+      fotoBox.append(h('div',{class:'t'}, h('button',{class:'v',title:'Ver',onclick:()=>logVer(f)}, img), h('div',{class:'row',style:'gap:6px;flex-wrap:wrap'}, h('button',{class:'btn sm ghost',id:'lo-foto-cambiar',onclick:()=>{ if(pideNombre()) return; inFoto.click(); }},'Cambiar'), h('button',{class:'btn sm ghost',id:'lo-foto-quitar',onclick:()=>{ d.foto=null; pintaFoto(); revisa(); }},'Quitar')),
+        f._deLicencia? h('span',{class:'small muted',id:'lo-foto-origen'},'Tomada de la licencia'):null)); }
     else fotoBox.append(h('button',{class:'mas req',type:'button',id:'lo-foto-btn',onclick:()=>{ if(pideNombre()) return; inFoto.click(); }}, ico('camara',22), h('span',{},'Subir foto')));
     fotoBox.append(inFoto); };
   inFoto.addEventListener('change', async()=>{ const file=inFoto.files&&inFoto.files[0]; inFoto.value=''; if(!file) return; subiendoFoto=true; pintaFoto();
